@@ -247,6 +247,82 @@
     .student-poster-cta{padding:8px 12px!important;font-size:11px!important;white-space:nowrap}
     @media(max-width:600px){.student-tool-poster{margin:12px 10px!important;padding:9px 11px!important;gap:8px!important}.student-poster-copy h2{font-size:14px!important}.student-poster-copy p{font-size:10px!important}.student-poster-cta{padding:7px 9px!important;font-size:10px!important}}
 </style>
+
+<style id="sja-mobile-header-fit-fix">
+  /* Keep the full hero site name, but give it a calmer visual size. */
+  .hero h1 > span:first-child {
+    display: inline-block;
+    font-size: clamp(19px, 3.1vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -.4px;
+    vertical-align: baseline;
+  }
+
+  /* Mobile: keep the existing horizontal menu, with every item visible. */
+  @media (max-width: 760px) {
+    .topbar {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "brand actions" "navigation navigation";
+      align-items: center;
+      justify-content: initial !important;
+      gap: 6px 8px !important;
+      padding: 8px 9px !important;
+      min-width: 0;
+    }
+    .topbar > .brand {
+      grid-area: brand;
+      min-width: 0;
+      margin: 0 !important;
+    }
+    .topbar > .header-actions {
+      grid-area: actions;
+      min-width: 0;
+      margin: 0 !important;
+      justify-self: end;
+      gap: 4px !important;
+    }
+    .topbar > .header-actions .admin-open {
+      min-height: 27px !important;
+      padding: 5px 7px !important;
+      font-size: 10px !important;
+      white-space: nowrap;
+    }
+    .topbar > .main-nav {
+      grid-area: navigation;
+      display: grid !important;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-items: stretch;
+      justify-content: initial !important;
+      width: 100%;
+      min-width: 0;
+      gap: 3px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
+    .topbar > .main-nav .nav-link {
+      display: flex;
+      flex: initial !important;
+      align-items: center;
+      justify-content: center;
+      min-width: 0 !important;
+      width: 100%;
+      min-height: 45px !important;
+      padding: 4px 2px !important;
+      font-size: clamp(8px, 2.45vw, 10px) !important;
+      line-height: 1.12 !important;
+      text-align: center;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+      border-radius: 8px;
+    }
+    .topbar > .main-nav .nav-link span {
+      font-size: 14px !important;
+      line-height: 1.05;
+    }
+  }
+</style>
 </head>
 <body>
 
