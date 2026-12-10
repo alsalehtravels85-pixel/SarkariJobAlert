@@ -976,11 +976,13 @@ document.addEventListener("click", async event => {
     });
   });
 
-  $("#adminClose").addEventListener("click", () => {
-    adminDialog.close();
-  });
+  const adminCloseButton = $("#adminClose");
+  if (adminCloseButton && adminDialog) {
+    adminCloseButton.addEventListener("click", () => adminDialog.close());
+  }
 
-  $("#loginForm").addEventListener("submit", async event => {
+  const publicLoginForm = $("#loginForm");
+  if (publicLoginForm) publicLoginForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     const message = $("#loginMessage");
