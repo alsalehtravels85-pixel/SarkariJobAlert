@@ -42,7 +42,7 @@ jobs:
           GEMINI_FALLBACK_MODEL: gemini-3.5-flash-lite
         run: python scripts/fetch_jobs.py
 
-      - name: Unpublish expired vacancies while preserving records (manual and automatic)
+      - name: Permanently delete expired published posts (manual and automatic)
         if: github.event.schedule == '35 19 * * *' || github.event_name == 'workflow_dispatch'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
