@@ -330,6 +330,7 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 <main class="wrap"><article>
 <span class="tag">{esc(category)}</span><h1>{esc(title)}</h1>
 <p class="dept">{esc(row.get('department') or 'विभाग की जानकारी उपलब्ध नहीं')}</p>
+<p class="meta">प्रकाशित: {date_display(published_date) or "तारीख उपलब्ध नहीं"} · अंतिम अपडेट: {date_display(modified_date) or "तारीख उपलब्ध नहीं"} · Sarkari Job Alert Editorial Desk</p>
 <table><tbody>{table}</tbody></table>
 <h2>पूरी जानकारी</h2><div class="description">{description_html}</div>
 <div class="actions">{link_html}</div>
