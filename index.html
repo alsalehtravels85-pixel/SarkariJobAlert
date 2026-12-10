@@ -428,7 +428,9 @@
         <span class="result-count" id="resultCount">Loading…</span>
       </div>
       <div class="job-grid" id="jobGrid" aria-live="polite">
+        <!-- SJA_HOME_JOBS_START -->
         <div class="loading-card">Updates load ho rahe hain…</div>
+        <!-- SJA_HOME_JOBS_END -->
       </div>
       <div class="show-more-wrap"><button class="show-more-jobs" id="showMoreJobs" type="button" hidden>Show More Jobs</button></div>
     </section>
@@ -441,7 +443,9 @@
         <a class="sja-read-all-cta sja-guide-cta" href="education.html"><span class="sja-cta-icon">📚</span><span><strong>सभी Exam Guides पढ़ें</strong><small>पूरी Study Library खोलें</small></span><span class="sja-cta-arrow">↗</span></a>
       </div>
       <div id="homeEducationGuides" class="home-education-grid" aria-live="polite">
+        <!-- SJA_HOME_GUIDES_START -->
         <div class="loading-card">Education articles load ho rahe hain…</div>
+        <!-- SJA_HOME_GUIDES_END -->
       </div>
     </section>
 
@@ -451,7 +455,9 @@
         <a class="sja-read-all-cta sja-news-cta" href="education-news.html"><span class="sja-cta-icon">📰</span><span><strong>सारी Education News पढ़ें</strong><small>ताज़ा शिक्षा अपडेट देखें</small></span><span class="sja-cta-arrow">↗</span></a>
       </div>
       <div id="homeEducationNews" class="home-education-grid" aria-live="polite">
+        <!-- SJA_HOME_NEWS_START -->
         <div class="loading-card">Education news load ho rahi hai…</div>
+        <!-- SJA_HOME_NEWS_END -->
       </div>
       <div id="homeEducationNewsMore" class="show-more-wrap"></div>
     </section>
@@ -509,6 +515,7 @@
   const newsBox=document.getElementById('homeEducationNews');
   const moreBox=document.getElementById('homeEducationNewsMore');
   if(!guideBox||!newsBox) return;
+  if(guideBox.querySelector(".home-education-card") && newsBox.querySelector(".home-education-card")) return;
   const cfg=window.SJA_CONFIG||{};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
