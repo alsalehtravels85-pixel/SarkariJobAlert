@@ -336,7 +336,7 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 <div class="actions">{link_html}</div>
 <div class="note">महत्वपूर्ण: आवेदन करने या परिणाम संबंधी अगला कदम उठाने से पहले संबंधित विभाग की आधिकारिक वेबसाइट और मूल अधिसूचना से सभी तारीखों, पात्रता, शुल्क तथा लिंक की पुष्टि करें। Sarkari Job Alert एक स्वतंत्र सूचना वेबसाइट है, सरकारी विभाग नहीं।</div>
 </article></main>
-<footer><a href="{BASE}/">Home</a><a href="{BASE}/about.html">About</a><a href="{BASE}/contact.html">Contact</a><a href="{BASE}/privacy.html">Privacy</a><a href="{BASE}/disclaimer.html">Disclaimer</a><p>© Sarkari Job Alert</p></footer>
+<footer><a href="{BASE}/">Home</a><a href="{BASE}/about.html">About</a><a href="{BASE}/contact.html">Contact</a><a href="{BASE}/privacy.html">Privacy</a><a href="{BASE}/disclaimer.html">Disclaimer</a><a href="{BASE}/editorial-policy.html">Editorial Policy</a><p>© Sarkari Job Alert</p></footer>
 </body></html>"""
 
 
