@@ -28,12 +28,13 @@
 <header class="news-hero"><div class="news-wrap"><a class="news-home" href="./">← Sarkari Job Alert Home</a><p class="eyebrow">STUDENT NEWS DESK</p><h1>📰 Education News & Student Updates</h1><p>छात्रवृत्ति, उच्च शिक्षा, स्कूल-कॉलेज नीतियों और विद्यार्थियों को प्रभावित करने वाले महत्वपूर्ण शिक्षा समाचार। प्रत्येक लेख में संदर्भ और उपलब्ध मूल स्रोत दिए जाते हैं।</p></div></header>
 <main class="news-wrap">
 <div class="news-notice"><strong>पाठकों के लिए:</strong> यहाँ प्रकाशित लेख उपलब्ध समाचारों और दस्तावेज़ों के आधार पर तैयार किए गए स्वतंत्र सार हैं। किसी नीति, पात्रता, छात्रवृत्ति या अंतिम तारीख पर निर्णय लेने से पहले संबंधित सरकारी विभाग, विश्वविद्यालय या आधिकारिक पोर्टल की नवीनतम सूचना अवश्य जाँचें।</div>
-<div id="newsFeed" class="news-feed-grid"><div class="news-empty">शिक्षा समाचार लोड हो रहे हैं…</div></div><p id="newsStatus" class="news-meta" style="margin-top:18px"></p>
+<div id="newsFeed" class="news-feed-grid"><!-- SJA_NEWS_INDEX_START --><div class="news-empty">शिक्षा समाचार लोड हो रहे हैं…</div><!-- SJA_NEWS_INDEX_END --></div><p id="newsStatus" class="news-meta" style="margin-top:18px"></p>
 </main>
 <footer class="footer"><div class="footer-left"><div class="footer-brand">Sarkari<span>JobAlert</span></div><p>Vacancy • Result • Admit Card</p></div><div class="footer-center"><small>शिक्षा समाचारों के साथ मूल स्रोत और सत्यापन संबंधी सीमाएँ भी दी जाती हैं।</small></div><nav><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a><a href="disclaimer.html">Disclaimer</a></nav></footer>
 <script>
 (async()=>{
  const box=document.getElementById('newsFeed'),status=document.getElementById('newsStatus');
+ if(box?.querySelector('.news-card')) return;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const slugify=v=>String(v||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
  const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
