@@ -3,4 +3,3 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://sarkari-jobalert.com/sitemap.xml
-Sitemap: https://sarkari-jobalert.com/sitemap-jobs.xml
