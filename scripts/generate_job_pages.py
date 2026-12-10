@@ -7,6 +7,7 @@ Never exposes credentials in generated HTML. Draft and expired vacancy rows
 are excluded. Generated output is intended for the Cloudflare Pages upload.
 """
 import html
+import json
 import os
 import re
 import sys
@@ -236,7 +237,8 @@ def detail_rows(row):
             ("आयु सीमा", row.get("age_limit")),
             ("चयन प्रक्रिया", row.get("selection_process")),
         ]
-        links = [("आधिकारिक अधिसूचना", row.get("notification_url")), ("ऑनलाइन आवेदन", row.get("apply_url"))]
+        apply_label = "ईमेल से आवेदन भेजें" if str(row.get("apply_url") or "").startswith("mailto:") else "ऑनलाइन आवेदन"
+        links = [("आधिकारिक अधिसूचना", row.get("notification_url")), (apply_label, row.get("apply_url"))]
     elif category in ("admit card", "admitcard"):
         common += [
             ("परीक्षा की तारीख", date_display(row.get("exam_date"))),
@@ -270,7 +272,7 @@ def detail_rows(row):
         ]
         links = [("आधिकारिक जानकारी", row.get("notification_url")), ("आवेदन / आगे बढ़ें", row.get("apply_url"))]
     rows = [(label, value) for label, value in common if value not in (None, "")]
-    return rows, [(label, url) for label, url in links if url and str(url).startswith("https://")]
+    return rows, [(label, url) for label, url in links if url and (str(url).startswith("https://") or (label == "ईमेल से आवेदन भेजें" and str(url).startswith("mailto:")))]
 
 
 def render_page(row, rows=None):
@@ -280,6 +282,10 @@ def render_page(row, rows=None):
     description = description_for(row)
     description_html = render_description(description)
     canonical = f"{BASE}{job_path(row, rows)}"
+    published_date = iso_date(row.get("created_at") or row.get("notification_date") or row.get("result_date") or row.get("admit_card_release_date"))
+    modified_date = iso_date(row.get("updated_at") or row.get("created_at") or row.get("notification_date") or row.get("result_date"))
+    schema = {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": description[:200], "datePublished": published_date or None, "dateModified": modified_date or published_date or None, "mainEntityOfPage": canonical, "author": {"@type": "Organization", "name": "Sarkari Job Alert Editorial Desk"}, "publisher": {"@type": "Organization", "name": "Sarkari Job Alert", "url": BASE + "/"}}
+    schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
     rows, links = detail_rows(row)
     table = "\n".join(
         f"<tr><th>{esc(label)}</th><td>{esc(value)}</td></tr>" for label, value in rows
@@ -302,6 +308,8 @@ def render_page(row, rows=None):
 <meta property="og:url" content="{canonical}">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description[:200])}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9762635033302606" crossorigin="anonymous"></script>
+<script type="application/ld+json">{schema_json}</script>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f4f7fb;color:#172033;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}}
 header{{background:linear-gradient(120deg,#063b35,#087d63);color:#fff;padding:20px 16px}}.wrap{{max-width:900px;margin:auto;padding:0 16px}}
