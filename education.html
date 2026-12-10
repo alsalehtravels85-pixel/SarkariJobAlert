@@ -15,11 +15,12 @@
 </style>
 </head><body>
 <header class="edu-hero"><div class="edu-wrap"><a class="back-home" href="./">← Sarkari Job Alert Home</a><p class="eyebrow">STUDENTS CORNER</p><h1>📚 School & College Study Guides</h1><p>कक्षा 9–12 से लेकर B.A., B.Sc., B.Com., M.A., M.Sc. तक के विद्यार्थियों के लिए विषयवार अध्ययन सामग्री, अवधारणाएँ, उदाहरण और अभ्यास। परीक्षा की तैयारी में अपने बोर्ड या विश्वविद्यालय के नवीनतम पाठ्यक्रम को भी देखें।</p></div></header>
-<main class="edu-wrap"><div class="section-heading"><div><p class="eyebrow">LATEST LEARNING ARTICLES</p><h2>Study Guide</h2></div><span id="eduCount" class="result-count">Loading…</span></div><div id="eduGrid" class="edu-grid"><div class="edu-empty">Articles load ho rahe hain…</div></div></main>
+<main class="edu-wrap"><div class="section-heading"><div><p class="eyebrow">LATEST LEARNING ARTICLES</p><h2>Study Guide</h2></div><span id="eduCount" class="result-count">Loading…</span></div><div id="eduGrid" class="edu-grid"><!-- SJA_GUIDE_INDEX_START --><div class="edu-empty">Articles load ho rahe hain…</div><!-- SJA_GUIDE_INDEX_END --></div></main>
 <footer class="footer"><div class="footer-left"><div class="footer-brand">Sarkari<span>JobAlert</span></div><p>Vacancy • Result • Admit Card</p></div><div class="footer-center"><small>Educational guidance only. Apne school/board ke latest syllabus ko bhi check karein.</small></div><nav><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a><a href="disclaimer.html">Disclaimer</a></nav></footer>
 <script>
 (async()=>{
  const grid=document.getElementById('eduGrid'),count=document.getElementById('eduCount');
+ if(grid?.querySelector('.edu-card')) return;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const slugify=s=>String(s||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
  // Render stored study-guide Markdown safely; do not expose raw formatting markers.
