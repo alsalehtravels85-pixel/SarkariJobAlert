@@ -6,6 +6,10 @@ on:
     paths:
       - "scripts/generate_job_pages.py"
       - "scripts/generate_job_sitemap.py"
+      - "scripts/generate_school_article_pages.py"
+      - "scripts/generate-sitemap.mjs"
+      - "education.html"
+      - "education-news.html"
       - ".github/workflows/publish-static-job-pages.yml"
       - "index.html"
       - "app.js"
@@ -47,10 +51,13 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
 
+            python -m py_compile scripts/generate_school_article_pages.py
             python scripts/generate_job_pages.py
             python scripts/generate_job_sitemap.py
+            python scripts/generate_school_article_pages.py
+            node scripts/generate-sitemap.mjs
 
-            git add jobs sitemap-jobs.xml _redirects job-redirects.js
+            git add jobs study-guides education-news sitemap-jobs.xml sitemap-school-articles.xml sitemap-pages.xml sitemap.xml _redirects job-redirects.js
             if git diff --cached --quiet; then
               echo "Static pages and sitemap already current."
               exit 0
