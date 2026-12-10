@@ -40,7 +40,7 @@ class CleanupExpiredJobsTests(unittest.TestCase):
         self.assertEqual(cleanup_expired_jobs.main(), 0)
         params = session.delete.call_args.kwargs["params"]
         self.assertEqual(params["status"], "eq.published")
-        self.assertEqual(params["last_date"], "lte.2026-10-27")
+        self.assertEqual(params["last_date"], "lt.2026-11-11")
         self.assertEqual(params["id"], "in.(1)")
         session.patch.assert_not_called()
 
