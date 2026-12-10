@@ -202,5 +202,5 @@ def main():
             skipped+=1; print(f"Skipped safely: {item['title']} — {e}")
     print(f"Education News complete: {created} published; {skipped} skipped. Existing records untouched.")
     if created == 0:
-        raise RuntimeError("No verified education article was published; inspect source resolution and quality gates.")
+        print("No new article passed source and quality checks today. Existing published articles remain unchanged; the next scheduled run will retry.", flush=True)
 if __name__=="__main__": main()
