@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Delete expired published job posts only. Never delete drafts or undated rows."""
+"""Permanently delete published job posts after their last application date. Never delete drafts or undated rows."""
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime
 from zoneinfo import ZoneInfo
 import requests
 
@@ -12,11 +12,11 @@ def main():
     if not url.startswith("https://") or not key:
         return 2
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    cutoff = (today - timedelta(days=15)).isoformat()
+    cutoff = today.isoformat()
     headers = {"apikey": key, "Authorization": "Bearer " + key,
                "Prefer": "return=representation"}
     params = {"select": "id,title,last_date", "category": "in.(Vacancy,Admit Card,Result,Latest Update)", "status": "eq.published",
-              "last_date": "lte." + cutoff}
+              "last_date": "lt." + cutoff}
     try:
         session = requests.Session()
         count = 0
@@ -37,7 +37,7 @@ def main():
             if not deleted:
                 raise RuntimeError("No rows deleted; stopping")
             count += len(deleted)
-        print(f"Expired published posts cleanup: {count} deleted; India date={today}")
+        print(f"Expired published posts permanently deleted: {count} deleted; India date={today}")
         return 0
     except Exception as exc:
         print("Cleanup failed:", str(exc)[:500])
