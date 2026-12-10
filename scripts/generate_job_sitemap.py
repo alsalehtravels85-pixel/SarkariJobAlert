@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# AdSense readiness refresh: rebuild public job URLs after expiry and editorial cleanup.
 """Generate a public sitemap for published SarkariJobAlert posts.
 
 Uses the existing Supabase jobs table and service-role credentials supplied by
