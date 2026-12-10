@@ -173,6 +173,7 @@ def render_page(row):
         "datePublished": row.get("original_published_at") or row.get("published_at") or row.get("created_at"),
         "dateModified": row.get("updated_at") or row.get("published_at") or row.get("created_at"),
         "mainEntityOfPage": BASE + path,
+        "author": {"@type": "Organization", "name": "Sarkari Job Alert Editorial Desk"},
         "publisher": {"@type": "Organization", "name": "Sarkari Job Alert", "url": BASE + "/"},
     }
     schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
@@ -223,7 +224,7 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 <header><div class="wrap"><a class="brand" href="{BASE}/">Sarkari <span>Job Alert</span></a></div></header>
 <main class="wrap"><article>
 <span class="tag">{esc(category)}</span><h1>{title}</h1>
-<div class="meta">{esc(folder_label)}{(" · " + esc(visible_date)) if visible_date else ""}</div>
+<div class="meta">{esc(folder_label)}{(" · " + esc(visible_date)) if visible_date else ""} · Sarkari Job Alert Editorial Desk</div>
 {source_block}
 <div class="note">{esc(note)}</div>
 <div class="content">{content}</div>
