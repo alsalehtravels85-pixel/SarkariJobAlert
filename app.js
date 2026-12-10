@@ -294,7 +294,7 @@
   async function loadJobs() {
     if (!supabase) {
       allJobs = [];
-      renderJobs();
+      if (!grid?.querySelector(".job-card")) renderJobs();
       return;
     }
 
@@ -307,7 +307,7 @@
     if (error) {
       console.error("SarkariJobAlert jobs query failed:", error);
       allJobs = [];
-      renderJobs();
+      if (!grid?.querySelector(".job-card")) renderJobs();
       return;
     }
 
