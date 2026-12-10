@@ -230,7 +230,7 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 <div class="content">{content}</div>
 <a class="back" href="{back_path}">← {folder_label} सूची पर वापस जाएँ</a>
 </article></main>
-<footer><a href="{BASE}/about.html">About</a><a href="{BASE}/contact.html">Contact</a><a href="{BASE}/privacy.html">Privacy</a><a href="{BASE}/disclaimer.html">Disclaimer</a></footer>
+<footer><a href="{BASE}/about.html">About</a><a href="{BASE}/contact.html">Contact</a><a href="{BASE}/privacy.html">Privacy</a><a href="{BASE}/disclaimer.html">Disclaimer</a><a href="{BASE}/editorial-policy.html">Editorial Policy</a></footer>
 </body></html>
 '''
 
