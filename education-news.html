@@ -35,6 +35,7 @@
 (async()=>{
  const box=document.getElementById('newsFeed'),status=document.getElementById('newsStatus');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const slugify=v=>String(v||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
  const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
  const cfg=window.SJA_CONFIG||{};
  if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){box.innerHTML='<div class="news-empty">समाचार अभी लोड नहीं हो पाए। कृपया कुछ देर बाद दोबारा प्रयास करें।</div>';return;}
@@ -45,7 +46,7 @@
   if(!data?.length){box.innerHTML='<div class="news-empty">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है। नई खबरें सत्यापन के बाद यहाँ दिखाई देंगी।</div>';return;}
   box.innerHTML=data.map(n=>{
    const url=safeUrl(n.source_url),d=n.original_published_at||n.published_at;
-   const articlePath='/education-news/'+encodeURIComponent(n.slug||'article')+'-'+encodeURIComponent(n.id)+'.html';
+   const articlePath='/education-news/'+encodeURIComponent(slugify(n.slug||n.title))+'-'+encodeURIComponent(n.id)+'.html';
    return '<article class="news-card"><div class="news-meta"><span>'+esc(n.source_name||'प्रकाशित स्रोत')+'</span><time>'+ (d?new Date(d).toLocaleDateString('hi-IN',{day:'2-digit',month:'short',year:'numeric'}):'')+'</time></div><h2><a href="'+esc(articlePath)+'">'+esc(n.title)+'</a></h2><p>'+esc(n.excerpt)+'</p><a class="read-link" href="'+esc(articlePath)+'">पूरा लेख पढ़ें →</a>'+(url?'<br><a class="source-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>':'')+'</article>';
   }).join('');
   status.textContent=data.length+' प्रकाशित शिक्षा लेख';
