@@ -344,23 +344,15 @@
     </nav>
     <div class="header-actions">
       <button class="admin-open sja-install-compact" id="installAppBtn" type="button" hidden aria-label="Install App" title="Install App">Install App</button>
-      <a class="admin-open" id="adminOpen" href="/admin.html" rel="nofollow">♙ Admin Login</a>
     </div>
   </header>
 
   <main>
     <section class="hero">
 
-      <div class="patriotic-art" aria-hidden="true">
-        <div class="tricolor tricolor-left"></div><div class="tricolor tricolor-right"></div>
-        <div class="chakra">☸</div>
-        <div class="parliament"><div class="parliament-dome"></div><div class="parliament-roof"></div><div class="parliament-body"></div><div class="parliament-columns"></div></div>
-        <div class="india-gate">INDIA<br>GATE</div>
-        <span class="light-orb orb-one"></span><span class="light-orb orb-two"></span><span class="light-orb orb-three"></span>
-      </div>
       <div class="hero-inner">
         <div class="hero-copy">
-          <div class="hero-badge"><span class="mini-flag" aria-hidden="true"><i></i><b></b><em></em></span> भारत की सरकारी नौकरी अपडेट्स</div>
+          <div class="hero-badge"><span class="brand-dot" aria-hidden="true"></span> भर्ती, परीक्षा और शिक्षा अपडेट्स</div>
           <h1><span>Sarkari-jobalert.com</span><br>अपनी अगली <span>सरकारी नौकरी</span> यहाँ तलाश करें</h1>
           <p>Vacancy, Admit Card aur Result — sabhi updates ek hi jagah.</p>
           <div class="hero-glass-actions">
@@ -400,7 +392,7 @@
 
     <section class="sja-live-ticker" style="position:relative;left:50%;transform:translateX(-50%);width:100vw;max-width:100vw;box-sizing:border-box;margin-top:0;border-left:0;border-right:0;border-radius:0" aria-label="Sarkari Job Alert live updates">
       <div class="sja-live-heading">
-        <div class="sja-live-brand"><span class="sja-live-emblem">🇮🇳</span><span>सरकारी नौकरी <b>LIVE UPDATE</b></span></div>
+        <div class="sja-live-brand"><span class="sja-live-emblem" aria-hidden="true">●</span><span>नौकरी और परीक्षा <b>LIVE UPDATE</b></span></div>
       </div>
       <div class="sja-live-news">
         <div class="sja-live-badge"><i></i> LIVE</div>
@@ -512,22 +504,6 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     <div id="detailContent"></div>
   </dialog>
 
-  <dialog id="adminDialog" class="admin-dialog">
-    <button class="dialog-close" id="adminClose" aria-label="Close">×</button>
-    <div id="adminRoot">
-      <div class="admin-login-head"><span class="brand-mark"><span>SA</span><small>भारत</small></span><h2>Admin Dashboard</h2><p>Private access for site owner</p></div>
-      <form id="loginForm" class="admin-form">
-        <label>Email<input id="adminEmail" type="email" autocomplete="username" required placeholder="Admin email"></label>
-        <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required placeholder="Password"></label>
-        <button type="submit" class="primary-btn">Secure Login</button>
-        <p id="loginMessage" class="form-message"></p>
-      </form>
-      <p class="tiny-note">Admin account ke liye site administrator se sampark karein. Public sign-up disabled hai.</p>
-    </div>
-    <div id="adminPushStatus" role="status" aria-live="polite" hidden
-         style="display:none;position:sticky;bottom:8px;z-index:100000;margin:14px 0 4px;padding:12px 14px;border:1px solid #93c5fd;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 4px 16px rgba(15,23,42,.12);">
-    </div>
-  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
