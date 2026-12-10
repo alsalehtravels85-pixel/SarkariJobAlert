@@ -57,7 +57,7 @@ jobs:
             python scripts/generate_school_article_pages.py
             node scripts/generate-sitemap.mjs
 
-            git add jobs study-guides education-news sitemap-jobs.xml sitemap-school-articles.xml sitemap-pages.xml sitemap.xml _redirects job-redirects.js
+            git add index.html education.html education-news.html editorial-policy.html _headers robots.txt jobs study-guides education-news sitemap-jobs.xml sitemap-school-articles.xml sitemap-pages.xml sitemap.xml _redirects job-redirects.js
             if git diff --cached --quiet; then
               echo "Static pages and sitemap already current."
               exit 0
