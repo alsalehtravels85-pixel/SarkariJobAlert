@@ -216,6 +216,7 @@ def generate_article(course, subject, topic):
 
 लक्ष्य:
 - पूरा लेख स्वाभाविक, सरल और स्पष्ट हिंदी में लिखें। अंग्रेज़ी शब्द केवल जहाँ आवश्यक हों, वहाँ हिंदी अर्थ के साथ दें।
+- देवनागरी और आवश्यक Latin technical terms के अलावा किसी दूसरी लिपि के अनचाहे शब्द, greetings या copied fragments बिल्कुल न आने दें। लेख की शुरुआत सीधे विषय से करें; वेबसाइट का स्वागत-संदेश या बार-बार brand promotion न लिखें।
 - लगभग 1,000 से 1,500 हिंदी शब्द लिखें। अनावश्यक दोहराव या शब्द बढ़ाने के लिए खाली बातें न जोड़ें।
 - विषय को शिक्षक की तरह चरणबद्ध समझाएँ। परिभाषा, पृष्ठभूमि, मुख्य अवधारणाएँ, उपशीर्षक, उदाहरण/हल किए हुए उदाहरण और वास्तविक जीवन/परीक्षा में उपयोग शामिल करें।
 - इस स्तर के अनुरूप कठिनाई रखें। Class 10 के लिए सरल, B.A./B.Sc./B.Com. के लिए स्नातक स्तर, M.A./M.Sc./M.Com. के लिए परास्नातक स्तर की व्याख्या दें।
@@ -287,6 +288,9 @@ def qualifies_study_guide(article):
     mcq_items = re.findall(r"(?m)^\s*\d+[.)]\s+.+", text)
     if len(words) < 550: return False, "लेख 550 शब्दों से छोटा है"
     if hindi_chars < 500: return False, "हिंदी व्याख्या पर्याप्त नहीं है"
+    if re.search(r"[\\u0980-\\u09FF\\u0B80-\\u0BFF\\u0C00-\\u0C7F\\u0C80-\\u0CFF\\u0D00-\\u0D7F]", plain): return False, "अनचाही दूसरी भारतीय लिपि का पाठ मिला"
+    if re.search(r"as an ai language model|i cannot help with|here is the requested article|வணக்கம்", text, re.I): return False, "AI boilerplate या अनचाहा बाहरी पाठ मिला"
+    if text.count("SarkariJobAlert") > 1: return False, "ब्रांड/स्वागत संदेश की अनावश्यक पुनरावृत्ति है"
     if len(headings) < 5: return False, "कम-से-कम 5 स्पष्ट Markdown headings नहीं हैं"
     if not qa_section or not mcq_section or not answer_section or not conclusion:
         return False, "प्रश्न-उत्तर, MCQ, उत्तरमाला या निष्कर्ष अनुभाग अधूरा है"
