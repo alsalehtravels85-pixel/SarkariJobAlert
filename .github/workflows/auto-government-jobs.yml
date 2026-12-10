@@ -73,7 +73,7 @@ jobs:
               exit 0
             fi
 
-            git add jobs sitemap-jobs.xml
+            git add index.html jobs sitemap-jobs.xml
             git commit -m "Update published jobs sitemap"
 
             if git push origin HEAD:main; then
