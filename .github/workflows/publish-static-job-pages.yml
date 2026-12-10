@@ -6,6 +6,10 @@ on:
     paths:
       - "scripts/generate_job_pages.py"
       - "scripts/generate_job_sitemap.py"
+      - "scripts/generate_school_article_pages.py"
+      - "scripts/generate-sitemap.mjs"
+      - "education.html"
+      - "education-news.html"
       - ".github/workflows/publish-static-job-pages.yml"
       - "index.html"
       - "app.js"
