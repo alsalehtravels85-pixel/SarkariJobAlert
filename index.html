@@ -520,21 +520,24 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
   const dateText=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
+  const slugify=v=>String(v||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
+  const guidePath=a=>'/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
+  const newsPath=n=>'/education-news/'+encodeURIComponent(slugify(n.slug||n.title))+'-'+encodeURIComponent(n.id)+'.html';
   if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){guideBox.innerHTML='<div class="loading-card">Education articles configuration available nahi hai.</div>';newsBox.innerHTML='<div class="loading-card">Education news configuration available nahi hai.</div>';return;}
   try{
     const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     const [guidesResult,newsResult]=await Promise.all([
-      sb.from('school_articles').select('title,excerpt,grade,subject,published_at').eq('status','published').eq('article_type','study_guide').order('published_at',{ascending:false}).limit(4),
-      sb.from('school_articles').select('title,excerpt,source_url,source_name,original_published_at,published_at').eq('status','published').eq('article_type','news').order('original_published_at',{ascending:false,nullsFirst:false}).limit(100)
+      sb.from('school_articles').select('id,slug,title,excerpt,grade,subject,published_at').eq('status','published').eq('article_type','study_guide').order('published_at',{ascending:false}).limit(4),
+      sb.from('school_articles').select('id,slug,title,excerpt,source_url,source_name,original_published_at,published_at').eq('status','published').eq('article_type','news').order('original_published_at',{ascending:false,nullsFirst:false}).limit(100)
     ]);
     if(guidesResult.error) throw guidesResult.error;
     if(newsResult.error) throw newsResult.error;
     const guides=guidesResult.data||[]; const news=newsResult.data||[];
-    guideBox.innerHTML=guides.length?guides.map(a=>`<article class="home-education-card"><span class="home-education-tag">${esc(a.grade)} • ${esc(a.subject)}</span><h3>${esc(a.title)}</h3><div class="home-education-meta"><span>Study Guide</span><time>${dateText(a.published_at)}</time></div><p>${esc(a.excerpt)}</p><a href="education.html">पूरा लेख पढ़ें ↗</a></article>`).join(''):'<div class="loading-card">Abhi koi Education Guide article publish nahi hua hai.</div>';
+    guideBox.innerHTML=guides.length?guides.map(a=>`<article class="home-education-card"><span class="home-education-tag">${esc(a.grade)} • ${esc(a.subject)}</span><h3><a href="${guidePath(a)}">${esc(a.title)}</a></h3><div class="home-education-meta"><span>Study Guide</span><time>${dateText(a.published_at)}</time></div><p>${esc(a.excerpt)}</p><a href="${guidePath(a)}">पूरा लेख पढ़ें ↗</a></article>`).join(''):'<div class="loading-card">Abhi koi Education Guide article publish nahi hua hai.</div>';
     let showAll=false;
     const renderNews=()=>{
       const visible=showAll?news:news.slice(0,4);
-      newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'Education News')}</span><h3>${esc(n.title)}</h3><div class="home-education-meta"><span>Education News</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">Original source par padhein ↗</a>`:'<a href="education-news.html">News details dekhein ↗</a>'}</article>`}).join(''):'<div class="loading-card">Abhi koi Education News available nahi hai.</div>';
+      newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'Education News')}</span><h3><a href="${newsPath(n)}">${esc(n.title)}</a></h3><div class="home-education-meta"><span>Education News</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p><a href="${newsPath(n)}">पूरा लेख पढ़ें ↗</a> ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>`:''}</article>`}).join(''):'<div class="loading-card">Abhi koi Education News available nahi hai.</div>';
       if(moreBox){moreBox.innerHTML='';if(news.length>4&&!showAll){const btn=document.createElement('button');btn.type='button';btn.className='show-more-jobs';btn.textContent=`Show More News (${news.length-4} aur)`;btn.addEventListener('click',()=>{showAll=true;renderNews()});moreBox.appendChild(btn)}}
     };
     renderNews();
