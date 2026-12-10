@@ -234,6 +234,50 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 </body></html>
 '''
 
+def replace_index_block(path, marker_name, replacement):
+    path = Path(path)
+    page = path.read_text(encoding="utf-8")
+    start = f"<!-- {marker_name}_START -->"
+    end = f"<!-- {marker_name}_END -->"
+    if start not in page or end not in page:
+        raise RuntimeError(f"Missing index markers in {path}: {marker_name}")
+    before, rest = page.split(start, 1)
+    _, after = rest.split(end, 1)
+    page = before + start + "\n" + replacement + "\n" + end + after
+    path.write_text(page, encoding="utf-8")
+
+def render_index_card(row, is_news=False, home=False):
+    href = esc(article_path(row))
+    title = esc(row.get("title"))
+    excerpt = esc(re.sub(r"\s+", " ", str(row.get("excerpt") or ""))[:420])
+    date = esc(display_date(row.get("original_published_at") or row.get("published_at") or row.get("created_at")))
+    if is_news:
+        source_name = esc(row.get("source_name") or "Education News")
+        source_url = safe_https(row.get("source_url"))
+        source_link = f'<a class="source-link" href="{esc(source_url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>' if source_url else ""
+        if home:
+            return (
+                f'<article class="home-education-card"><span class="home-education-tag">{source_name}</span>'
+                f'<h3><a href="{href}">{title}</a></h3><div class="home-education-meta"><span>Education News</span><time>{date}</time></div>'
+                f'<p>{excerpt}</p><a href="{href}">पूरा लेख पढ़ें ↗</a> {source_link}</article>'
+            )
+        return (
+            f'<article class="news-card"><div class="news-meta"><span>{source_name}</span><time>{date}</time></div>'
+            f'<h2><a href="{href}">{title}</a></h2><p>{excerpt}</p><a class="read-link" href="{href}">पूरा लेख पढ़ें →</a><br>{source_link}</article>'
+        )
+    tag = esc(str(row.get("grade") or "विद्यार्थी") + " • " + str(row.get("subject") or "सामान्य"))
+    if home:
+        return (
+            f'<article class="home-education-card"><span class="home-education-tag">{tag}</span>'
+            f'<h3><a href="{href}">{title}</a></h3><div class="home-education-meta"><span>Study Guide</span><time>{date}</time></div>'
+            f'<p>{excerpt}</p><a href="{href}">पूरा लेख पढ़ें ↗</a></article>'
+        )
+    return (
+        f'<article class="edu-card"><span class="edu-tag">{tag}</span><h2><a href="{href}">{title}</a></h2>'
+        f'<div class="edu-meta">Study Guide · {date} · Sarkari Job Alert Editorial Desk</div><p>{excerpt}</p>'
+        f'<a href="{href}">पूरा लेख पढ़ें →</a></article>'
+    )
+
 def main():
     if not DB or not KEY:
         print("ERROR: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing")
@@ -253,6 +297,13 @@ def main():
         path.write_text(render_page(row), encoding="utf-8")
         included.append(row)
 
+    guides = [row for row in included if row.get("article_type") == "study_guide"]
+    news = [row for row in included if row.get("article_type") == "news"]
+    replace_index_block(ROOT / "education.html", "SJA_GUIDE_INDEX", "\n".join(render_index_card(row) for row in guides) or '<div class="edu-empty">अभी कोई प्रकाशित अध्ययन सामग्री उपलब्ध नहीं है।</div>')
+    replace_index_block(ROOT / "education-news.html", "SJA_NEWS_INDEX", "\n".join(render_index_card(row, is_news=True) for row in news) or '<div class="news-empty">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
+    replace_index_block(ROOT / "index.html", "SJA_HOME_GUIDES", "\n".join(render_index_card(row, home=True) for row in guides[:4]) or '<div class="loading-card">अभी कोई प्रकाशित Study Guide उपलब्ध नहीं है।</div>')
+    replace_index_block(ROOT / "index.html", "SJA_HOME_NEWS", "\n".join(render_index_card(row, is_news=True, home=True) for row in news[:4]) or '<div class="loading-card">अभी कोई प्रकाशित Education News उपलब्ध नहीं है।</div>')
+    print(f"Static article directories refreshed | guides: {len(guides)} | news: {len(news)}")
     # Remove only pages carrying this generator's marker; never touch unrelated files.
     for directory in expected.values():
         if directory.exists():
