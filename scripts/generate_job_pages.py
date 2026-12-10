@@ -340,6 +340,46 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 </body></html>"""
 
 
+def replace_marker_block(content, marker_name, replacement):
+    start = f"<!-- {marker_name}_START -->"
+    end = f"<!-- {marker_name}_END -->"
+    if start not in content or end not in content:
+        raise RuntimeError(f"Missing static homepage markers: {marker_name}")
+    before, rest = content.split(start, 1)
+    _, after = rest.split(end, 1)
+    return before + start + "\n" + replacement + "\n" + end + after
+
+def render_home_card(row, rows):
+    title = esc(row.get("title") or "सरकारी अपडेट")
+    detail = esc(job_path(row, rows))
+    category = str(row.get("category") or "Update").strip()
+    department = esc(row.get("department") or "विभाग की जानकारी उपलब्ध नहीं")
+    excerpt = esc(description_for(row)[:240])
+    if category.lower() in ("vacancy", "latest jobs", "jobs"):
+        meta_label, meta_value = "आवेदन की अंतिम तारीख", date_display(row.get("last_date")) or "अधिसूचना देखें"
+        external = row.get("apply_url") or row.get("notification_url")
+    elif category.lower() in ("admit card", "admitcard"):
+        meta_label, meta_value = "परीक्षा की तारीख", date_display(row.get("exam_date")) or "प्रवेश पत्र देखें"
+        external = row.get("admit_card_url") or row.get("notification_url")
+    elif category.lower() in ("result", "results"):
+        meta_label, meta_value = "परिणाम की तारीख", date_display(row.get("result_date")) or "परिणाम देखें"
+        external = row.get("result_url") or row.get("notification_url")
+    else:
+        meta_label, meta_value = "सूचना की तारीख", date_display(row.get("notification_date")) or "आधिकारिक अपडेट"
+        external = row.get("notification_url")
+    external_link = ""
+    if external and str(external).startswith(("https://", "mailto:")):
+        external_link = f'<a class="apply-btn" href="{esc(external)}" rel="nofollow noopener">आधिकारिक लिंक ↗</a>'
+    return (
+        '<article class="job-card"><div class="card-top">'
+        f'<span class="tag">{esc(category)}</span><span class="status-tag">विवरण देखें</span></div>'
+        f'<h3><a class="job-title-link" href="{detail}">{title}</a></h3>'
+        f'<p class="department">{department}</p>'
+        f'<div class="card-meta"><div class="meta-item"><small>{esc(meta_label)}</small><strong>{esc(meta_value)}</strong></div></div>'
+        f'<p class="home-card-excerpt">{excerpt}</p>'
+        f'<div class="card-actions"><a class="details-btn" href="{detail}">पूरी जानकारी पढ़ें</a>{external_link}</div></article>'
+    )
+
 def fetch_rows(session):
     headers = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Accept": "application/json"}
     result, offset = [], 0
@@ -363,6 +403,13 @@ def fetch_rows(session):
 def generate(rows, output=OUT):
     selected = public_rows(rows)
     output.mkdir(parents=True, exist_ok=True)
+    homepage = output.parent / "index.html"
+    if homepage.exists():
+        home_html = homepage.read_text(encoding="utf-8")
+        cards = "\n".join(render_home_card(row, selected) for row in selected[:8])
+        home_html = replace_marker_block(home_html, "SJA_HOME_JOBS", cards or '<div class="empty-state">अभी कोई प्रकाशित अपडेट उपलब्ध नहीं है।</div>')
+        home_html = re.sub(r'(<span class="result-count" id="resultCount">).*?(</span>)', lambda m: m.group(1) + f"{len(selected)} updates" + m.group(2), home_html, count=1)
+        homepage.write_text(home_html, encoding="utf-8")
     expected = set()
     legacy_redirects = []
     sitemap_entries = []
