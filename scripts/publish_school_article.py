@@ -288,7 +288,7 @@ def qualifies_study_guide(article):
     mcq_items = re.findall(r"(?m)^\s*\d+[.)]\s+.+", text)
     if len(words) < 550: return False, "लेख 550 शब्दों से छोटा है"
     if hindi_chars < 500: return False, "हिंदी व्याख्या पर्याप्त नहीं है"
-    if re.search(r"[\\u0980-\\u09FF\\u0B80-\\u0BFF\\u0C00-\\u0C7F\\u0C80-\\u0CFF\\u0D00-\\u0D7F]", plain): return False, "अनचाही दूसरी भारतीय लिपि का पाठ मिला"
+    if re.search(r"[\u0980-\u09FF\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]", plain): return False, "अनचाही दूसरी भारतीय लिपि का पाठ मिला"
     if re.search(r"as an ai language model|i cannot help with|here is the requested article|வணக்கம்", text, re.I): return False, "AI boilerplate या अनचाहा बाहरी पाठ मिला"
     if text.count("SarkariJobAlert") > 1: return False, "ब्रांड/स्वागत संदेश की अनावश्यक पुनरावृत्ति है"
     if len(headings) < 5: return False, "कम-से-कम 5 स्पष्ट Markdown headings नहीं हैं"
