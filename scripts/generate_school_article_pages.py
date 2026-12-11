@@ -197,7 +197,7 @@ def render_page(row):
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta http-equiv="content-language" content="hi"><meta name="googlebot" content="index,follow"><meta property="og:locale" content="hi_IN"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="content-language" content="hi"><meta name="language" content="Hindi"><meta name="googlebot" content="index,follow"><meta property="og:locale" content="hi_IN"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <title>{title} | Sarkari Job Alert</title>
 <meta name="description" content="{excerpt}">
