@@ -63,6 +63,17 @@ class StaticJobPageTests(unittest.TestCase):
         self.assertIn('href="https://bpsc.bihar.gov.in/wp-content/uploads/result.pdf"', page)
         self.assertNotIn(">मेरिट सूची ↗</a>", page)
 
+    def test_corrected_sdma_title_keeps_its_existing_indexed_url(self):
+        row = self.sample(
+            id="92b5ba65-5e52-4437-843d-ed9dc99d4b10",
+            title="UP SDMA Internship 2026-27: 27 सीटें, ₹10,000 मासिक स्टाइपेंड",
+        )
+        from scripts.generate_job_pages import job_path
+        self.assertEqual(
+            job_path(row, [row]),
+            "/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html",
+        )
+
     def test_generator_preserves_previously_published_html_and_other_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "jobs"
