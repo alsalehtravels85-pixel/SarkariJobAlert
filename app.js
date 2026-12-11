@@ -962,18 +962,18 @@ document.addEventListener("click", async event => {
   if (detailButton) showDetails(detailButton.dataset.detail);
 });
 
-  $("#detailClose").addEventListener("click", () => {
+  $("#detailClose")?.addEventListener("click", () => {
     detailDialog.close();
     resetHomeSeo();
   });
 
-  detailDialog.addEventListener("close", () => {
+  detailDialog?.addEventListener("close", () => {
     if (new URLSearchParams(window.location.search).has("job")) {
       resetHomeSeo();
     }
   });
 
-  $("#searchBtn").addEventListener("click", () => {
+  $("#searchBtn")?.addEventListener("click", () => {
     searchTerm = $("#searchInput").value.trim().toLowerCase();
     showAllJobs = false;
     renderJobs();
