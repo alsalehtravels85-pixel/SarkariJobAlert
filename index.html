@@ -213,7 +213,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
   <script src="config.js?v=20261121-supabase-live"></script>
-  <script defer src="app.js?v=20261211-category-filter-v5"></script>
+  <script defer src="app.js?v=20261211-home-limit-v6"></script>
   <script defer src="firebase-config.js"></script>
   <script defer src="push-client.js?v=20261211-hindi-refresh-v2"></script>
 <style>
@@ -451,7 +451,7 @@ SarkariJobAlert के इस विशेष खंड में आपका �
 SarkariJobAlert के इस विशेष लेटेस्ट अपडेट कॉलम में आपका स्वागत है। केरल लोक सेवा आयोग</p><div class="card-actions"><a class="details-btn" href="/jobs/kerala-psc-women-civil-excise-officer-trainee-idukki-medical-certifica-0bd90d3a-05f8-4ccf-aea4-58ea250c8f7b.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://www.keralapsc.gov.in/departmental-test" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
 <!-- SJA_HOME_JOBS_END -->
       </div>
-      <div class="show-more-wrap"><button class="show-more-jobs" id="showMoreJobs" type="button" hidden>और नौकरियाँ देखें</button></div>
+      <div class="show-more-wrap"><button class="show-more-jobs" id="showMoreJobs" type="button" hidden>View All</button></div>
     </section>
 
 
@@ -459,7 +459,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     <section class="content-section home-education-section" aria-labelledby="homeGuideTitle">
       <div class="section-heading">
         <div><h2 id="homeGuideTitle">📚 स्कूल और परीक्षा मार्गदर्शिका</h2><p class="home-guide-subtitle">कक्षा 9–12, बीए, बीएससी, बीकॉम, एमए, एमएससी और एमकॉम • अध्ययन सुझाव • दोहराई • अभ्यास</p></div>
-        <a class="sja-read-all-cta sja-guide-cta" href="education.html"><span class="sja-cta-icon">📚</span><span><strong>सभी परीक्षा मार्गदर्शिकाएँ पढ़ें</strong><small>पूरी अध्ययन सामग्री देखें</small></span><span class="sja-cta-arrow">↗</span></a>
+        <a class="sja-read-all-cta sja-guide-cta" href="education.html"><span class="sja-cta-icon">📚</span><span><strong>View All</strong><small>पूरी अध्ययन सामग्री देखें</small></span><span class="sja-cta-arrow">↗</span></a>
       </div>
       <div id="homeEducationGuides" class="home-education-grid" aria-live="polite">
         <!-- SJA_HOME_GUIDES_START -->
@@ -474,7 +474,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     <section class="content-section home-education-section" aria-labelledby="educationNewsTitle">
       <div class="section-heading">
         <div><h2 id="educationNewsTitle">📰 शिक्षा समाचार</h2></div>
-        <a class="sja-read-all-cta sja-news-cta" href="education-news.html"><span class="sja-cta-icon">📰</span><span><strong>सभी शिक्षा समाचार पढ़ें</strong><small>शिक्षा से जुड़ी ताज़ा खबरें देखें</small></span><span class="sja-cta-arrow">↗</span></a>
+        <a class="sja-read-all-cta sja-news-cta" href="education-news.html"><span class="sja-cta-icon">📰</span><span><strong>View All</strong><small>शिक्षा से जुड़ी ताज़ा खबरें देखें</small></span><span class="sja-cta-arrow">↗</span></a>
       </div>
       <div id="homeEducationNews" class="home-education-grid" aria-live="polite">
         <!-- SJA_HOME_NEWS_START -->
@@ -549,7 +549,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     const renderNews=()=>{
       const visible=showAll?news:news.slice(0,4);
       newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'शिक्षा समाचार')}</span><h3><a href="${newsPath(n)}">${esc(n.title)}</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p><a href="${newsPath(n)}">पूरा लेख पढ़ें ↗</a> ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>`:''}</article>`}).join(''):'<div class="loading-card">अभी कोई शिक्षा समाचार उपलब्ध नहीं है।</div>';
-      if(moreBox){moreBox.innerHTML='';if(news.length>4&&!showAll){const btn=document.createElement('button');btn.type='button';btn.className='show-more-jobs';btn.textContent=`और शिक्षा समाचार देखें (${news.length-4})`;btn.addEventListener('click',()=>{showAll=true;renderNews()});moreBox.appendChild(btn)}}
+      if(moreBox){moreBox.innerHTML='';if(news.length>4&&!showAll){const btn=document.createElement('button');btn.type='button';btn.className='show-more-jobs';btn.textContent=`View All (${news.length})`;btn.addEventListener('click',()=>{showAll=true;renderNews()});moreBox.appendChild(btn)}}
     };
     renderNews();
   }catch(e){console.error('Homepage education content load error:',e);}
