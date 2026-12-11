@@ -21,22 +21,22 @@ HEADERS = {"User-Agent": "SarkariJobAlertContentAudit/1.0 (+https://sarkari-joba
 
 def plain_text(value):
     text = str(value or "")
-    text = re.sub(r"https?://\\S+", " ", text)
-    text = re.sub(r"(?m)^\\s{0,3}#{1,6}\\s*", "", text)
+    text = re.sub(r"https?://\S+", " ", text)
+    text = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", text)
     text = re.sub(r"[*_~`]", " ", text)
-    return re.sub(r"\\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def language_metrics(value):
     text = plain_text(value)
     devanagari = sum(0x0900 <= ord(ch) <= 0x097F for ch in text)
     latin = sum(("A" <= ch <= "Z") or ("a" <= ch <= "z") for ch in text)
-    sentences = re.split(r"(?<=[.!?।])\\s+|\\n+", text)
+    sentences = re.split(r"(?<=[.!?।])\s+|\n+", text)
     english_sentences = [
         sentence.strip()[:180]
         for sentence in sentences
-        if len(re.findall(r"\\b[A-Za-z]{2,}\\b", sentence)) >= 9
-        and not re.search(r"[\\u0900-\\u097F]", sentence)
+        if len(re.findall(r"\b[A-Za-z]{2,}\b", sentence)) >= 9
+        and not re.search(r"[\u0900-\u097F]", sentence)
     ]
     ratio = round(devanagari / max(1, devanagari + latin), 3)
     flags = []
@@ -137,8 +137,8 @@ def check_url(url):
             return result
         html = response.text[:2_000_000]
         result["भाषा"] = "hi" if re.search(r"<html[^>]+lang=[\"']hi[\"']", html, re.I) else "hi नहीं"
-        result["Canonical"] = "मिला" if re.search(r'<link[^>]+rel=[\"']canonical[\"'][^>]+href=', html, re.I) else "नहीं मिला"
-        result["Robots"] = "index,follow" if re.search(r'<meta[^>]+name=[\"']robots[\"'][^>]+content=[\"']index,follow', html, re.I) else "जाँचें"
+        result["Canonical"] = "मिला" if re.search(r"""<link[^>]+rel=["']canonical["'][^>]+href=""", html, re.I) else "नहीं मिला"
+        result["Robots"] = "index,follow" if re.search(r"""<meta[^>]+name=["']robots["'][^>]+content=["']index,follow""", html, re.I) else "जाँचें"
         body = re.search(r"<body[^>]*>(.*?)</body>", html, re.I | re.S)
         result["पाठ"] = str(len(re.sub(r"<[^>]+>", " ", body.group(1)))) if body else "body नहीं मिला"
     except requests.RequestException as exc:
