@@ -297,7 +297,7 @@
     .topbar > .main-nav {
       grid-area: navigation;
       display: grid !important;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       align-items: stretch;
       justify-content: initial !important;
       width: 100%;
@@ -347,7 +347,6 @@
       <button class="nav-link" type="button" data-category="Admit Card"><span>▤</span>Admit Card</button>
       <button class="nav-link" type="button" data-category="Result"><span>🏆</span>Result</button>
       <a class="nav-link" href="education.html"><span>📚</span>School & Exam Guide</a>
-      <a class="nav-link" href="education-news.html"><span>📰</span>Education News</a>
     </nav>
     <div class="header-actions">
       <button class="admin-open sja-install-compact" id="installAppBtn" type="button" hidden aria-label="Install App" title="Install App">Install App</button>
@@ -556,24 +555,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
 </script>
 
 
-<script>
-/* Keep the homepage view focused on the category selected in the English menu. */
-(()=>{
-  const guideSection=document.querySelector('section[aria-labelledby="homeGuideTitle"]');
-  const newsSection=document.querySelector('section[aria-labelledby="educationNewsTitle"]');
-  document.querySelectorAll('.main-nav button[data-category]').forEach(menuButton=>{
-    menuButton.addEventListener('click',()=>{
-      const category=menuButton.dataset.category;
-      const categoryButton=document.querySelector('.quick-cats .cat[data-category="'+category+'"]');
-      if(categoryButton) categoryButton.click();
-      if(guideSection) guideSection.hidden=true;
-      if(newsSection) newsSection.hidden=true;
-      document.querySelectorAll('.main-nav .nav-link[data-category]').forEach(item=>item.classList.toggle('nav-working-active',item===menuButton));
-      document.querySelector('.content-section')?.scrollIntoView({behavior:'smooth',block:'start'});
-    });
-  });
-})();
-</script>
+
 
 
 <script>
