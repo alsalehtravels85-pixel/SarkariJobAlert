@@ -76,10 +76,13 @@ def audit_content():
     results = []
     jobs = fetch_table(
         "jobs",
-        "id,title,category,description,qualification,fees,age_limit,selection_process",
+        "id,title,category,department,vacancies,result_status,description,qualification,fees,age_limit,selection_process",
     )
     for row in jobs:
         fields = [
+            ("विभाग", row.get("department")),
+            ("संक्षिप्त विवरण", row.get("vacancies")),
+            ("परिणाम स्थिति", row.get("result_status")),
             ("लेख", row.get("description")),
             ("योग्यता", row.get("qualification")),
             ("शुल्क", row.get("fees")),
@@ -105,7 +108,7 @@ def audit_content():
 
     articles = fetch_table(
         "school_articles",
-        "id,slug,title,excerpt,content,article_type",
+        "id,slug,title,excerpt,content,article_type,subject",
     )
     for row in articles:
         content = str(row.get("content") or "")
@@ -113,6 +116,10 @@ def audit_content():
         if lines and plain_text(lines[0]).strip() == plain_text(row.get("title")).strip():
             content = "\\n".join(lines[1:])
         for field_name, value in (("सारांश", row.get("excerpt")), ("लेख", content)):
+            if row.get("subject") == "English" and field_name == "लेख":
+                # English passages/questions are necessary exercise material in English-subject guides.
+                # The surrounding explanation and excerpt are still checked in Hindi.
+                continue
             if not str(value or "").strip():
                 continue
             ratio, dev, latin, flags, samples = language_metrics(value)
@@ -180,6 +187,8 @@ def crawler_checks():
                     checks.append({"URL": sm, "स्थिति": "त्रुटि: " + str(exc)[:120], "भाषा": "", "Canonical": "", "Robots": "", "पाठ": ""})
     except (requests.RequestException, ET.ParseError) as exc:
         checks.append({"URL": sitemap_url, "स्थिति": "त्रुटि: " + str(exc)[:120], "भाषा": "", "Canonical": "", "Robots": "", "पाठ": ""})
+    for page in ("about.html", "contact.html", "privacy.html", "disclaimer.html", "editorial-policy.html"):
+        checks.append(check_url(BASE + "/" + page))
     return checks
 
 
