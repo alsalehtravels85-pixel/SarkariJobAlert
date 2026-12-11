@@ -122,7 +122,7 @@ def public_hindi_field(value):
     if latin >= 16 and devanagari / max(1, devanagari + latin) < 0.35:
         print("OMIT ENGLISH-ONLY METADATA FIELD; verified detail remains in Hindi article body.")
         return ""
-    if re.search(r"\\b(?:the|this|these|those|and|with|from|years|degree|required|experience)\\b", value, re.I) and latin > devanagari:
+    if re.search(r"\b(?:the|this|these|those|and|with|from|years|degree|required|experience)\b", value, re.I) and latin > devanagari:
         print("OMIT ENGLISH PROSE METADATA FIELD; verified detail remains in Hindi article body.")
         return ""
     return value
