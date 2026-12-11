@@ -170,6 +170,7 @@ def render_page(row):
     schema = {
         "@context": "https://schema.org",
         "@type": "Article",
+        "articleSection": folder_label,
         "inLanguage": "hi",
         "headline": str(row.get("title") or ""),
         "description": re.sub(r"\s+", " ", str(row.get("excerpt") or ""))[:180],
@@ -201,7 +202,7 @@ def render_page(row):
 <title>{title} | Sarkari Job Alert</title>
 <meta name="description" content="{excerpt}">
 <link rel="canonical" href="{BASE}{path}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="Sarkari Job Alert">
+<meta property="article:section" content="{esc(folder_label)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Sarkari Job Alert">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{excerpt}">
 <meta property="og:url" content="{BASE}{path}">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="{title}">
