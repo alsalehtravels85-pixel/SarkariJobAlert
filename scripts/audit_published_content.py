@@ -27,7 +27,7 @@ def plain_text(value):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def language_metrics(value):
+def language_metrics(value, minimum=120):
     text = plain_text(value)
     devanagari = sum(0x0900 <= ord(ch) <= 0x097F for ch in text)
     latin = sum(("A" <= ch <= "Z") or ("a" <= ch <= "z") for ch in text)
@@ -40,9 +40,12 @@ def language_metrics(value):
     ]
     ratio = round(devanagari / max(1, devanagari + latin), 3)
     flags = []
-    if devanagari + latin < 120:
-        flags.append("बहुत कम पाठ / जाँच आवश्यक")
-    if ratio < 0.45:
+    if devanagari + latin < minimum:
+        if latin >= 18 and devanagari == 0:
+            flags.append("अंग्रेज़ी-मात्र पाठ")
+        else:
+            return ratio, devanagari, latin, flags, []
+    if ratio < 0.45 and latin >= 18:
         flags.append("हिंदी अनुपात कम")
     if english_sentences:
         flags.append("अंग्रेज़ी वाक्य मौजूद")
@@ -86,7 +89,7 @@ def audit_content():
         for field_name, value in fields:
             if not str(value or "").strip():
                 continue
-            ratio, dev, latin, flags, samples = language_metrics(value)
+            ratio, dev, latin, flags, samples = language_metrics(value, minimum=120 if field_name == "लेख" else 40)
             if flags:
                 results.append({
                     "प्रकार": "नौकरी/परीक्षा पोस्ट",
