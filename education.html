@@ -73,12 +73,12 @@
    flushParagraph();flushList();return out.join('');
  }
  const cfg=window.SJA_CONFIG||{};
- if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){grid.innerHTML='<div class="edu-empty">Articles abhi load nahi ho paaye. Kripya kuch der baad dobara try karein.</div>';count.textContent='0 articles';return;}
+ if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){return;}
  const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
  const {data,error}=await sb.from('school_articles').select('id,title,slug,excerpt,content,grade,subject,published_at').eq('status','published').eq('article_type','study_guide').order('published_at',{ascending:false}).limit(60);
- if(error){grid.innerHTML='<div class="edu-empty">Articles abhi load nahi ho paaye. Kripya kuch der baad dobara try karein.</div>';count.textContent='Unavailable';document.querySelector('meta[name="robots"]')?.setAttribute('content','noindex,follow');return;}
- count.textContent=(data||[]).length+' articles';
- if(!data?.length){grid.innerHTML='<div class="edu-empty">Naye educational articles jald hi yahan available honge.</div>';document.querySelector('meta[name="robots"]')?.setAttribute('content','noindex,follow');return;}
+ if(error){return;}
+ count.textContent=(data||[]).length+' अध्ययन लेख';
+ if(!data?.length){return;}
  grid.innerHTML=data.map(a=>`<article class="edu-card" id="article-${esc(a.id)}"><span class="edu-tag">${esc(displayGrade(a.grade))} • ${esc(displaySubject(a.subject))}</span><h2><a href="/study-guides/${encodeURIComponent(slugify(a.slug||a.title))}-${encodeURIComponent(a.id)}.html">${esc(a.title)}</a></h2><div class="edu-meta">${a.published_at?new Date(a.published_at).toLocaleDateString('hi-IN',{day:'2-digit',month:'short',year:'numeric'}):'Study Guide'}</div><p>${esc(a.excerpt)}</p><details class="edu-article-body"><summary>पूरा लेख पढ़ें</summary><div class="edu-full-content">${renderGuideContent(a.content)}</div></details></article>`).join('');
  // Render LaTeX formulas in study guides (inline $...$ and display $$...$$).
  if(data.some(a=>/\$\$|\\\(|\\\[/.test(String(a.content||'')))){
