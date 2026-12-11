@@ -45,14 +45,16 @@ def main():
     topic, intro, method = TOPICS[remainder % len(TOPICS)]
     title = f"{grade} {subject}: {topic}"
     slug = f"{TODAY.isoformat()}-{grade.lower().replace(' ','-')}-{subject.lower().replace(' ','-')}-{remainder%len(TOPICS)+1}"
-    excerpt = f"{grade} के विद्यार्थियों के लिए {subject} विषय में अध्ययन, अभ्यास और दोहराई की उपयोगी मार्गदर्शिका।"
+    grade_hi = {"Class 9": "कक्षा 9", "Class 10": "कक्षा 10", "Class 11": "कक्षा 11", "Class 12": "कक्षा 12"}[grade]
+    subject_hi = {"Mathematics": "गणित", "Science": "विज्ञान", "Hindi": "हिंदी", "English": "अंग्रेज़ी", "Social Science": "सामाजिक विज्ञान"}[subject]
+    excerpt = f"{grade_hi} के विद्यार्थियों के लिए {subject_hi} विषय में अध्ययन, अभ्यास और दोहराई की उपयोगी मार्गदर्शिका।"
     content = (
-        f"{grade} ke students ke liye {subject} study guide\n\n"
+        f"{grade_hi} के विद्यार्थियों के लिए {subject_hi} विषय की अध्ययन मार्गदर्शिका\n\n"
         f"{intro}\n\n"
-        f"Subject tip: {SUBJECT_TIPS[subject]}\n\n"
-        f"Class-wise guidance: {GRADE_TIPS[grade]}\n\n"
-        f"Aaj ka action plan: {method}\n\n"
-        "Important: Yeh general study guidance hai, official syllabus ya exam notification nahi. Apne school aur board ke current session ke syllabus, dates aur instructions ko official source se confirm karein."
+        f"विषय-विशेष सुझाव: {SUBJECT_TIPS[subject]}\n\n"
+        f"कक्षा के अनुसार मार्गदर्शन: {GRADE_TIPS[grade]}\n\n"
+        f"आज की कार्ययोजना: {method}\n\n"
+        "महत्वपूर्ण: यह सामान्य अध्ययन-सहायता सामग्री है, आधिकारिक पाठ्यक्रम या परीक्षा अधिसूचना नहीं। अपने विद्यालय और बोर्ड के वर्तमान सत्र का पाठ्यक्रम, तिथियाँ और निर्देश आधिकारिक स्रोत से अवश्य जाँचें।"
     )
     url = f"{SUPABASE_URL}/rest/v1/school_articles"
     # Idempotency: if this date's article already exists, do not create a duplicate.
