@@ -430,10 +430,9 @@ def generate(rows, output=OUT):
         lastmod = f"<lastmod>{updated}</lastmod>" if updated else ""
         sitemap_entries.append(f"<url><loc>{BASE}{clean_path}</loc>{lastmod}</url>")
 
-    # Remove stale generated HTML only; do not touch non-HTML assets or other files.
-    for path in output.glob("*.html"):
-        if path.name not in expected:
-            path.unlink()
+    # Keep previously published detail HTML in place.
+    # Older URLs may already be indexed or externally shared; do not delete them
+    # when a record expires or is no longer in the current published sitemap.
 
     # Replace only this script's redirect block and preserve manually managed rules.
     redirects_file = output.parent / "_redirects"
