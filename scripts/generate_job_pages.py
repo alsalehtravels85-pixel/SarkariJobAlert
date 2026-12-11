@@ -151,6 +151,22 @@ def description_for(row):
         raw = normalize_legacy_blocks(raw)
     return raw
 
+def plain_excerpt(value, limit):
+    """Keep previews readable and avoid cutting words or numeric amounts."""
+    text = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", str(value or ""))
+    text = re.sub(r"https?://\S+", "", text)
+    text = re.sub(r"(?m)^\s*#{1,6}\s+", "", text)
+    text = re.sub(r"\*\*|__|\x60", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= limit:
+        return text
+    prefix = text[:limit + 1]
+    boundary = max(prefix.rfind("।"), prefix.rfind(". "))
+    if boundary >= limit // 2:
+        return prefix[:boundary + 1].strip()
+    return prefix.rsplit(" ", 1)[0].rstrip(" ,;:") + "…" if " " in prefix else text[:limit] + "…"
+
+
 def render_description(value):
     """Render safe, readable paragraphs, Markdown emphasis, lists and clickable URLs."""
     lines = str(value or "").splitlines()
@@ -301,7 +317,7 @@ def render_page(row, rows=None):
     canonical = f"{BASE}{job_path(row, rows)}"
     published_date = iso_date(row.get("created_at") or row.get("notification_date") or row.get("result_date") or row.get("admit_card_release_date"))
     modified_date = iso_date(row.get("updated_at") or row.get("created_at") or row.get("notification_date") or row.get("result_date"))
-    schema = {"@context": "https://schema.org", "@type": "Article", "inLanguage": "hi", "articleSection": category, "headline": title, "description": description[:200], "datePublished": published_date or None, "dateModified": modified_date or published_date or None, "mainEntityOfPage": canonical, "author": {"@type": "Organization", "name": "Sarkari Job Alert Editorial Desk"}, "publisher": {"@type": "Organization", "name": "Sarkari Job Alert", "url": BASE + "/"}}
+    schema = {"@context": "https://schema.org", "@type": "Article", "inLanguage": "hi", "articleSection": category, "headline": title, "description": plain_excerpt(description, 200), "datePublished": published_date or None, "dateModified": modified_date or published_date or None, "mainEntityOfPage": canonical, "author": {"@type": "Organization", "name": "Sarkari Job Alert Editorial Desk"}, "publisher": {"@type": "Organization", "name": "Sarkari Job Alert", "url": BASE + "/"}}
     schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
     rows, links = detail_rows(row)
     table = "\n".join(
@@ -317,14 +333,14 @@ def render_page(row, rows=None):
 <meta charset="utf-8"><meta http-equiv="content-language" content="hi"><meta name="language" content="Hindi"><meta name="googlebot" content="index,follow"><meta property="og:locale" content="hi_IN"><meta name="application-name" content="Sarkari-jobalert.com"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <title>{esc(title)} | Sarkari Job Alert</title>
-<meta name="description" content="{esc(description[:155])}">
+<meta name="description" content="{esc(plain_excerpt(description, 155))}">
 <link rel="canonical" href="{canonical}">
 <meta property="article:section" content="{esc(category)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Sarkari Job Alert">
 <meta property="og:title" content="{esc(title)} | Sarkari Job Alert">
-<meta property="og:description" content="{esc(description[:200])}">
+<meta property="og:description" content="{esc(plain_excerpt(description, 200))}">
 <meta property="og:url" content="{canonical}">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="{esc(title)}">
-<meta name="twitter:description" content="{esc(description[:200])}">
+<meta name="twitter:description" content="{esc(plain_excerpt(description, 200))}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9762635033302606" crossorigin="anonymous"></script>
 <script type="application/ld+json">{schema_json}</script>
 <style>
@@ -371,7 +387,7 @@ def render_home_card(row, rows):
     detail = esc(job_path(row, rows))
     category = str(row.get("category") or "Update").strip()
     department = esc(row.get("department") or "विभाग की जानकारी उपलब्ध नहीं")
-    excerpt = esc(description_for(row)[:240])
+    excerpt = esc(plain_excerpt(description_for(row), 240))
     if category.lower() in ("vacancy", "latest jobs", "jobs"):
         meta_label, meta_value = "आवेदन की अंतिम तारीख", date_display(row.get("last_date")) or "अधिसूचना देखें"
         external = row.get("apply_url") or row.get("notification_url")
