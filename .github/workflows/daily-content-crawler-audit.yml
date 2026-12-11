@@ -11,6 +11,11 @@ on:
       - "scripts/generate_job_pages.py"
       - "scripts/generate_school_article_pages.py"
       - ".github/workflows/publish_school_article.py"
+      - "about.html"
+      - "contact.html"
+      - "privacy.html"
+      - "disclaimer.html"
+      - "editorial-policy.html"
       - ".github/workflows/daily-content-crawler-audit.yml"
   workflow_dispatch:
   schedule:
