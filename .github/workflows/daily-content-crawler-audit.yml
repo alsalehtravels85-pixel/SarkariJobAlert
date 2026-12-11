@@ -1,6 +1,11 @@
 name: Daily Hindi Content and Crawler Readiness Audit
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_published_content.py"
+      - ".github/workflows/daily-content-crawler-audit.yml"
   workflow_dispatch:
   schedule:
     # Daily at 11:00 AM India time (05:30 UTC)
