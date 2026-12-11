@@ -157,7 +157,7 @@ def render_page(row):
     folder_label = "शिक्षा समाचार" if is_news else "अध्ययन मार्गदर्शिका"
     back_path = "/education-news.html" if is_news else "/education.html"
     category = (
-        str(row.get("grade") or "विद्यार्थी") + " • " + str(row.get("subject") or "सामान्य")
+        display_grade(row.get("grade")) + " • " + display_subject(row.get("subject"))
         if not is_news else "शिक्षा समाचार"
     )
     title = esc(row.get("title"))
