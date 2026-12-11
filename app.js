@@ -120,12 +120,17 @@
     return raw.replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  // Use the live in-page detail route for every newly generated link.
-  // Static /jobs/*.html pages remain available for SEO, but are rebuilt on a
-  // schedule; the query route opens any published Supabase record immediately.
+  // Keep the established crawlable job URL as the canonical/share URL.
+  // Missing static pages are served through the /jobs/* Pages fallback below.
   function jobDetailPath(job) {
     const id = String(job?.id || "").trim();
-    return id ? `/?job=${encodeURIComponent(id)}` : "/";
+    if (!id) return "/";
+    const slug = String(job?.title || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 70) || "update";
+    return `/jobs/${slug}-${id}.html`;
   }
 
   function formatDate(value) {
@@ -770,7 +775,11 @@
 
 function openSharedJobFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const jobId = params.get("job");
+  const queryId = params.get("job");
+  const pathMatch = window.location.pathname.match(
+    /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\.html$/i
+  );
+  const jobId = queryId || (pathMatch ? pathMatch[1] : null);
 
   if (!jobId) return;
 
@@ -778,7 +787,8 @@ function openSharedJobFromUrl() {
     item => String(item.id) === String(jobId)
   );
 
-  // Open the selected job in the original in-page detail dialog.
+  // Existing static pages remain untouched. If a static page is missing,
+  // Cloudflare Pages serves index.html at the same URL and this opens its job.
   if (job) showDetails(jobId);
 }
   function getJobShareData(id) {
