@@ -327,6 +327,34 @@
   function renderJobs() {
     if (!grid || !count) return;
 
+    // Keep the pre-rendered homepage cards filterable if the live database
+    // request is unavailable. This prevents a category click from blanking
+    // the existing static job list.
+    if (!allJobs.length) {
+      const staticCards = Array.from(grid.querySelectorAll(".job-card"));
+      if (staticCards.length) {
+        let visibleCount = 0;
+        staticCards.forEach(card => {
+          const rawCategory = card.querySelector(".tag")?.textContent || "";
+          const categoryMatches = activeCategory === "All" ||
+            displayCategory(rawCategory) === activeCategory;
+          const textMatches = !searchTerm ||
+            (card.textContent || "").toLocaleLowerCase("hi-IN").includes(searchTerm);
+          const visible = categoryMatches && textMatches;
+          card.hidden = !visible;
+          if (visible) visibleCount++;
+        });
+        count.textContent = `${visibleCount} अपडेट`;
+        const heading = $("#listingHeading");
+        if (heading) heading.textContent = activeCategory === "All"
+          ? "नवीनतम अपडेट"
+          : ({"Vacancy":"भर्ती","Latest Update":"महत्वपूर्ण अपडेट","Result":"परिणाम","Admit Card":"प्रवेश पत्र"}[activeCategory] || activeCategory);
+        const more = $("#showMoreJobs");
+        if (more) more.hidden = true;
+        return;
+      }
+    }
+
     const filtered = allJobs.filter(job => {
       const category = displayCategory(job.category);
 
@@ -961,32 +989,43 @@ document.addEventListener("click", async event => {
     });
   }
 
-  document.querySelectorAll(".cat").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".cat").forEach(item => {
-        item.classList.remove("active");
-      });
+  function selectHomepageCategory(value, sourceButton = null) {
+    activeCategory = displayCategory(value);
+    searchTerm = "";
+    showAllJobs = false;
+    const searchInput = $("#searchInput");
+    if (searchInput) searchInput.value = "";
 
-      button.classList.add("active");
-      activeCategory = button.dataset.category;
-      showAllJobs = false;
-      renderJobs();
+    document.querySelectorAll(".cat").forEach(item => {
+      item.classList.toggle("active", displayCategory(item.dataset.category) === activeCategory ||
+        (activeCategory === "All" && item.dataset.category === "All"));
     });
+    document.querySelectorAll(".nav-link[data-category]").forEach(item => {
+      item.classList.toggle("nav-working-active", item === sourceButton);
+    });
+    renderJobs();
+    $("#updates")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.querySelectorAll(".cat[data-category]").forEach(button => {
+    button.addEventListener("click", () => selectHomepageCategory(button.dataset.category));
   });
 
   document.querySelectorAll(".nav-link[data-category]").forEach(button => {
-    button.addEventListener("click", () => {
-      activeCategory = button.dataset.category;
-      showAllJobs = false;
-      document.querySelectorAll(".cat").forEach(item => {
-        item.classList.toggle("active", item.dataset.category === activeCategory);
-      });
-      document.querySelectorAll(".nav-link[data-category]").forEach(item => {
-        item.classList.toggle("nav-working-active", item === button);
-      });
-      renderJobs();
-      document.querySelector("#updates")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    button.addEventListener("click", () => selectHomepageCategory(button.dataset.category, button));
+  });
+
+  document.querySelector('.main-nav a[href="./"], .main-nav a[href="/"]').addEventListener("click", event => {
+    event.preventDefault();
+    activeCategory = "All";
+    searchTerm = "";
+    showAllJobs = false;
+    const searchInput = $("#searchInput");
+    if (searchInput) searchInput.value = "";
+    document.querySelectorAll(".cat").forEach(item => item.classList.toggle("active", item.dataset.category === "All"));
+    document.querySelectorAll(".nav-link[data-category]").forEach(item => item.classList.remove("nav-working-active"));
+    renderJobs();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   const adminCloseButton = $("#adminClose");
