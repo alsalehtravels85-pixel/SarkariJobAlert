@@ -384,13 +384,13 @@
         activeCategory === "All" ? "नवीनतम अपडेट" : ({"Vacancy":"भर्ती", "Latest Update":"महत्वपूर्ण अपडेट", "Result":"परिणाम", "Admit Card":"प्रवेश पत्र"}[activeCategory] || activeCategory);
     }
 
-    const visible = filtered;
+    const visible = showAllJobs ? filtered : filtered.slice(0, 8);
     const more = $("#showMoreJobs");
 
     if (more) {
       more.hidden = filtered.length <= 8 || showAllJobs;
       more.textContent =
-        `और नौकरियाँ देखें (${Math.max(0, filtered.length - 8)})`;
+        `View All (${filtered.length})`;
     }
 
     if (!filtered.length) {
