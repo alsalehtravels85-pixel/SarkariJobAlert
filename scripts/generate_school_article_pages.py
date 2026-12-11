@@ -168,6 +168,7 @@ def render_page(row):
     schema = {
         "@context": "https://schema.org",
         "@type": "Article",
+        "inLanguage": "hi",
         "headline": str(row.get("title") or ""),
         "description": re.sub(r"\s+", " ", str(row.get("excerpt") or ""))[:180],
         "datePublished": row.get("original_published_at") or row.get("published_at") or row.get("created_at"),
@@ -193,7 +194,7 @@ def render_page(row):
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="content-language" content="hi"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <title>{title} | Sarkari Job Alert</title>
 <meta name="description" content="{excerpt}">
