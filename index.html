@@ -15,14 +15,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="/manifest.webmanifest">
-  <title>Sarkari-jobalert.com | Latest Govt Jobs, Admit Cards &amp; Results</title>
+  <title>Sarkari-jobalert.com | सरकारी नौकरी, प्रवेश पत्र और परिणाम</title>
   <meta name="description" content="सरकारी नौकरी, प्रवेश पत्र, परीक्षा परिणाम और उत्तर कुंजी की सत्यापित जानकारी सरल हिंदी में प्राप्त करें।">
   <!-- Social sharing preview (WhatsApp, Facebook, Telegram, etc.) -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="hi_IN">
   <meta property="og:site_name" content="Sarkari-jobalert.com">
   <meta name="application-name" content="Sarkari-jobalert.com">
-  <meta property="og:title" content="Sarkari Job Alert — Latest Govt Jobs, Admit Card & Results">
+  <meta property="og:title" content="Sarkari Job Alert — सरकारी नौकरी, प्रवेश पत्र और परिणाम">
   <meta property="og:description" content="सरकारी नौकरी, प्रवेश पत्र, परीक्षा परिणाम और उत्तर कुंजी की सत्यापित जानकारी सरल हिंदी में प्राप्त करें।">
   <meta property="og:url" content="https://sarkari-jobalert.com/">
   <meta property="og:image" content="https://sarkari-jobalert.com/og-image.png?v=20261111-sharefix">
@@ -33,7 +33,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Sarkari Job Alert — सरकारी नौकरी अपडेट्स">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Sarkari Job Alert — Latest Govt Jobs, Admit Card & Results">
+  <meta name="twitter:title" content="Sarkari Job Alert — सरकारी नौकरी, प्रवेश पत्र और परिणाम">
   <meta name="twitter:description" content="सरकारी नौकरी, प्रवेश पत्र, परीक्षा परिणाम और उत्तर कुंजी की सत्यापित जानकारी सरल हिंदी में प्राप्त करें।">
   <meta name="twitter:image" content="https://sarkari-jobalert.com/og-image.png?v=20261111-sharefix">
   <meta name="robots" content="index,follow">
@@ -213,7 +213,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
   <script src="config.js?v=20261121-supabase-live"></script>
-  <script defer src="app.js?v=20261211-hindi-refresh-v2"></script>
+  <script defer src="app.js?v=20261211-hindi-ui-v3"></script>
   <script defer src="firebase-config.js"></script>
   <script defer src="push-client.js?v=20261211-hindi-refresh-v2"></script>
 <style>
@@ -342,10 +342,10 @@
     </a>
     <nav class="main-nav" aria-label="Main navigation">
       <a class="nav-link active" href="./"><span>⌂</span>Home</a>
-      <button class="nav-link" type="button" data-category="Vacancy"><span>▣</span>Vacancy</button>
-      <button class="nav-link" type="button" data-category="Latest Update"><span>◉</span>Latest Update</button>
-      <button class="nav-link" type="button" data-category="Admit Card"><span>▤</span>Admit Card</button>
-      <button class="nav-link" type="button" data-category="Result"><span>🏆</span>Result</button>
+      <button class="nav-link" type="button" data-category="Vacancy"><span>▣</span>भर्ती</button>
+      <button class="nav-link" type="button" data-category="Latest Update"><span>◉</span>महत्वपूर्ण अपडेट</button>
+      <button class="nav-link" type="button" data-category="Admit Card"><span>▤</span>प्रवेश पत्र</button>
+      <button class="nav-link" type="button" data-category="Result"><span>🏆</span>परिणाम</button>
       <a class="nav-link" href="education.html"><span>📚</span>School & Exam Guide</a>
     </nav>
     <div class="header-actions">
@@ -366,19 +366,19 @@
             <a href="#searchInput" class="hero-glass-btn hero-glass-btn-light">नौकरी खोजें <span>⌕</span></a>
           </div>
         </div>
-<aside class="trust-panel" aria-label="Education and Learning latest YouTube videos">
+<aside class="trust-panel" aria-label="Education and Learning के नवीनतम वीडियो">
       <div class="sja-hero-video">
         <div class="sja-hero-video-frame sja-latest-video-card">
           <a id="sjaLatestVideoLink" class="sja-latest-video-link" href="https://www.youtube.com/watch?v=wfMUNZix9G0" aria-label="वेबसाइट पर वीडियो चलाएँ">
             <img id="sjaLatestVideoThumb" src="https://i.ytimg.com/vi/wfMUNZix9G0/hqdefault.jpg" alt="Education And Learning tmb का सबसे नया वीडियो" loading="lazy">
             <span class="sja-latest-video-play" aria-hidden="true">▶</span>
-            <span class="sja-latest-video-label">LATEST VIDEO · WATCH ON YOUTUBE</span>
+            <span class="sja-latest-video-label">नवीनतम वीडियो · यूट्यूब पर देखें</span>
           </a>
         </div>
       </div>
     </aside>
                 <div class="search-row">
-          <label class="sr-only" for="searchInput">Search jobs</label>
+          <label class="sr-only" for="searchInput">नौकरियाँ खोजें</label>
           <span class="search-symbol" aria-hidden="true">⌕</span>
           <input id="searchInput" type="search" placeholder="पद, विभाग या योग्यता खोजें…">
           <button id="searchBtn" type="button">खोजें <span aria-hidden="true">→</span></button>
@@ -388,27 +388,27 @@
       </div>
     </section>
 
-    <section class="quick-cats" aria-label="Job categories">
-      <button class="cat active" data-category="All"><span>▦</span>All Updates</button>
-      <button class="cat" data-category="Vacancy"><span class="orange">▣</span>Vacancy</button>
-      <button class="cat" data-category="Latest Update"><span>◉</span>Latest Update</button>
-      <button class="cat" data-category="Result"><span class="gold-text">🏆</span>Result</button>
-      <button class="cat" data-category="Admit Card"><span class="pink">▣</span>Admit Card</button>
+    <section class="quick-cats" aria-label="नौकरी की श्रेणियाँ">
+      <button class="cat active" data-category="All"><span>▦</span>सभी अपडेट</button>
+      <button class="cat" data-category="Vacancy"><span class="orange">▣</span>भर्ती</button>
+      <button class="cat" data-category="Latest Update"><span>◉</span>महत्वपूर्ण अपडेट</button>
+      <button class="cat" data-category="Result"><span class="gold-text">🏆</span>परिणाम</button>
+      <button class="cat" data-category="Admit Card"><span class="pink">▣</span>प्रवेश पत्र</button>
     </section>
 
-    <section class="sja-live-ticker" style="position:relative;left:50%;transform:translateX(-50%);width:100vw;max-width:100vw;box-sizing:border-box;margin-top:0;border-left:0;border-right:0;border-radius:0" aria-label="Sarkari Job Alert live updates">
+    <section class="sja-live-ticker" style="position:relative;left:50%;transform:translateX(-50%);width:100vw;max-width:100vw;box-sizing:border-box;margin-top:0;border-left:0;border-right:0;border-radius:0" aria-label="सरकारी नौकरी की ताज़ा सूचनाएँ">
       <div class="sja-live-heading">
-        <div class="sja-live-brand"><span class="sja-live-emblem" aria-hidden="true">●</span><span>नौकरी और परीक्षा <b>LIVE UPDATE</b></span></div>
+        <div class="sja-live-brand"><span class="sja-live-emblem" aria-hidden="true">●</span><span>नौकरी और परीक्षा <b>लाइव अपडेट</b></span></div>
       </div>
       <div class="sja-live-news">
         <div class="sja-live-badge"><i></i> LIVE</div>
-        <div class="sja-news-window"><div class="sja-news-track" id="sjaBreakingTrack"><span id="sjaBreakingText">नई Vacancy, Admit Card और Result अपडेट यहाँ दिखाई देंगी।</span></div></div>
+        <div class="sja-news-window"><div class="sja-news-track" id="sjaBreakingTrack"><span id="sjaBreakingText">नई भर्ती, प्रवेश पत्र और परिणाम की सूचनाएँ यहाँ दिखाई देंगी।</span></div></div>
       </div>
         </section>
 
     <div class="push-popup-backdrop" id="pushPopupBackdrop" role="dialog" aria-modal="true" aria-labelledby="pushPopupTitle">
       <div class="push-popup">
-        <button type="button" class="push-popup-close" id="closePushPopup" aria-label="Close">×</button>
+        <button type="button" class="push-popup-close" id="closePushPopup" aria-label="बंद करें">×</button>
         <div class="push-popup-icon" aria-hidden="true">🔔</div>
         <h2 id="pushPopupTitle">नौकरी की नई सूचनाएँ पाएँ</h2>
         <p>भर्ती, प्रवेश पत्र और परीक्षा परिणाम की नई सूचना सबसे पहले अपने मोबाइल या कंप्यूटर पर प्राप्त करें।</p>
@@ -422,66 +422,66 @@
 
     <section class="content-section" id="updates">
       <div class="section-heading">
-        <div><p class="eyebrow">LATEST UPDATES</p><h2 id="listingHeading">Latest Updates</h2></div>
-        <span class="result-count" id="resultCount">69 updates</span>
+        <div><p class="eyebrow">नवीनतम अपडेट</p><h2 id="listingHeading">नवीनतम अपडेट</h2></div>
+        <span class="result-count" id="resultCount">69 अपडेट</span>
       </div>
       <div class="job-grid" id="jobGrid" aria-live="polite">
         <!-- SJA_HOME_JOBS_START -->
-<article class="job-card"><div class="card-top"><span class="tag">Vacancy</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html">UP SDMA Internship 2026-27: 27 सीटें, ₹10,000 मासिक स्टाइपेंड</a></h3><p class="department">उत्तर प्रदेश राज्य आपदा प्रबंधन प्राधिकरण (UP SDMA)</p><div class="card-meta"><div class="meta-item"><small>आवेदन की अंतिम तारीख</small><strong>13 December 2026</strong></div></div><p class="home-card-excerpt">उत्तर प्रदेश राज्य आपदा प्रबंधन प्राधिकरण (UP SDMA) और राहत आयुक्त कार्यालय ने शैक्षणिक विद्यार्थियों के लिए छह महीने का Internship Programme घोषित किया है। विज्ञापन संख्या 1166/UPSDMA/Internship/2026-27 दिनांक 12 नवंबर 2026 के तहत वर्तमान</p><div class="card-actions"><a class="details-btn" href="/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="mailto:hr.upsdma@gmail.com?subject=UP%20SDMA%20Internship%202026-27" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
-<article class="job-card"><div class="card-top"><span class="tag">Vacancy</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/dsssb-mts-je-recruitment-2026-f3defc55-c4b3-4fce-88e3-4d360e6af0f2.html">DSSSB MTS &amp; JE Recruitment 2026</a></h3><p class="department">दिल्ली अधीनस्थ सेवा चयन बोर्ड (DSSSB)</p><div class="card-meta"><div class="meta-item"><small>आवेदन की अंतिम तारीख</small><strong>11 December 2026</strong></div></div><p class="home-card-excerpt">DSSSB MTS &amp; JE Recruitment 2026: 1260 पदों के लिए विस्तृत भर्ती अधिसूचना जारी
+<article class="job-card"><div class="card-top"><span class="tag">भर्ती</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html">UP SDMA Internship 2026-27: 27 सीटें, ₹10,000 मासिक स्टाइपेंड</a></h3><p class="department">उत्तर प्रदेश राज्य आपदा प्रबंधन प्राधिकरण (UP SDMA)</p><div class="card-meta"><div class="meta-item"><small>आवेदन की अंतिम तारीख</small><strong>13 December 2026</strong></div></div><p class="home-card-excerpt">उत्तर प्रदेश राज्य आपदा प्रबंधन प्राधिकरण (UP SDMA) और राहत आयुक्त कार्यालय ने शैक्षणिक विद्यार्थियों के लिए छह महीने का Internship Programme घोषित किया है। विज्ञापन संख्या 1166/UPSDMA/Internship/2026-27 दिनांक 12 नवंबर 2026 के तहत वर्तमान</p><div class="card-actions"><a class="details-btn" href="/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="mailto:hr.upsdma@gmail.com?subject=UP%20SDMA%20Internship%202026-27" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
+<article class="job-card"><div class="card-top"><span class="tag">भर्ती</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/dsssb-mts-je-recruitment-2026-f3defc55-c4b3-4fce-88e3-4d360e6af0f2.html">DSSSB MTS &amp; JE Recruitment 2026</a></h3><p class="department">दिल्ली अधीनस्थ सेवा चयन बोर्ड (DSSSB)</p><div class="card-meta"><div class="meta-item"><small>आवेदन की अंतिम तारीख</small><strong>11 December 2026</strong></div></div><p class="home-card-excerpt">DSSSB MTS &amp; JE Recruitment 2026: 1260 पदों के लिए विस्तृत भर्ती अधिसूचना जारी
 
 दिल्ली अधीनस्थ सेवा चयन बोर्ड (DSSSB) ने अपनी आधिकारिक वेबसाइट पर विभिन्न विभागों के अंतर्गत जूनियर इंजीनियर (इलेक्ट्रिकल), मल्टी-टास्कड स्टाफ (MTS), एमटीएस - आय</p><div class="card-actions"><a class="details-btn" href="/jobs/dsssb-mts-je-recruitment-2026-f3defc55-c4b3-4fce-88e3-4d360e6af0f2.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/final_advt_06_2026_j_e_electrical_mts.pdf" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
-<article class="job-card"><div class="card-top"><span class="tag">Vacancy</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/up-police-si-recruitment-2026-91393a61-acaf-46a1-87b4-4077a48dba1c.html">UP Police SI Recruitment 2026</a></h3><p class="department">उत्तर प्रदेश पुलिस भर्ती एवं प्रोन्नति बोर्ड (UPPRPB)</p><div class="card-meta"><div class="meta-item"><small>आवेदन की अंतिम तारीख</small><strong>04 January 2027</strong></div></div><p class="home-card-excerpt">UP Police SI Recruitment 2026: उत्तर प्रदेश पुलिस में सब इंस्पेक्टर और प्लाटून कमांडर के 1668 पदों पर भर्ती जारी
+<article class="job-card"><div class="card-top"><span class="tag">भर्ती</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/up-police-si-recruitment-2026-91393a61-acaf-46a1-87b4-4077a48dba1c.html">UP Police SI Recruitment 2026</a></h3><p class="department">उत्तर प्रदेश पुलिस भर्ती एवं प्रोन्नति बोर्ड (UPPRPB)</p><div class="card-meta"><div class="meta-item"><small>आवेदन की अंतिम तारीख</small><strong>04 January 2027</strong></div></div><p class="home-card-excerpt">UP Police SI Recruitment 2026: उत्तर प्रदेश पुलिस में सब इंस्पेक्टर और प्लाटून कमांडर के 1668 पदों पर भर्ती जारी
 
 उत्तर प्रदेश पुलिस भर्ती एवं प्रोन्नति बोर्ड (UPPRPB) ने सब इंस्पेक्टर (Sub Inspector - SI) और प्लाटून कमांडर (Platoon Command</p><div class="card-actions"><a class="details-btn" href="/jobs/up-police-si-recruitment-2026-91393a61-acaf-46a1-87b4-4077a48dba1c.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://uppbpb.gov.in/Home/Notice" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
-<article class="job-card"><div class="card-top"><span class="tag">Result</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/ssc-je-2026-paper-i-telecommunication-answer-key-response-sheet-and-ob-7cd56509-8530-49f2-a252-588aeeb25d45.html">SSC JE 2026 Paper-I Telecommunication Answer Key: Response Sheet and Objection Window</a></h3><p class="department">Staff Selection Commission (SSC), Government of India</p><div class="card-meta"><div class="meta-item"><small>परिणाम की तारीख</small><strong>09 December 2026</strong></div></div><p class="home-card-excerpt">कर्मचारी चयन आयोग ने जूनियर इंजीनियर परीक्षा 2026 के पेपर-I (दूरसंचार) की अस्थायी उत्तर कुंजी और अभ्यर्थियों की प्रतिक्रिया-पत्रक 9 दिसंबर 2026 को उपलब्ध कराई है। यह सूचना केवल दूरसंचार विषय के पेपर-I से संबंधित है।
+<article class="job-card"><div class="card-top"><span class="tag">परिणाम</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/ssc-je-2026-paper-i-telecommunication-answer-key-response-sheet-and-ob-7cd56509-8530-49f2-a252-588aeeb25d45.html">SSC JE 2026 Paper-I Telecommunication Answer Key: Response Sheet and Objection Window</a></h3><p class="department">Staff Selection Commission (SSC), Government of India</p><div class="card-meta"><div class="meta-item"><small>परिणाम की तारीख</small><strong>09 December 2026</strong></div></div><p class="home-card-excerpt">कर्मचारी चयन आयोग ने जूनियर इंजीनियर परीक्षा 2026 के पेपर-I (दूरसंचार) की अस्थायी उत्तर कुंजी और अभ्यर्थियों की प्रतिक्रिया-पत्रक 9 दिसंबर 2026 को उपलब्ध कराई है। यह सूचना केवल दूरसंचार विषय के पेपर-I से संबंधित है।
 
 **परीक्षा का विवरण**
 
 द</p><div class="card-actions"><a class="details-btn" href="/jobs/ssc-je-2026-paper-i-telecommunication-answer-key-response-sheet-and-ob-7cd56509-8530-49f2-a252-588aeeb25d45.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://ssc.gov.in/api/attachment/uploads/masterData/AnswerKeys/JE_Telecommunication_tentative_answer%20key_09122026.pdf" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
-<article class="job-card"><div class="card-top"><span class="tag">Result</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/dsssb-draft-answer-key-2026-21-post-codes-objection-schedule-b43713e6-01a0-421e-86fe-76dfab9ed201.html">DSSSB Draft Answer Key 2026 21 Post Codes के लिए Objection Schedule जारी</a></h3><p class="department">Delhi Subordinate Services Selection Board (DSSSB)</p><div class="card-meta"><div class="meta-item"><small>परिणाम की तारीख</small><strong>04 November 2026</strong></div></div><p class="home-card-excerpt">DSSSB ने 4 नवंबर 2026 को विभिन्न computer-based examinations की Draft Answer Keys देखने और objections दर्ज करने के लिए 21 Post Codes का अलग-अलग समय-सारणी वाला notice जारी किया है। यह कोई नई vacancy या नया examination form नहीं है। जिन उम्मी</p><div class="card-actions"><a class="details-btn" href="/jobs/dsssb-draft-answer-key-2026-21-post-codes-objection-schedule-b43713e6-01a0-421e-86fe-76dfab9ed201.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/objection_link.pdf" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
-<article class="job-card"><div class="card-top"><span class="tag">Latest Update</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/kerala-psc-2027-exam-programme-finalised-schedule-and-confirmation-dat-9021bc79-e9a1-45ac-8a56-7b7e4541c1da.html">Kerala PSC 2027 Exam Programme: Finalised Schedule and Confirmation Dates</a></h3><p class="department">Kerala PSC</p><div class="card-meta"><div class="meta-item"><small>सूचना की तारीख</small><strong>आधिकारिक अपडेट</strong></div></div><p class="home-card-excerpt">केरल लोक सेवा आयोग (Kerala PSC) परीक्षा अनुसूची: नवीनतम अपडेट और महत्वपूर्ण जानकारी
+<article class="job-card"><div class="card-top"><span class="tag">परिणाम</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/dsssb-draft-answer-key-2026-21-post-codes-objection-schedule-b43713e6-01a0-421e-86fe-76dfab9ed201.html">DSSSB Draft Answer Key 2026 21 Post Codes के लिए Objection Schedule जारी</a></h3><p class="department">Delhi Subordinate Services Selection Board (DSSSB)</p><div class="card-meta"><div class="meta-item"><small>परिणाम की तारीख</small><strong>04 November 2026</strong></div></div><p class="home-card-excerpt">DSSSB ने 4 नवंबर 2026 को विभिन्न computer-based examinations की Draft Answer Keys देखने और objections दर्ज करने के लिए 21 Post Codes का अलग-अलग समय-सारणी वाला notice जारी किया है। यह कोई नई vacancy या नया examination form नहीं है। जिन उम्मी</p><div class="card-actions"><a class="details-btn" href="/jobs/dsssb-draft-answer-key-2026-21-post-codes-objection-schedule-b43713e6-01a0-421e-86fe-76dfab9ed201.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://dsssb.delhi.gov.in/sites/default/files/DSSSB/circulars-orders/objection_link.pdf" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
+<article class="job-card"><div class="card-top"><span class="tag">महत्वपूर्ण अपडेट</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/kerala-psc-2027-exam-programme-finalised-schedule-and-confirmation-dat-9021bc79-e9a1-45ac-8a56-7b7e4541c1da.html">Kerala PSC 2027 Exam Programme: Finalised Schedule and Confirmation Dates</a></h3><p class="department">Kerala PSC</p><div class="card-meta"><div class="meta-item"><small>सूचना की तारीख</small><strong>आधिकारिक अपडेट</strong></div></div><p class="home-card-excerpt">केरल लोक सेवा आयोग (Kerala PSC) परीक्षा अनुसूची: नवीनतम अपडेट और महत्वपूर्ण जानकारी
 
 SarkariJobAlert के इस विशेष खंड में आपका स्वागत है। केरल में सरकारी नौकरी की तैयारी कर रहे उम्मीदवारों के लिए केरल लोक सेवा आयोग (Kerala Public Service Com</p><div class="card-actions"><a class="details-btn" href="/jobs/kerala-psc-2027-exam-programme-finalised-schedule-and-confirmation-dat-9021bc79-e9a1-45ac-8a56-7b7e4541c1da.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://www.keralapsc.gov.in/examinations" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
-<article class="job-card"><div class="card-top"><span class="tag">Latest Update</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/sbi-specialist-cadre-officer-recruitment-2026-27-selection-process-upd-0a7f009a-8975-42d7-a886-acb4437881f2.html">SBI Specialist Cadre Officer Recruitment 2026-27: Selection Process Updated (Corrigendum)</a></h3><p class="department">SBI Careers</p><div class="card-meta"><div class="meta-item"><small>सूचना की तारीख</small><strong>आधिकारिक अपडेट</strong></div></div><p class="home-card-excerpt">SarkariJobAlert: SBI Careers - Corrigendum Latest Update
+<article class="job-card"><div class="card-top"><span class="tag">महत्वपूर्ण अपडेट</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/sbi-specialist-cadre-officer-recruitment-2026-27-selection-process-upd-0a7f009a-8975-42d7-a886-acb4437881f2.html">SBI Specialist Cadre Officer Recruitment 2026-27: Selection Process Updated (Corrigendum)</a></h3><p class="department">SBI Careers</p><div class="card-meta"><div class="meta-item"><small>सूचना की तारीख</small><strong>आधिकारिक अपडेट</strong></div></div><p class="home-card-excerpt">SarkariJobAlert: SBI Careers - Corrigendum Latest Update
 
 भारतीय स्टेट बैंक (SBI) के केंद्रीय भर्ती और पदोन्नति विभाग, कॉर्पोरेट केंद्र, मुंबई द्वारा स्पेशलिस्ट कैडर ऑफिसर (Specialist Cadre Officers) की संविदा (Contract) के आधार पर नियुक्ति</p><div class="card-actions"><a class="details-btn" href="/jobs/sbi-specialist-cadre-officer-recruitment-2026-27-selection-process-upd-0a7f009a-8975-42d7-a886-acb4437881f2.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://sbi.bank.in/documents/77530/57941334/23042026_SCO-2026-27-04_CORRI.pdf/60a0b4cd-0622-6990-14b5-3544f381f54f?t=1776922725218" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
-<article class="job-card"><div class="card-top"><span class="tag">Latest Update</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/kerala-psc-women-civil-excise-officer-trainee-idukki-medical-certifica-0bd90d3a-05f8-4ccf-aea4-58ea250c8f7b.html">Kerala PSC Women Civil Excise Officer (Trainee), Idukki: Medical Certificate Notice (2nd NCA - Muslim)</a></h3><p class="department">Kerala PSC</p><div class="card-meta"><div class="meta-item"><small>सूचना की तारीख</small><strong>आधिकारिक अपडेट</strong></div></div><p class="home-card-excerpt">Announcements Medical Certificate - Women Civil Excise Officer (Trainee) 2nd NCA - Muslim in Kerala Excise and Prohibition Department in Idukki District
+<article class="job-card"><div class="card-top"><span class="tag">महत्वपूर्ण अपडेट</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/kerala-psc-women-civil-excise-officer-trainee-idukki-medical-certifica-0bd90d3a-05f8-4ccf-aea4-58ea250c8f7b.html">Kerala PSC Women Civil Excise Officer (Trainee), Idukki: Medical Certificate Notice (2nd NCA - Muslim)</a></h3><p class="department">Kerala PSC</p><div class="card-meta"><div class="meta-item"><small>सूचना की तारीख</small><strong>आधिकारिक अपडेट</strong></div></div><p class="home-card-excerpt">Announcements Medical Certificate - Women Civil Excise Officer (Trainee) 2nd NCA - Muslim in Kerala Excise and Prohibition Department in Idukki District
 
 SarkariJobAlert के इस विशेष लेटेस्ट अपडेट कॉलम में आपका स्वागत है। केरल लोक सेवा आयोग</p><div class="card-actions"><a class="details-btn" href="/jobs/kerala-psc-women-civil-excise-officer-trainee-idukki-medical-certifica-0bd90d3a-05f8-4ccf-aea4-58ea250c8f7b.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://www.keralapsc.gov.in/departmental-test" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
 <!-- SJA_HOME_JOBS_END -->
       </div>
-      <div class="show-more-wrap"><button class="show-more-jobs" id="showMoreJobs" type="button" hidden>Show More Jobs</button></div>
+      <div class="show-more-wrap"><button class="show-more-jobs" id="showMoreJobs" type="button" hidden>और नौकरियाँ देखें</button></div>
     </section>
 
 
 
     <section class="content-section home-education-section" aria-labelledby="homeGuideTitle">
       <div class="section-heading">
-        <div><h2 id="homeGuideTitle">📚 School &amp; Exam Guide</h2><p class="home-guide-subtitle">Class 9–12, BA, BSc, BCom, MA, MSc aur MCom • Study Tips • Revision • Practice</p></div>
-        <a class="sja-read-all-cta sja-guide-cta" href="education.html"><span class="sja-cta-icon">📚</span><span><strong>सभी Exam Guides पढ़ें</strong><small>पूरी Study Library खोलें</small></span><span class="sja-cta-arrow">↗</span></a>
+        <div><h2 id="homeGuideTitle">📚 स्कूल और परीक्षा मार्गदर्शिका</h2><p class="home-guide-subtitle">कक्षा 9–12, बीए, बीएससी, बीकॉम, एमए, एमएससी और एमकॉम • अध्ययन सुझाव • दोहराई • अभ्यास</p></div>
+        <a class="sja-read-all-cta sja-guide-cta" href="education.html"><span class="sja-cta-icon">📚</span><span><strong>सभी परीक्षा मार्गदर्शिकाएँ पढ़ें</strong><small>पूरी अध्ययन सामग्री देखें</small></span><span class="sja-cta-arrow">↗</span></a>
       </div>
       <div id="homeEducationGuides" class="home-education-grid" aria-live="polite">
         <!-- SJA_HOME_GUIDES_START -->
-<article class="home-education-card"><span class="home-education-tag">M.Com. • व्यवसाय प्रबंधन</span><h3><a href="/study-guides/2026-12-11-m-com-study-guide-35-952.html">M.Com. व्यवसाय प्रबंधन: प्रबंधन विचारधारा का विकास</a></h3><div class="home-education-meta"><span>Study Guide</span><time>10 December 2026</time></div><p>एम.कॉम. व्यवसाय प्रबंधन: प्रबंधन विचारधारा का विकास भूमिका व्यवसाय प्रबंधन (Business Management) के क्षेत्र में परास्नातक (M.Com.) स्तर पर अध्ययन करते समय, प्रबंधन विचारधारा का विकास (Evolution of Management Thought) एक अत्यंत महत्वपूर्ण और आधारभूत विषय है। आज हम जिस आधुनिक प्रबंधन (Modern Management) को</p><a href="/study-guides/2026-12-11-m-com-study-guide-35-952.html">पूरा लेख पढ़ें ↗</a></article>
-<article class="home-education-card"><span class="home-education-tag">B.Com. • व्यावसायिक कानून</span><h3><a href="/study-guides/2026-12-08-b-com-study-guide-32-951.html">B.Com. व्यावसायिक कानून: भारतीय संविदा की मूल अवधारणाएँ</a></h3><div class="home-education-meta"><span>Study Guide</span><time>08 December 2026</time></div><p>व्यावसायिक कानून: भारतीय संविदा की मूल अवधारणाएँ भूमिका नमस्ते! SarkariJobAlert के School &amp; Exam Guide अनुभाग में आपका स्वागत है। वाणिज्य (Commerce) के क्षेत्र में स्नातक यानी B.Com. के विद्यार्थियों के लिए &#x27;व्यावसायिक कानून&#x27; (Business Law या Mercantile Law) एक अत्यंत महत्वपूर्ण और आधारभूत विषय</p><a href="/study-guides/2026-12-08-b-com-study-guide-32-951.html">पूरा लेख पढ़ें ↗</a></article>
-<article class="home-education-card"><span class="home-education-tag">B.A. • भूगोल</span><h3><a href="/study-guides/2026-12-06-b-a-study-guide-30-950.html">B.A. भूगोल: भूगोल की प्रकृति और क्षेत्र</a></h3><div class="home-education-meta"><span>Study Guide</span><time>06 December 2026</time></div><p>स्नातक स्तर (B.A.) भूगोल: भूगोल की प्रकृति और क्षेत्र (Nature and Scope of Geography) भूमिका नमस्ते विद्यार्थियों! SarkariJobAlert के &#x27;School &amp; Exam Guide&#x27; मंच पर आपका स्वागत है। आज के इस सत्र में हम स्नातक स्तर (B.A.) के भूगोल विषय के सबसे बुनियादी और महत्वपूर्ण</p><a href="/study-guides/2026-12-06-b-a-study-guide-30-950.html">पूरा लेख पढ़ें ↗</a></article>
-<article class="home-education-card"><span class="home-education-tag">Class 12 • जीव विज्ञान</span><h3><a href="/study-guides/2026-12-05-class-12-study-guide-29-949.html">Class 12 जीव विज्ञान: कोशिका की संरचना और कार्य</a></h3><div class="home-education-meta"><span>Study Guide</span><time>05 December 2026</time></div><p>कक्षा 12 जीव विज्ञान: कोशिका की संरचना और कार्य (Cell: Structure and Function) भूमिका जीव विज्ञान में कोशिका (Cell) का अध्ययन सजीव जगत को समझने की आधारशिला है। पृथ्वी पर उपस्थित समस्त जीव—सूक्ष्मतम जीवाणु से लेकर विशालकाय सिकोया वृक्ष और मानव तक—मूल रूप से कोशिकाओं</p><a href="/study-guides/2026-12-05-class-12-study-guide-29-949.html">पूरा लेख पढ़ें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">M.Com. • व्यवसाय प्रबंधन</span><h3><a href="/study-guides/2026-12-11-m-com-study-guide-35-952.html">M.Com. व्यवसाय प्रबंधन: प्रबंधन विचारधारा का विकास</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>10 December 2026</time></div><p>एम.कॉम. व्यवसाय प्रबंधन: प्रबंधन विचारधारा का विकास भूमिका व्यवसाय प्रबंधन (Business Management) के क्षेत्र में परास्नातक (M.Com.) स्तर पर अध्ययन करते समय, प्रबंधन विचारधारा का विकास (Evolution of Management Thought) एक अत्यंत महत्वपूर्ण और आधारभूत विषय है। आज हम जिस आधुनिक प्रबंधन (Modern Management) को</p><a href="/study-guides/2026-12-11-m-com-study-guide-35-952.html">पूरा लेख पढ़ें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">B.Com. • व्यावसायिक कानून</span><h3><a href="/study-guides/2026-12-08-b-com-study-guide-32-951.html">B.Com. व्यावसायिक कानून: भारतीय संविदा की मूल अवधारणाएँ</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>08 December 2026</time></div><p>व्यावसायिक कानून: भारतीय संविदा की मूल अवधारणाएँ भूमिका नमस्ते! SarkariJobAlert के स्कूल और परीक्षा मार्गदर्शिका अनुभाग में आपका स्वागत है। वाणिज्य (Commerce) के क्षेत्र में स्नातक यानी B.Com. के विद्यार्थियों के लिए &#x27;व्यावसायिक कानून&#x27; (Business Law या Mercantile Law) एक अत्यंत महत्वपूर्ण और आधारभूत विषय</p><a href="/study-guides/2026-12-08-b-com-study-guide-32-951.html">पूरा लेख पढ़ें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">B.A. • भूगोल</span><h3><a href="/study-guides/2026-12-06-b-a-study-guide-30-950.html">B.A. भूगोल: भूगोल की प्रकृति और क्षेत्र</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>06 December 2026</time></div><p>स्नातक स्तर (B.A.) भूगोल: भूगोल की प्रकृति और क्षेत्र (Nature and Scope of Geography) भूमिका नमस्ते विद्यार्थियों! SarkariJobAlert के &#x27;स्कूल और परीक्षा मार्गदर्शिका&#x27; मंच पर आपका स्वागत है। आज के इस सत्र में हम स्नातक स्तर (B.A.) के भूगोल विषय के सबसे बुनियादी और महत्वपूर्ण</p><a href="/study-guides/2026-12-06-b-a-study-guide-30-950.html">पूरा लेख पढ़ें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">Class 12 • जीव विज्ञान</span><h3><a href="/study-guides/2026-12-05-class-12-study-guide-29-949.html">Class 12 जीव विज्ञान: कोशिका की संरचना और कार्य</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>05 December 2026</time></div><p>कक्षा 12 जीव विज्ञान: कोशिका की संरचना और कार्य (Cell: Structure and Function) भूमिका जीव विज्ञान में कोशिका (Cell) का अध्ययन सजीव जगत को समझने की आधारशिला है। पृथ्वी पर उपस्थित समस्त जीव—सूक्ष्मतम जीवाणु से लेकर विशालकाय सिकोया वृक्ष और मानव तक—मूल रूप से कोशिकाओं</p><a href="/study-guides/2026-12-05-class-12-study-guide-29-949.html">पूरा लेख पढ़ें ↗</a></article>
 <!-- SJA_HOME_GUIDES_END -->
       </div>
     </section>
 
     <section class="content-section home-education-section" aria-labelledby="educationNewsTitle">
       <div class="section-heading">
-        <div><h2 id="educationNewsTitle">📰 Education News</h2></div>
-        <a class="sja-read-all-cta sja-news-cta" href="education-news.html"><span class="sja-cta-icon">📰</span><span><strong>सारी Education News पढ़ें</strong><small>ताज़ा शिक्षा अपडेट देखें</small></span><span class="sja-cta-arrow">↗</span></a>
+        <div><h2 id="educationNewsTitle">📰 शिक्षा समाचार</h2></div>
+        <a class="sja-read-all-cta sja-news-cta" href="education-news.html"><span class="sja-cta-icon">📰</span><span><strong>सभी शिक्षा समाचार पढ़ें</strong><small>शिक्षा से जुड़ी ताज़ा खबरें देखें</small></span><span class="sja-cta-arrow">↗</span></a>
       </div>
       <div id="homeEducationNews" class="home-education-grid" aria-live="polite">
         <!-- SJA_HOME_NEWS_START -->
-<article class="home-education-card"><span class="home-education-tag">The Indian Express (2 Dec 2026), Business Standard (1 Dec 2026), Central University of Karnataka institutional circular (17 Nov 2026), IndiaAI Fellowship portal</span><h3><a href="/education-news/indiaai-fellowship-2026-27-ug-pg-financial-support-deadline-dec-15-948.html">IndiaAI Fellowship 2026-27: UG और PG विद्यार्थियों के लिए ₹2 लाख तक सहायता, आवेदन की नई तारीख 15 दिसंबर</a></h3><div class="home-education-meta"><span>Education News</span><time>01 December 2026</time></div><p>IndiaAI Fellowship 2026-27 के तहत पात्र UG/IDD विद्यार्थियों को अधिकतम ₹1 लाख और PG विद्यार्थियों को अधिकतम ₹2 लाख तक सहायता मिल सकती है। दो प्रतिष्ठित समाचार स्रोतों ने आवेदन की संशोधित अंतिम तारीख 15 दिसंबर 2026 बताई है; मूल संशोधित सरकारी आदेश स्वतंत्र रूप से नहीं मिला।</p><a href="/education-news/indiaai-fellowship-2026-27-ug-pg-financial-support-deadline-dec-15-948.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://indianexpress.com/article/education/india-ai-fellowship-2026-27-registration-deadline-extended-till-december-15-finacial-support-eligibility-criteria-10986551/" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
-<article class="home-education-card"><span class="home-education-tag">महाराष्ट्र शासन का मूल GR (उच्च व तकनीकी शिक्षा विभाग), उच्च शिक्षा संचालनालय पुणे, MahaDBT, Loksatta और Tarun Bharat</span><h3><a href="/education-news/maharashtra-124-aedp-courses-shahu-maharaj-scholarship-punjabrao-hostel-allowance-dec-2026-946.html">महाराष्ट्र के 124 Apprenticeship Degree Courses को दो छात्रवृत्ति योजनाओं में शामिल करने की मंजूरी</a></h3><div class="home-education-meta"><span>Education News</span><time>16 November 2026</time></div><p>महाराष्ट्र सरकार के 17 नवंबर 2026 के शासन निर्णय से AEDP के परिशिष्ट में सूचीबद्ध 124 पाठ्यक्रमों के पात्र विद्यार्थियों को शैक्षणिक वर्ष 2025-26 से राजर्षि छत्रपति शाहू महाराज शिक्षण शुल्क छात्रवृत्ति और डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता योजना का लाभ मिल सकेगा। आवेदन MahaDBT पर होगा और मौजूदा पात्रता शर्तें लागू रहेंगी।</p><a href="/education-news/maharashtra-124-aedp-courses-shahu-maharaj-scholarship-punjabrao-hostel-allowance-dec-2026-946.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://dhepune.gov.in/wp-content/uploads/1964/11/202611171251285608.pdf" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
-<article class="home-education-card"><span class="home-education-tag">UNESCO (23 Nov 2026) और दिल्ली शिक्षा निदेशालय; स्वतंत्र रिपोर्टों से मिलान</span><h3><a href="/education-news/delhi-ehsaas-2026-student-mental-health-policy-counsellor-schools-colleges-dec-2026-945.html">दिल्ली की ‘एहसास 2026’ नीति: स्कूलों में 500 और कॉलेजों में 100 विद्यार्थियों पर एक काउंसलर</a></h3><div class="home-education-meta"><span>Education News</span><time>19 November 2026</time></div><p>दिल्ली सरकार ने 19 नवंबर 2026 को स्कूलों और उच्च शिक्षण संस्थानों के लिए ‘एहसास 2026’ मानसिक स्वास्थ्य एवं कल्याण नीति शुरू की। इसमें स्कूलों में 500 और कॉलेजों में 100 विद्यार्थियों पर एक काउंसलर और हेल्पलाइन तथा शिक्षकों को शुरुआती संकेत पहचानने का प्रशिक्षण देने पर जोर है।</p><a href="/education-news/delhi-ehsaas-2026-student-mental-health-policy-counsellor-schools-colleges-dec-2026-945.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://www.unesco.org/en/articles/one-counsellor-for-every-500-school-students-and-100-college-students-delhi-launches-ehsaas-2026" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
-<article class="home-education-card"><span class="home-education-tag">The Indian Express (PTI), Careers360 and Hindustan Times</span><h3><a href="/education-news/maharashtra-st-students-exams-scholarship-fee-reimbursement-rule-dec-2026-944.html">महाराष्ट्र में ST विद्यार्थियों को छात्रवृत्ति लंबित होने पर परीक्षा से नहीं रोक सकेंगे स्कूल</a></h3><div class="home-education-meta"><span>Education News</span><time>27 November 2026</time></div><p>महाराष्ट्र स्कूल शिक्षा विभाग के 27 नवंबर 2026 के शासन निर्णय के अनुसार पात्र अनुसूचित जनजाति विद्यार्थियों को सरकारी छात्रवृत्ति या शुल्क प्रतिपूर्ति लंबित होने के कारण परीक्षा फॉर्म, हॉल टिकट या शैक्षणिक दस्तावेजों से वंचित नहीं किया जा सकेगा।</p><a href="/education-news/maharashtra-st-students-exams-scholarship-fee-reimbursement-rule-dec-2026-944.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://indianexpress.com/article/education/cannot-bar-scheduled-tribe-students-exams-over-pending-scholarships-fee-reimbursements-maharashtra-education-department-government-resolution-10984912/" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">The Indian Express (2 Dec 2026), Business Standard (1 Dec 2026), Central University of Karnataka institutional circular (17 Nov 2026), IndiaAI Fellowship portal</span><h3><a href="/education-news/indiaai-fellowship-2026-27-ug-pg-financial-support-deadline-dec-15-948.html">IndiaAI Fellowship 2026-27: UG और PG विद्यार्थियों के लिए ₹2 लाख तक सहायता, आवेदन की नई तारीख 15 दिसंबर</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>01 December 2026</time></div><p>IndiaAI Fellowship 2026-27 के तहत पात्र UG/IDD विद्यार्थियों को अधिकतम ₹1 लाख और PG विद्यार्थियों को अधिकतम ₹2 लाख तक सहायता मिल सकती है। दो प्रतिष्ठित समाचार स्रोतों ने आवेदन की संशोधित अंतिम तारीख 15 दिसंबर 2026 बताई है; मूल संशोधित सरकारी आदेश स्वतंत्र रूप से नहीं मिला।</p><a href="/education-news/indiaai-fellowship-2026-27-ug-pg-financial-support-deadline-dec-15-948.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://indianexpress.com/article/education/india-ai-fellowship-2026-27-registration-deadline-extended-till-december-15-finacial-support-eligibility-criteria-10986551/" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">महाराष्ट्र शासन का मूल GR (उच्च व तकनीकी शिक्षा विभाग), उच्च शिक्षा संचालनालय पुणे, MahaDBT, Loksatta और Tarun Bharat</span><h3><a href="/education-news/maharashtra-124-aedp-courses-shahu-maharaj-scholarship-punjabrao-hostel-allowance-dec-2026-946.html">महाराष्ट्र के 124 Apprenticeship Degree Courses को दो छात्रवृत्ति योजनाओं में शामिल करने की मंजूरी</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>16 November 2026</time></div><p>महाराष्ट्र सरकार के 17 नवंबर 2026 के शासन निर्णय से AEDP के परिशिष्ट में सूचीबद्ध 124 पाठ्यक्रमों के पात्र विद्यार्थियों को शैक्षणिक वर्ष 2025-26 से राजर्षि छत्रपति शाहू महाराज शिक्षण शुल्क छात्रवृत्ति और डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता योजना का लाभ मिल सकेगा। आवेदन MahaDBT पर होगा और मौजूदा पात्रता शर्तें लागू रहेंगी।</p><a href="/education-news/maharashtra-124-aedp-courses-shahu-maharaj-scholarship-punjabrao-hostel-allowance-dec-2026-946.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://dhepune.gov.in/wp-content/uploads/1964/11/202611171251285608.pdf" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">UNESCO (23 Nov 2026) और दिल्ली शिक्षा निदेशालय; स्वतंत्र रिपोर्टों से मिलान</span><h3><a href="/education-news/delhi-ehsaas-2026-student-mental-health-policy-counsellor-schools-colleges-dec-2026-945.html">दिल्ली की ‘एहसास 2026’ नीति: स्कूलों में 500 और कॉलेजों में 100 विद्यार्थियों पर एक काउंसलर</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>19 November 2026</time></div><p>दिल्ली सरकार ने 19 नवंबर 2026 को स्कूलों और उच्च शिक्षण संस्थानों के लिए ‘एहसास 2026’ मानसिक स्वास्थ्य एवं कल्याण नीति शुरू की। इसमें स्कूलों में 500 और कॉलेजों में 100 विद्यार्थियों पर एक काउंसलर और हेल्पलाइन तथा शिक्षकों को शुरुआती संकेत पहचानने का प्रशिक्षण देने पर जोर है।</p><a href="/education-news/delhi-ehsaas-2026-student-mental-health-policy-counsellor-schools-colleges-dec-2026-945.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://www.unesco.org/en/articles/one-counsellor-for-every-500-school-students-and-100-college-students-delhi-launches-ehsaas-2026" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
+<article class="home-education-card"><span class="home-education-tag">The Indian Express (PTI), Careers360 and Hindustan Times</span><h3><a href="/education-news/maharashtra-st-students-exams-scholarship-fee-reimbursement-rule-dec-2026-944.html">महाराष्ट्र में ST विद्यार्थियों को छात्रवृत्ति लंबित होने पर परीक्षा से नहीं रोक सकेंगे स्कूल</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>27 November 2026</time></div><p>महाराष्ट्र स्कूल शिक्षा विभाग के 27 नवंबर 2026 के शासन निर्णय के अनुसार पात्र अनुसूचित जनजाति विद्यार्थियों को सरकारी छात्रवृत्ति या शुल्क प्रतिपूर्ति लंबित होने के कारण परीक्षा फॉर्म, हॉल टिकट या शैक्षणिक दस्तावेजों से वंचित नहीं किया जा सकेगा।</p><a href="/education-news/maharashtra-st-students-exams-scholarship-fee-reimbursement-rule-dec-2026-944.html">पूरा लेख पढ़ें ↗</a> <a class="source-link" href="https://indianexpress.com/article/education/cannot-bar-scheduled-tribe-students-exams-over-pending-scholarships-fee-reimbursements-maharashtra-education-department-government-resolution-10984912/" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a></article>
 <!-- SJA_HOME_NEWS_END -->
       </div>
       <div id="homeEducationNewsMore" class="show-more-wrap"></div>
@@ -495,24 +495,24 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     </section>
   </main>
 
-  <section class="student-tool-poster" aria-label="Student free tools advertisement">
+  <section class="student-tool-poster" aria-label="विद्यार्थियों के निःशुल्क उपकरण">
     <div class="student-poster-icon" aria-hidden="true">🎓</div>
     <div class="student-poster-copy">
-      <span class="student-poster-tag">STUDENTS SPECIAL</span>
+      <span class="student-poster-tag">विद्यार्थियों के लिए विशेष</span>
       <h2>विद्यार्थियों के लिए निःशुल्क ऑनलाइन उपकरण</h2>
       <p>क्यूआर कोड, चित्र का आकार बदलने और पीडीएफ से जुड़े उपयोगी उपकरण — पढ़ाई और रोज़मर्रा के काम के लिए एक ही स्थान पर।</p>
     </div>
-    <a class="student-poster-cta" href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" aria-label="FreeTool website par jaayein">निःशुल्क उपकरण इस्तेमाल करें <span aria-hidden="true">↗</span></a>
+    <a class="student-poster-cta" href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" aria-label="निःशुल्क उपकरणों की वेबसाइट खोलें">निःशुल्क उपकरण इस्तेमाल करें <span aria-hidden="true">↗</span></a>
   </section>
 
   <footer class="footer">
     <div class="footer-left"><div class="footer-brand">Sarkari <span>Job Alert</span></div><p>Vacancy • Result • Admit Card</p></div>
     <div class="footer-center"><p>यह वेबसाइट केवल सूचना उपलब्ध कराती है। आवेदन से पहले आधिकारिक अधिसूचना अवश्य पढ़ें।</p><small>© <span id="year"></span> Sarkari Job Alert. All Rights Reserved.</small></div>
-    <nav aria-label="Footer links"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a><a href="disclaimer.html">Disclaimer</a><a href="editorial-policy.html">Editorial Policy</a><a href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" title="Free online tools">🛠️ Free Online Tools</a></nav>
+    <nav aria-label="Footer links"><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a><a href="privacy.html">गोपनीयता नीति</a><a href="disclaimer.html">अस्वीकरण</a><a href="editorial-policy.html">संपादकीय नीति</a><a href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" title="Free online tools">🛠️ निःशुल्क ऑनलाइन उपकरण</a></nav>
   </footer>
 
   <dialog id="detailDialog" class="detail-dialog">
-    <button class="dialog-close" id="detailClose" aria-label="Close">×</button>
+    <button class="dialog-close" id="detailबंद करें" aria-label="बंद करें">×</button>
     <div id="detailContent"></div>
   </dialog>
 
@@ -528,7 +528,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
   const cfg=window.SJA_CONFIG||{};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
-  const dateText=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
+  const dateText=v=>v?new Date(v).toLocaleDateString('hi-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
   const slugify=v=>String(v||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
   const guidePath=a=>'/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
   const newsPath=n=>'/education-news/'+encodeURIComponent(slugify(n.slug||n.title))+'-'+encodeURIComponent(n.id)+'.html';
@@ -542,12 +542,12 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     if(guidesResult.error) throw guidesResult.error;
     if(newsResult.error) throw newsResult.error;
     const guides=guidesResult.data||[]; const news=newsResult.data||[];
-    guideBox.innerHTML=guides.length?guides.map(a=>`<article class="home-education-card"><span class="home-education-tag">${esc(a.grade)} • ${esc(a.subject)}</span><h3><a href="${guidePath(a)}">${esc(a.title)}</a></h3><div class="home-education-meta"><span>Study Guide</span><time>${dateText(a.published_at)}</time></div><p>${esc(a.excerpt)}</p><a href="${guidePath(a)}">पूरा लेख पढ़ें ↗</a></article>`).join(''):'<div class="loading-card">अभी कोई परीक्षा-मार्गदर्शिका प्रकाशित नहीं हुई है।</div>';
+    guideBox.innerHTML=guides.length?guides.map(a=>`<article class="home-education-card"><span class="home-education-tag">${esc(a.grade)} • ${esc(a.subject)}</span><h3><a href="${guidePath(a)}">${esc(a.title)}</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>${dateText(a.published_at)}</time></div><p>${esc(a.excerpt)}</p><a href="${guidePath(a)}">पूरा लेख पढ़ें ↗</a></article>`).join(''):'<div class="loading-card">अभी कोई परीक्षा-मार्गदर्शिका प्रकाशित नहीं हुई है।</div>';
     let showAll=false;
     const renderNews=()=>{
       const visible=showAll?news:news.slice(0,4);
-      newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'Education News')}</span><h3><a href="${newsPath(n)}">${esc(n.title)}</a></h3><div class="home-education-meta"><span>Education News</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p><a href="${newsPath(n)}">पूरा लेख पढ़ें ↗</a> ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>`:''}</article>`}).join(''):'<div class="loading-card">अभी कोई शिक्षा समाचार उपलब्ध नहीं है।</div>';
-      if(moreBox){moreBox.innerHTML='';if(news.length>4&&!showAll){const btn=document.createElement('button');btn.type='button';btn.className='show-more-jobs';btn.textContent=`Show More News (${news.length-4} aur)`;btn.addEventListener('click',()=>{showAll=true;renderNews()});moreBox.appendChild(btn)}}
+      newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'Education News')}</span><h3><a href="${newsPath(n)}">${esc(n.title)}</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p><a href="${newsPath(n)}">पूरा लेख पढ़ें ↗</a> ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>`:''}</article>`}).join(''):'<div class="loading-card">अभी कोई शिक्षा समाचार उपलब्ध नहीं है।</div>';
+      if(moreBox){moreBox.innerHTML='';if(news.length>4&&!showAll){const btn=document.createElement('button');btn.type='button';btn.className='show-more-jobs';btn.textContent=`और शिक्षा समाचार देखें (${news.length-4})`;btn.addEventListener('click',()=>{showAll=true;renderNews()});moreBox.appendChild(btn)}}
     };
     renderNews();
   }catch(e){console.error('Homepage education content load error:',e);guideBox.innerHTML='<div class="loading-card">शैक्षिक लेख अभी लोड नहीं हो सके।</div>';newsBox.innerHTML='<div class="loading-card">शिक्षा समाचार अभी लोड नहीं हो सके।</div>'; }
