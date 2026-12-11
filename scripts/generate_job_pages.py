@@ -301,7 +301,7 @@ def render_page(row, rows=None):
     canonical = f"{BASE}{job_path(row, rows)}"
     published_date = iso_date(row.get("created_at") or row.get("notification_date") or row.get("result_date") or row.get("admit_card_release_date"))
     modified_date = iso_date(row.get("updated_at") or row.get("created_at") or row.get("notification_date") or row.get("result_date"))
-    schema = {"@context": "https://schema.org", "@type": "Article", "inLanguage": "hi", "headline": title, "description": description[:200], "datePublished": published_date or None, "dateModified": modified_date or published_date or None, "mainEntityOfPage": canonical, "author": {"@type": "Organization", "name": "Sarkari Job Alert Editorial Desk"}, "publisher": {"@type": "Organization", "name": "Sarkari Job Alert", "url": BASE + "/"}}
+    schema = {"@context": "https://schema.org", "@type": "Article", "inLanguage": "hi", "articleSection": category, "headline": title, "description": description[:200], "datePublished": published_date or None, "dateModified": modified_date or published_date or None, "mainEntityOfPage": canonical, "author": {"@type": "Organization", "name": "Sarkari Job Alert Editorial Desk"}, "publisher": {"@type": "Organization", "name": "Sarkari Job Alert", "url": BASE + "/"}}
     schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
     rows, links = detail_rows(row)
     table = "\n".join(
