@@ -314,7 +314,7 @@ def render_page(row, rows=None):
     return f"""<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta http-equiv="content-language" content="hi"><meta name="googlebot" content="index,follow"><meta property="og:locale" content="hi_IN"><meta name="application-name" content="Sarkari-jobalert.com"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="content-language" content="hi"><meta name="language" content="Hindi"><meta name="googlebot" content="index,follow"><meta property="og:locale" content="hi_IN"><meta name="application-name" content="Sarkari-jobalert.com"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <title>{esc(title)} | Sarkari Job Alert</title>
 <meta name="description" content="{esc(description[:155])}">
