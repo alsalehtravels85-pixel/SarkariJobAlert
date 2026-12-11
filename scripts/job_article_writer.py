@@ -21,6 +21,21 @@ def clean_article_text(value):
     return text.strip()
 
 
+def hindi_body_quality(value):
+    """Reject generated prose that leaves substantial English sentences in the article body."""
+    text = re.sub(r"https?://\\S+", " ", str(value or ""))
+    letters = re.findall(r"[A-Za-z\\u0900-\\u097F]", text)
+    devanagari = sum("\\u0900" <= ch <= "\\u097F" for ch in letters)
+    latin = sum(("A" <= ch <= "Z") or ("a" <= ch <= "z") for ch in letters)
+    if devanagari + latin < 120 or devanagari / max(1, devanagari + latin) < 0.45:
+        return False
+    for sentence in re.split(r"(?<=[.!?।])\\s+|\\n+", text):
+        words = re.findall(r"\\b[A-Za-z]{2,}\\b", sentence)
+        if len(words) >= 9 and not re.search(r"[\\u0900-\\u097F]", sentence):
+            return False
+    return True
+
+
 def generate_article(title,category,department,facts,source_text,official_links):
     if not API_KEY:
         print("GEMINI SKIP: GEMINI_API_KEY missing; candidate not saved."); return None
@@ -36,15 +51,17 @@ def generate_article(title,category,department,facts,source_text,official_links)
 सत्यापित आधिकारिक लिंक (इनके अलावा URL न बनाएं): {official_links}
 आधिकारिक स्रोत का पाठ:
 {source}
-नियम: केवल स्रोत में स्पष्ट तथ्य लिखें। पद संख्या, तिथि, आयु, योग्यता, फीस, कटऑफ,
-परीक्षा तिथि, चयन स्थिति या नियम अनुमान से न जोड़ें। अनुपलब्ध तथ्य के लिए
-"आधिकारिक सूचना में उल्लेख नहीं" लिखें। कोई URL न गढ़ें। Vacancy में योग्यता,
-पद, तिथियां, शुल्क/आयु (यदि उपलब्ध), चयन और आवेदन प्रक्रिया समझाएं। Admit Card में
-डाउनलोड प्रक्रिया, परीक्षा विवरण, कार्ड पर जाँच और सामान्य डाउनलोड समस्या समाधान बताएं।
-Result में परिणाम स्थिति, चेक करने के चरण, मेरिट/कटऑफ (यदि उपलब्ध) और आगे के कदम बताएं।
-Latest Update में नोटिस का अर्थ, प्रभावित उम्मीदवार, कार्रवाई और समय-सीमा समझाएं।
-फालतू दोहराव, keyword stuffing, काल्पनिक FAQ या filler नहीं। साफ हिंदी टेक्स्ट,
-उपशीर्षक के लिए ## स्वीकार्य। अंत में आधिकारिक नोटिस से पुष्टि की सलाह दें।
+नियम: शीर्षक को ज्यों का त्यों रखें; शीर्षक के अलावा पूरा लेख सरल, स्वाभाविक हिंदी
+(देवनागरी) में लिखें। किसी भी अंग्रेज़ी वाक्य या अंग्रेज़ी पैराग्राफ को न छोड़ें।
+संस्था, परीक्षा, पद, शाखा और तकनीकी शब्द के आधिकारिक नाम/संक्षिप्त रूप आवश्यक होने
+पर अंग्रेज़ी में रख सकते हैं, लेकिन साथ में उनका हिंदी अर्थ भी दें। स्रोत में स्पष्ट
+तथ्य ही लिखें। पद संख्या, तिथि, आयु, योग्यता, शुल्क, कटऑफ, परीक्षा तिथि, चयन स्थिति
+या नियम अनुमान से न जोड़ें। अनुपलब्ध तथ्य के लिए "आधिकारिक सूचना में उल्लेख नहीं"
+लिखें। कोई URL न गढ़ें। Vacancy में योग्यता, पद, तिथियां, शुल्क/आयु, चयन और आवेदन
+प्रक्रिया समझाएं। Admit Card में डाउनलोड प्रक्रिया, परीक्षा विवरण और जाँच के चरण बताएं।
+Result में परिणाम स्थिति, जाँच के चरण, मेरिट/कटऑफ और आगे के कदम बताएं। Latest Update
+में सूचना का अर्थ, प्रभावित उम्मीदवार, कार्रवाई और समय-सीमा समझाएं। फालतू दोहराव,
+की-वर्ड भरना, काल्पनिक प्रश्नोत्तर या निरर्थक वाक्य न जोड़ें। ## उपशीर्षक स्वीकार्य हैं।
 केवल लेख लौटाएं।
 """
     payload={"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.25,"maxOutputTokens":5000}}
@@ -56,8 +73,8 @@ Latest Update में नोटिस का अर्थ, प्रभाव�
                     headers={"x-goog-api-key":API_KEY,"Content-Type":"application/json"},json=payload,timeout=100)
                 if r.ok:
                     article=clean_article_text(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-                    if words(article)>=500 and len(article)>=2200: return article
-                    print("GEMINI REJECT:",words(article),"words; candidate skipped."); return None
+                    if words(article)>=500 and len(article)>=2200 and hindi_body_quality(article): return article
+                    print("GEMINI REJECT: word-count or Hindi-language quality gate failed; candidate skipped for editorial review."); return None
                 if r.status_code not in (429,500,502,503,504):
                     print("GEMINI HTTP ERROR:",r.status_code,r.text[:250]); return None
             except (requests.RequestException,KeyError,IndexError,ValueError) as e:
