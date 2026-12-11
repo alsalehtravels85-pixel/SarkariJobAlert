@@ -833,3 +833,9 @@ button.share-btn:hover,
 .hero-inner>.trust-panel .sja-hero-video-frame{border:2px solid rgba(255,255,255,.92)!important;border-radius:17px!important;overflow:hidden;box-shadow:0 8px 24px rgba(0,20,70,.28)!important;background:#101827!important}
 .hero-inner>.trust-panel iframe{border-radius:15px}
 @media(max-width:760px){.hero-inner{grid-template-columns:minmax(0,1fr)!important;row-gap:0!important}.hero-inner>.trust-panel{grid-column:1;grid-row:2;justify-self:center;width:100%;max-width:360px;margin:22px auto 0!important}.hero-inner>.search-row{grid-column:1;grid-row:3;margin-top:17px!important}.hero-inner>.sja-live-ticker{grid-column:1/-1;grid-row:4!important;margin-top:12px!important}}
+
+/* Homepage readability: separate metadata labels, dates and action text. */
+.job-card .meta-item small{display:block!important;margin:0 0 5px!important;line-height:1.45!important;letter-spacing:.01em}
+.job-card .meta-item strong{display:block!important;line-height:1.5!important;margin:0!important}
+.job-card .card-actions a{display:flex;align-items:center;justify-content:center;min-width:0;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.job-card .department{line-height:1.5;overflow-wrap:anywhere}
