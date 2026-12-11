@@ -423,7 +423,7 @@
       return `
         <article class="job-card">
           <div class="card-top">
-            <span class="tag">${escapeHtml(category)}</span>
+            <span class="tag">${escapeHtml(({"Vacancy":"भर्ती","Latest Update":"महत्वपूर्ण अपडेट","Admit Card":"प्रवेश पत्र","Result":"परिणाम"}[category] || category))}</span>
             <span class="status-tag">
               ${isExpired(job) ? "अंतिम तारीख बीत गई" : "विवरण देखें"}
             </span>
@@ -493,7 +493,7 @@
     // Keep the original notice language. Do not translate source facts.
     const sourceText = [job.title, job.description, job.qualification, job.fees,
       job.age_limit, job.selection_process].filter(Boolean).join(" ");
-    const hindi = /[\u0900-\u097F]/.test(sourceText);
+    const hindi = true;
     const L = hindi ? {
       total: "कुल पद", qualification: "योग्यता", noticeDate: "अधिसूचना की तारीख",
       lastDate: "आवेदन की अंतिम तारीख",
@@ -795,7 +795,7 @@ function openSharedJobFromUrl() {
   const job = allJobs.find(item => String(item.id) === String(id));
   if (!job) return null;
   const shareUrl = new URL(jobDetailPath(job), window.location.origin).toString();
-  const message = `${job.title}\n${job.department || ""}\nCategory: ${displayCategory(job.category)}\nDetails: ${shareUrl}`;
+  const message = `${job.title}\n${job.department || ""}\nश्रेणी: ${{"Vacancy":"भर्ती","Latest Update":"महत्वपूर्ण अपडेट","Admit Card":"प्रवेश पत्र","Result":"परिणाम"}[displayCategory(job.category)] || displayCategory(job.category)}\nपूरी जानकारी: ${shareUrl}`;
   return { job, title: job.title, text: message, url: shareUrl };
 }
 
