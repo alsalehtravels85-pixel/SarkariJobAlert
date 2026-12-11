@@ -116,7 +116,7 @@ def audit_content():
         if lines and plain_text(lines[0]).strip() == plain_text(row.get("title")).strip():
             content = "\\n".join(lines[1:])
         for field_name, value in (("सारांश", row.get("excerpt")), ("लेख", content)):
-            if row.get("subject") == "English" and field_name == "लेख":
+            if str(row.get("subject") or "").strip().lower() in ("english", "अंग्रेज़ी") and field_name == "लेख":
                 # English passages/questions are necessary exercise material in English-subject guides.
                 # The surrounding explanation and excerpt are still checked in Hindi.
                 continue
