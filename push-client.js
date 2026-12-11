@@ -11,6 +11,14 @@
   const laterBtn = document.getElementById("laterPushPopup");
   if (!btn || !status || !popup) return;
 
+  // Keep automatic notification prompts disabled during AdSense review.
+  const notificationPopupEnabled = false;
+  if (!notificationPopupEnabled) {
+    popup.classList.remove("is-open");
+    popup.hidden = true;
+    return;
+  }
+
   const say = message => { status.textContent = message; };
   const closePopup = () => {
     popup.classList.remove("is-open");
