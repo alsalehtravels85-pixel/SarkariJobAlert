@@ -68,7 +68,9 @@ def date_display(value):
     parsed = iso_date(value)
     if not parsed:
         return str(value or "")
-    return datetime.strptime(parsed, "%Y-%m-%d").strftime("%d %B %Y")
+    date_value = datetime.strptime(parsed, "%Y-%m-%d")
+    months = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+    return f"{date_value.day:02d} {months[date_value.month - 1]} {date_value.year}"
 
 
 def is_expired_vacancy(row):
@@ -285,10 +287,15 @@ def detail_rows(row):
     return rows, [(label, url) for label, url in links if url and (str(url).startswith("https://") or (label == "ईमेल से आवेदन भेजें" and str(url).startswith("mailto:")))]
 
 
+def category_label(value):
+    labels = {"vacancy": "भर्ती", "latest update": "महत्वपूर्ण अपडेट", "admit card": "प्रवेश पत्र", "result": "परिणाम"}
+    return labels.get(str(value or "").strip().lower(), "महत्वपूर्ण अपडेट")
+
+
 def render_page(row, rows=None):
     rows = rows or [row]
     title = str(row.get("title") or "सरकारी अपडेट").strip()
-    category = str(row.get("category") or "Update").strip()
+    category = category_label(row.get("category"))
     description = description_for(row)
     description_html = render_description(description)
     canonical = f"{BASE}{job_path(row, rows)}"
@@ -346,7 +353,7 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 <div class="actions">{link_html}</div>
 <div class="note">महत्वपूर्ण: आवेदन करने या परिणाम संबंधी अगला कदम उठाने से पहले संबंधित विभाग की आधिकारिक वेबसाइट और मूल अधिसूचना से सभी तारीखों, पात्रता, शुल्क तथा लिंक की पुष्टि करें। Sarkari Job Alert एक स्वतंत्र सूचना वेबसाइट है, सरकारी विभाग नहीं।</div>
 </article></main>
-<footer><a href="{BASE}/">Home</a><a href="{BASE}/about.html">About</a><a href="{BASE}/contact.html">Contact</a><a href="{BASE}/privacy.html">Privacy</a><a href="{BASE}/disclaimer.html">Disclaimer</a><a href="{BASE}/editorial-policy.html">Editorial Policy</a><p>© Sarkari Job Alert</p></footer>
+<footer><a href="{BASE}/">होम</a><a href="{BASE}/about.html">हमारे बारे में</a><a href="{BASE}/contact.html">संपर्क</a><a href="{BASE}/privacy.html">गोपनीयता नीति</a><a href="{BASE}/disclaimer.html">अस्वीकरण</a><a href="{BASE}/editorial-policy.html">संपादकीय नीति</a><p>© Sarkari Job Alert</p></footer>
 </body></html>"""
 
 
