@@ -218,11 +218,11 @@ def main():
         writer.writerows(crawler)
 
     summary = (
-        f"प्रकाशित नौकरी/परीक्षा पोस्ट: {len(jobs)}\\n"
-        f"प्रकाशित शिक्षा समाचार/अध्ययन लेख: {len(articles)}\\n"
-        f"भाषा समीक्षा के लिए चिह्नित खंड: {len(flagged)}\\n"
-        f"क्रॉलर पहुँच जाँच: {len(crawler)} URL\\n"
-        "यह रिपोर्ट केवल पढ़ती है; कोई पोस्ट, URL, स्थिति या डेटाबेस रिकॉर्ड नहीं बदलती।\\n"
+        f"प्रकाशित नौकरी/परीक्षा पोस्ट: {len(jobs)}\n"
+        f"प्रकाशित शिक्षा समाचार/अध्ययन लेख: {len(articles)}\n"
+        f"भाषा समीक्षा के लिए चिह्नित खंड: {len(flagged)}\n"
+        f"क्रॉलर पहुँच जाँच: {len(crawler)} URL\n"
+        "यह रिपोर्ट केवल पढ़ती है; कोई पोस्ट, URL, स्थिति या डेटाबेस रिकॉर्ड नहीं बदलती।\n"
     )
     (OUT / "summary.txt").write_text(summary, encoding="utf-8")
     print(summary, flush=True)
