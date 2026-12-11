@@ -755,9 +755,9 @@
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = "https://sarkari-jobalert.com/";
     const description = document.querySelector('meta[name="description"]');
-    if (description) description.content = "Sarkari Job Alert (SarkariJobAlert) par latest sarkari naukri, government job notifications, admit cards, results aur answer keys ki verified updates paayen.";
+    if (description) description.content = "सरकारी नौकरी, प्रवेश पत्र, परीक्षा परिणाम और उत्तर कुंजी की सत्यापित जानकारी सरल हिंदी में प्राप्त करें।";
     const homeTitle = "Sarkari Job Alert — Latest Govt Jobs, Admit Card & Results";
-    const homeDescription = "Sarkari Job Alert (SarkariJobAlert) par latest sarkari naukri, government job notifications, admit cards, results aur answer keys ki verified updates paayen.";
+    const homeDescription = "सरकारी नौकरी, प्रवेश पत्र, परीक्षा परिणाम और उत्तर कुंजी की सत्यापित जानकारी सरल हिंदी में प्राप्त करें।";
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.content = homeTitle;
     const ogDescription = document.querySelector('meta[property="og:description"]');
