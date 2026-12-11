@@ -398,7 +398,7 @@ def render_home_card(row, rows):
         meta_label, meta_value = "परिणाम की तारीख", date_display(row.get("result_date")) or "परिणाम देखें"
         external = row.get("result_url") or row.get("notification_url")
     else:
-        meta_label, meta_value = "सूचना की तारीख", date_display(row.get("notification_date")) or "आधिकारिक अपडेट"
+        meta_label, meta_value = "सूचना की तारीख", date_display(row.get("notification_date")) or "तारीख की पुष्टि नहीं हुई"
         external = row.get("notification_url")
     external_link = ""
     if external and str(external).startswith(("https://", "mailto:")):
