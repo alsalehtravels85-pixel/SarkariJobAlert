@@ -323,7 +323,7 @@
       return;
     }
 
-    allJobs = data || [];
+    allJobs = data?.length ? data : publishedFallback;
     renderJobs();
     openSharedJobFromUrl();
   }
@@ -387,11 +387,11 @@
         activeCategory === "All" ? "नवीनतम अपडेट" : ({"Vacancy":"भर्ती", "Latest Update":"महत्वपूर्ण अपडेट", "Result":"परिणाम", "Admit Card":"प्रवेश पत्र"}[activeCategory] || activeCategory);
     }
 
-    const visible = showAllJobs ? filtered : filtered.slice(0, 8);
+    const visible = (showAllJobs || activeCategory !== "All" || searchTerm) ? filtered : filtered.slice(0, 8);
     const more = $("#showMoreJobs");
 
     if (more) {
-      more.hidden = filtered.length <= 8 || showAllJobs;
+      more.hidden = filtered.length <= 8 || showAllJobs || activeCategory !== "All" || !!searchTerm;
       more.textContent =
         `View All (${filtered.length})`;
     }
@@ -1718,5 +1718,6 @@ document.addEventListener("click", async event => {
     await renderAdmin();
   }
 
+  usePublishedFallback();
   loadJobs().catch(() => usePublishedFallback());
 })();
