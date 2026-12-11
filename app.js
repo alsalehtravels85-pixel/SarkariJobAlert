@@ -420,7 +420,7 @@
         label1 = "अपडेट";
         value1 = job.vacancies || "आधिकारिक अपडेट";
         label2 = "सूचना की तारीख";
-        value2 = formatDate(job.notification_date);
+        value2 = job.notification_date ? formatDate(job.notification_date) : "तारीख की पुष्टि नहीं हुई";
         mainUrl = job.notification_url;
         buttonText = "आधिकारिक सूचना ↗";
       } else if (category === "Admit Card") {
