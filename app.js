@@ -777,7 +777,7 @@ function openSharedJobFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const queryId = params.get("job");
   const pathMatch = window.location.pathname.match(
-    /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\.html$/i
+    /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.html$/i
   );
   const jobId = queryId || (pathMatch ? pathMatch[1] : null);
 
