@@ -22,19 +22,18 @@ def clean_article_text(value):
 
 
 def hindi_body_quality(value):
-    """Reject generated prose that leaves substantial English sentences in the article body."""
+    """Reject substantial English prose while allowing official names and short technical terms."""
     text = re.sub(r"https?://\\S+", " ", str(value or ""))
     letters = re.findall(r"[A-Za-z\\u0900-\\u097F]", text)
-    devanagari = sum("\\u0900" <= ch <= "\\u097F" for ch in letters)
+    devanagari = sum(0x0900 <= ord(ch) <= 0x097F for ch in letters)
     latin = sum(("A" <= ch <= "Z") or ("a" <= ch <= "z") for ch in letters)
     if devanagari + latin < 120 or devanagari / max(1, devanagari + latin) < 0.45:
         return False
     for sentence in re.split(r"(?<=[.!?।])\\s+|\\n+", text):
-        words = re.findall(r"\\b[A-Za-z]{2,}\\b", sentence)
-        if len(words) >= 9 and not re.search(r"[\\u0900-\\u097F]", sentence):
+        english_words = re.findall(r"\\b[A-Za-z]{2,}\\b", sentence)
+        if len(english_words) >= 9 and not re.search(r"[\\u0900-\\u097F]", sentence):
             return False
     return True
-
 
 def generate_article(title,category,department,facts,source_text,official_links):
     if not API_KEY:
