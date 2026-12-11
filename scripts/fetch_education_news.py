@@ -124,6 +124,20 @@ SOURCE TEXT:
 def words(s):
     return len(re.findall(r"[\w\u0900-\u097F]+",s,flags=re.UNICODE))
 
+
+def hindi_body_quality(value):
+    """Reject substantial English prose while allowing official names and short technical terms."""
+    text = re.sub(r"https?://\S+", " ", str(value or ""))
+    letters = re.findall(r"[A-Za-z\u0900-\u097F]", text)
+    devanagari = sum(0x0900 <= ord(ch) <= 0x097F for ch in letters)
+    latin = sum(("A" <= ch <= "Z") or ("a" <= ch <= "z") for ch in letters)
+    if devanagari + latin < 120 or devanagari / max(1, devanagari + latin) < 0.45:
+        return False
+    for sentence in re.split(r"(?<=[.!?।])\s+|\n+", text):
+        english_words = re.findall(r"\b[A-Za-z]{2,}\b", sentence)
+        if len(english_words) >= 9 and not re.search(r"[\u0900-\u097F]", sentence):
+            return False
+    return True
 def exists(slug):
     r=requests.get(TABLE,headers=HEADERS,params={"slug":f"eq.{slug}","select":"id,status"},timeout=20)
     r.raise_for_status(); return bool(r.json())
