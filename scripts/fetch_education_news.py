@@ -84,6 +84,7 @@ def write_article(item,url,source):
     prompt=f"""
 आप SarkariJobAlert के शिक्षा समाचार संपादक हैं। दिए गए मूल प्रकाशक स्रोत से एक मौलिक, उपयोगी हिंदी समाचार लेख लिखें।
 नियम:
+- शीर्षक को ज्यों का त्यों रखें; शीर्षक के अलावा पूरा लेख सरल, स्वाभाविक हिंदी (देवनागरी) में लिखें। अंग्रेज़ी वाक्य या पैराग्राफ न छोड़ें। संस्था, योजना, परीक्षा और तकनीकी शब्दों के आधिकारिक नाम/संक्षिप्त रूप आवश्यक होने पर अंग्रेज़ी में रख सकते हैं, लेकिन हिंदी अर्थ भी दें।
 - केवल SOURCE TEXT में स्पष्ट तथ्यों का उपयोग करें। तारीख, आंकड़े, नाम, नियम, पात्रता, परिणाम, समय-सीमा या उद्धरण न गढ़ें।
 - मूल लेख के वाक्य कॉपी न करें; तथ्य अपने शब्दों में समझाएँ। लंबे उद्धरण न दें।
 - स्रोत में जानकारी अधूरी/विरोधाभासी हो तो सीमा स्पष्ट करें; अनुमान न लगाएँ।
@@ -155,6 +156,8 @@ def qualifies_news_article(title, article, url, source):
         return False, "Missing title or source"
     if not MIN_WORDS <= words(article) <= 1100:
         return False, "Article word count outside quality limits"
+    if not hindi_body_quality(article):
+        return False, "Hindi-language quality gate failed; English prose or insufficient Hindi text"
     if len(re.findall(r"(?m)^#{1,3}\s+\S", article)) < 4:
         return False, "Insufficient article structure"
     if url not in article:
