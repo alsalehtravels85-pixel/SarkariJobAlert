@@ -16,7 +16,7 @@ BASE = "https://sarkari-jobalert.com"
 OUT = Path("audit-output")
 PAGE_SIZE = 500
 TIMEOUT = (12, 30)
-HEADERS = {"User-Agent": "SarkariJobAlertContentAudit/1.0 (+https://sarkari-jobalert.com)"}
+HEADERS = {"User-Agent": "Mediapartners-Google"}
 
 
 def plain_text(value):
