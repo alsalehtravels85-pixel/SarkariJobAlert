@@ -45,7 +45,9 @@ def display_date(value):
     value = parsed_date(value)
     if not value:
         return ""
-    return datetime.strptime(value, "%Y-%m-%d").strftime("%d %B %Y")
+    date_value = datetime.strptime(value, "%Y-%m-%d")
+    months = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+    return f"{date_value.day:02d} {months[date_value.month - 1]} {date_value.year}"
 
 def article_path(row):
     kind = str(row.get("article_type") or "")
@@ -231,7 +233,7 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 <div class="content">{content}</div>
 <a class="back" href="{back_path}">← {folder_label} सूची पर वापस जाएँ</a>
 </article></main>
-<footer><a href="{BASE}/about.html">About</a><a href="{BASE}/contact.html">Contact</a><a href="{BASE}/privacy.html">Privacy</a><a href="{BASE}/disclaimer.html">Disclaimer</a><a href="{BASE}/editorial-policy.html">Editorial Policy</a></footer>
+<footer><a href="{BASE}/about.html">हमारे बारे में</a><a href="{BASE}/contact.html">संपर्क</a><a href="{BASE}/privacy.html">गोपनीयता नीति</a><a href="{BASE}/disclaimer.html">अस्वीकरण</a><a href="{BASE}/editorial-policy.html">संपादकीय नीति</a></footer>
 </body></html>
 '''
 
@@ -259,7 +261,7 @@ def render_index_card(row, is_news=False, home=False):
         if home:
             return (
                 f'<article class="home-education-card"><span class="home-education-tag">{source_name}</span>'
-                f'<h3><a href="{href}">{title}</a></h3><div class="home-education-meta"><span>Education News</span><time>{date}</time></div>'
+                f'<h3><a href="{href}">{title}</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>{date}</time></div>'
                 f'<p>{excerpt}</p><a href="{href}">पूरा लेख पढ़ें ↗</a> {source_link}</article>'
             )
         return (
@@ -270,12 +272,12 @@ def render_index_card(row, is_news=False, home=False):
     if home:
         return (
             f'<article class="home-education-card"><span class="home-education-tag">{tag}</span>'
-            f'<h3><a href="{href}">{title}</a></h3><div class="home-education-meta"><span>Study Guide</span><time>{date}</time></div>'
+            f'<h3><a href="{href}">{title}</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>{date}</time></div>'
             f'<p>{excerpt}</p><a href="{href}">पूरा लेख पढ़ें ↗</a></article>'
         )
     return (
         f'<article class="edu-card"><span class="edu-tag">{tag}</span><h2><a href="{href}">{title}</a></h2>'
-        f'<div class="edu-meta">Study Guide · {date} · Sarkari Job Alert Editorial Desk</div><p>{excerpt}</p>'
+        f'<div class="edu-meta">अध्ययन मार्गदर्शिका · {date} · Sarkari Job Alert Editorial Desk</div><p>{excerpt}</p>'
         f'<a href="{href}">पूरा लेख पढ़ें →</a></article>'
     )
 
@@ -302,8 +304,8 @@ def main():
     news = [row for row in included if row.get("article_type") == "news"]
     replace_index_block(ROOT / "education.html", "SJA_GUIDE_INDEX", "\n".join(render_index_card(row) for row in guides) or '<div class="edu-empty">अभी कोई प्रकाशित अध्ययन सामग्री उपलब्ध नहीं है।</div>')
     replace_index_block(ROOT / "education-news.html", "SJA_NEWS_INDEX", "\n".join(render_index_card(row, is_news=True) for row in news) or '<div class="news-empty">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
-    replace_index_block(ROOT / "index.html", "SJA_HOME_GUIDES", "\n".join(render_index_card(row, home=True) for row in guides[:4]) or '<div class="loading-card">अभी कोई प्रकाशित Study Guide उपलब्ध नहीं है।</div>')
-    replace_index_block(ROOT / "index.html", "SJA_HOME_NEWS", "\n".join(render_index_card(row, is_news=True, home=True) for row in news[:4]) or '<div class="loading-card">अभी कोई प्रकाशित Education News उपलब्ध नहीं है।</div>')
+    replace_index_block(ROOT / "index.html", "SJA_HOME_GUIDES", "\n".join(render_index_card(row, home=True) for row in guides[:4]) or '<div class="loading-card">अभी कोई प्रकाशित अध्ययन मार्गदर्शिका उपलब्ध नहीं है।</div>')
+    replace_index_block(ROOT / "index.html", "SJA_HOME_NEWS", "\n".join(render_index_card(row, is_news=True, home=True) for row in news[:4]) or '<div class="loading-card">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
     print(f"Static article directories refreshed | guides: {len(guides)} | news: {len(news)}")
     # Remove only pages carrying this generator's marker; never touch unrelated files.
     for directory in expected.values():
