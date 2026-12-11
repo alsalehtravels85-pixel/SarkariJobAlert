@@ -556,20 +556,22 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
 
 
 <script>
-/* Make the top Vacancy / Admit Card / Result menu buttons use the existing job filters. */
-document.querySelectorAll('.main-nav button[data-category]').forEach(menuButton=>{
-  menuButton.addEventListener('click',()=>{
-    const category=menuButton.dataset.category;
-    const categoryButton=document.querySelector('.quick-cats .cat[data-category="'+category+'"]');
-    if(categoryButton) categoryButton.click();
-    document.querySelectorAll('.main-nav .nav-link[data-category]').forEach(item=>item.classList.remove('nav-working-active'));
-    menuButton.classList.add('nav-working-active');
-    document.querySelector('.content-section')?.scrollIntoView({behavior:'smooth',block:'start'});
+/* Keep the homepage view focused on the category selected in the English menu. */
+(()=>{
+  const guideSection=document.querySelector('section[aria-labelledby="homeGuideTitle"]');
+  const newsSection=document.querySelector('section[aria-labelledby="educationNewsTitle"]');
+  document.querySelectorAll('.main-nav button[data-category]').forEach(menuButton=>{
+    menuButton.addEventListener('click',()=>{
+      const category=menuButton.dataset.category;
+      const categoryButton=document.querySelector('.quick-cats .cat[data-category="'+category+'"]');
+      if(categoryButton) categoryButton.click();
+      if(guideSection) guideSection.hidden=true;
+      if(newsSection) newsSection.hidden=true;
+      document.querySelectorAll('.main-nav .nav-link[data-category]').forEach(item=>item.classList.toggle('nav-working-active',item===menuButton));
+      document.querySelector('.content-section')?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
   });
-});
-document.querySelector('.main-nav a[href="education.html"]')?.addEventListener('click',function(){
-  /* Keep this as a normal link so the guide page opens reliably. */
-});
+})();
 </script>
 
 
