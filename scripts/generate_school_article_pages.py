@@ -154,7 +154,7 @@ def fetch_rows():
 def render_page(row):
     kind = str(row.get("article_type") or "")
     is_news = kind == "news"
-    folder_label = "शिक्षा समाचार" if is_news else "स्टडी गाइड"
+    folder_label = "शिक्षा समाचार" if is_news else "अध्ययन मार्गदर्शिका"
     back_path = "/education-news.html" if is_news else "/education.html"
     category = (
         str(row.get("grade") or "विद्यार्थी") + " • " + str(row.get("subject") or "सामान्य")
@@ -250,6 +250,16 @@ def replace_index_block(path, marker_name, replacement):
     page = before + start + "\n" + replacement + "\n" + end + after
     path.write_text(page, encoding="utf-8")
 
+def display_grade(value):
+    labels = {"Class 9": "कक्षा 9", "Class 10": "कक्षा 10", "Class 11": "कक्षा 11", "Class 12": "कक्षा 12"}
+    return labels.get(str(value or "").strip(), str(value or "विद्यार्थी"))
+
+
+def display_subject(value):
+    labels = {"Mathematics": "गणित", "Science": "विज्ञान", "Hindi": "हिंदी", "English": "अंग्रेज़ी", "Social Science": "सामाजिक विज्ञान"}
+    return labels.get(str(value or "").strip(), str(value or "सामान्य"))
+
+
 def render_index_card(row, is_news=False, home=False):
     href = esc(article_path(row))
     title = esc(row.get("title"))
@@ -269,7 +279,7 @@ def render_index_card(row, is_news=False, home=False):
             f'<article class="news-card"><div class="news-meta"><span>{source_name}</span><time>{date}</time></div>'
             f'<h2><a href="{href}">{title}</a></h2><p>{excerpt}</p><a class="read-link" href="{href}">पूरा लेख पढ़ें →</a><br>{source_link}</article>'
         )
-    tag = esc(str(row.get("grade") or "विद्यार्थी") + " • " + str(row.get("subject") or "सामान्य"))
+    tag = esc(display_grade(row.get("grade")) + " • " + display_subject(row.get("subject")) )
     if home:
         return (
             f'<article class="home-education-card"><span class="home-education-tag">{tag}</span>'
