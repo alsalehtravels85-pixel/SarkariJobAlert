@@ -120,11 +120,12 @@
     return raw.replace(/\n{3,}/g, "\n\n").trim();
   }
 
-  // Preserve original static URL format: readable slug plus full record ID.
+  // Use the live in-page detail route for every newly generated link.
+  // Static /jobs/*.html pages remain available for SEO, but are rebuilt on a
+  // schedule; the query route opens any published Supabase record immediately.
   function jobDetailPath(job) {
-    const slug = String(job?.title || "").toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "update";
-    return `/jobs/${slug}-${encodeURIComponent(job?.id || "")}.html`;
+    const id = String(job?.id || "").trim();
+    return id ? `/?job=${encodeURIComponent(id)}` : "/";
   }
 
   function formatDate(value) {
