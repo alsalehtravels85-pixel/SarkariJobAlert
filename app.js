@@ -384,7 +384,7 @@
         activeCategory === "All" ? "नवीनतम अपडेट" : ({"Vacancy":"भर्ती", "Latest Update":"महत्वपूर्ण अपडेट", "Result":"परिणाम", "Admit Card":"प्रवेश पत्र"}[activeCategory] || activeCategory);
     }
 
-    const visible = showAllJobs ? filtered : filtered.slice(0, 8);
+    const visible = filtered;
     const more = $("#showMoreJobs");
 
     if (more) {
