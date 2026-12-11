@@ -34,9 +34,19 @@ def slugify(value):
     return slug[:70] or "update"
 
 
+# Keep this already-indexed URL stable even when its display title is corrected.
+STABLE_JOB_SLUGS = {
+    "92b5ba65-5e52-4437-843d-ed9dc99d4b10": "up-sdma-internship-2026-27-27-10-000",
+}
+
+
+def job_slug(row):
+    return STABLE_JOB_SLUGS.get(str(row.get("id") or ""), slugify(row.get("title")))
+
+
 def job_path(row, rows):
-    """Readable URL; use a short ID suffix only if two titles create the same slug."""
-    slug = slugify(row.get("title"))
+    """Readable URL; preserve explicitly pinned slugs for already-indexed pages."""
+    slug = job_slug(row)
     duplicates = [item for item in rows if slugify(item.get("title")) == slug]
     suffix = ""
     if len(duplicates) > 1:
@@ -421,7 +431,7 @@ def generate(rows, output=OUT):
         (output / filename).write_text(render_page(row, selected), encoding="utf-8")
 
         # Redirect old indexed full-UUID URLs to the clean canonical URL.
-        legacy_name = f"{slugify(row.get('title'))}-{row['id']}.html"
+        legacy_name = f"{job_slug(row)}-{row['id']}.html"
         legacy_path = f"/jobs/{legacy_name}"
         if legacy_path != clean_path:
             legacy_redirects.append(f"{legacy_path} {clean_path} 301")
