@@ -112,6 +112,22 @@ def clean(value):
     return value.strip()
 
 
+def public_hindi_field(value):
+    """Do not expose long English-only extracted fragments in public metadata."""
+    value = clean(value)
+    if not value:
+        return ""
+    devanagari = sum(0x0900 <= ord(ch) <= 0x097F for ch in value)
+    latin = sum(("A" <= ch <= "Z") or ("a" <= ch <= "z") for ch in value)
+    if latin >= 16 and devanagari / max(1, devanagari + latin) < 0.35:
+        print("OMIT ENGLISH-ONLY METADATA FIELD; verified detail remains in Hindi article body.")
+        return ""
+    if re.search(r"\\b(?:the|this|these|those|and|with|from|years|degree|required|experience)\\b", value, re.I) and latin > devanagari:
+        print("OMIT ENGLISH PROSE METADATA FIELD; verified detail remains in Hindi article body.")
+        return ""
+    return value
+
+
 def has_corrupt_text(value):
     """Flag common PDF/OCR encoding damage."""
     value = str(value or "")
@@ -1211,10 +1227,10 @@ def main():
                 "vacancies": fields["vacancies"] or "",
                 "notification_date": fields["notification_date"],
                 "last_date": fields["last_date"],
-                "qualification": fields["qualification"] or "",
-                "fees": fields["fees"] or "",
-                "age_limit": fields["age_limit"] or "",
-                "selection_process": fields["selection_process"] or "",
+                "qualification": public_hindi_field(fields["qualification"]),
+                "fees": public_hindi_field(fields["fees"]),
+                "age_limit": public_hindi_field(fields["age_limit"]),
+                "selection_process": public_hindi_field(fields["selection_process"]),
                 "notification_url": notification_url,
                 "apply_url": apply_url or "",
                 "source_url": detail_url + MARKER,
@@ -1352,10 +1368,10 @@ def main():
                 "vacancies": fields.get("vacancies") or "",
                 "notification_date": fields.get("notification_date"),
                 "last_date": last_date,
-                "qualification": fields.get("qualification") or "",
-                "fees": fields.get("fees") or "",
-                "age_limit": fields.get("age_limit") or "",
-                "selection_process": fields.get("selection_process") or "",
+                "qualification": public_hindi_field(fields.get("qualification")),
+                "fees": public_hindi_field(fields.get("fees")),
+                "age_limit": public_hindi_field(fields.get("age_limit")),
+                "selection_process": public_hindi_field(fields.get("selection_process")),
                 "notification_url": verified_pdf_url or "",
                 "apply_url": apply_url,
                 "source_url": detail_url + MARKER,
@@ -1463,7 +1479,7 @@ def main():
             elif category == "Result":
                 record["result_url"] = action_url
                 record["result_date"] = article_facts["result_date"]
-                record["result_status"] = ("उत्तर कुंजी जारी" if contains_devanagari(detail_text) else "Answer Key Released") if any(x in lowered for x in ("answer key", "answer keys", "उत्तर कुंजी")) else (("रिस्पॉन्स शीट जारी" if contains_devanagari(detail_text) else "Response Sheet Released") if "response sheet" in lowered else ("परिणाम जारी" if contains_devanagari(detail_text) else "Declared"))
+                record["result_status"] = "उत्तर कुंजी जारी" if any(x in lowered for x in ("answer key", "answer keys", "उत्तर कुंजी")) else ("प्रतिक्रिया-पत्रक जारी" if "response sheet" in lowered else ("परिणाम जारी" if contains_devanagari(detail_text) else "परिणाम जारी"))
                 record["merit_list_url"] = action_url if any(x in lowered for x in ("merit list", "merit-list", "selection list")) else None
             else:
                 record["vacancies"] = candidate_title[:500]
