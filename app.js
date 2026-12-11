@@ -34,17 +34,19 @@
   function displayCategory(value) {
     const category = String(value || "").trim();
 
-    if (["Latest Jobs", "Vacancy", "Jobs"].includes(category)) {
+    const normalized = category.toLocaleLowerCase("hi-IN").replace(/\\s+/g, " ").trim();
+    if (["latest jobs", "vacancy", "jobs", "भर्ती", "नौकरी", "सरकारी नौकरी"].includes(normalized)) {
       return "Vacancy";
     }
-    if (["Latest Update", "Latest Updates", "Update"].includes(category)) {
+    if (["latest update", "latest updates", "update", "महत्वपूर्ण अपडेट", "नवीनतम अपडेट", "लेटेस्ट अपडेट", "अपडेट"].includes(normalized)) {
       return "Latest Update";
     }
-
-    if (["Results", "Result", "Answer Key"].includes(category)) {
+    if (["results", "result", "answer key", "परिणाम", "रिजल्ट", "उत्तर कुंजी"].includes(normalized)) {
       return "Result";
     }
-
+    if (["admit card", "admit cards", "प्रवेश पत्र", "एडमिट कार्ड", "प्रवेश-पत्र"].includes(normalized)) {
+      return "Admit Card";
+    }
     return category || "Vacancy";
   }
 
