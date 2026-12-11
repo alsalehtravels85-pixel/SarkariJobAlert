@@ -51,7 +51,7 @@
     return category || "Vacancy";
   }
 
-  $("#year").textContent = new Date().getFullYear();
+  if ($("#year")) $("#year").textContent = new Date().getFullYear();
 
   function escapeHtml(value = "") {
     return String(value).replace(/[&<>"']/g, c => ({
@@ -393,7 +393,7 @@
     if (more) {
       more.hidden = filtered.length <= 8 || showAllJobs || activeCategory !== "All" || !!searchTerm;
       more.textContent =
-        `View All (${filtered.length})`;
+        `View More`;
     }
 
     if (!filtered.length) {
@@ -979,7 +979,7 @@ document.addEventListener("click", async event => {
     renderJobs();
   });
 
-  $("#searchInput").addEventListener("input", () => {
+  $("#searchInput")?.addEventListener("input", () => {
     searchTerm = $("#searchInput").value.trim().toLowerCase();
     showAllJobs = false;
     renderJobs();
@@ -1020,7 +1020,7 @@ document.addEventListener("click", async event => {
     button.addEventListener("click", () => selectHomepageCategory(button.dataset.category, button));
   });
 
-  document.querySelector('.main-nav a[href="./"], .main-nav a[href="/"]').addEventListener("click", event => {
+  document.querySelector('.main-nav a[href="./"], .main-nav a[href="/"]')?.addEventListener("click", event => {
     event.preventDefault();
     activeCategory = "All";
     searchTerm = "";
