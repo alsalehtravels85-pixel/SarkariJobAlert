@@ -128,6 +128,40 @@ def public_hindi_field(value):
     return value
 
 
+def public_hindi_department(value):
+    """Render common public-authority names in Hindi while retaining official abbreviations."""
+    value = clean(value)
+    replacements = [
+        ("Staff Selection Commission", "कर्मचारी चयन आयोग"),
+        ("Delhi Subordinate Services Selection Board", "दिल्ली अधीनस्थ सेवा चयन बोर्ड"),
+        ("Union Public Service Commission", "संघ लोक सेवा आयोग"),
+        ("State Bank of India", "भारतीय स्टेट बैंक"),
+        ("National Testing Agency", "राष्ट्रीय परीक्षा एजेंसी"),
+        ("Jammu and Kashmir Services Selection Board", "जम्मू-कश्मीर सेवा चयन बोर्ड"),
+        ("Uttar Pradesh Public Service Commission", "उत्तर प्रदेश लोक सेवा आयोग"),
+        ("Andhra Pradesh Public Service Commission", "आंध्र प्रदेश लोक सेवा आयोग"),
+        ("Bihar Public Service Commission", "बिहार लोक सेवा आयोग"),
+        ("Haryana Staff Selection Commission", "हरियाणा कर्मचारी चयन आयोग"),
+        ("Uttar Pradesh Police Recruitment & Promotion Board", "उत्तर प्रदेश पुलिस भर्ती एवं प्रोन्नति बोर्ड"),
+        ("Uttar Pradesh Police Recruitment and Promotion Board", "उत्तर प्रदेश पुलिस भर्ती एवं प्रोन्नति बोर्ड"),
+        ("Uttar Pradesh Subordinate Services Selection Commission", "उत्तर प्रदेश अधीनस्थ सेवा चयन आयोग"),
+        ("All India Institute of Medical Sciences", "अखिल भारतीय आयुर्विज्ञान संस्थान"),
+        ("Central Board of Secondary Education", "केंद्रीय माध्यमिक शिक्षा बोर्ड"),
+        ("Institute of Banking Personnel Selection", "बैंकिंग कार्मिक चयन संस्थान"),
+        ("Supreme Court of India", "भारत का सर्वोच्च न्यायालय"),
+        ("Railway Recruitment Cell", "रेलवे भर्ती प्रकोष्ठ"),
+        ("Northern Railway", "उत्तर रेलवे"),
+        ("Ministry of Railways", "रेल मंत्रालय"),
+        ("Indian Air Force", "भारतीय वायु सेना"),
+        ("National Board of Examinations in Medical Sciences", "राष्ट्रीय आयुर्विज्ञान परीक्षा बोर्ड"),
+        ("Kerala PSC", "केरल लोक सेवा आयोग"),
+        ("Invest UP", "इन्वेस्ट यूपी"),
+    ]
+    for source, hindi in replacements:
+        value = value.replace(source, hindi)
+    return value
+
+
 def has_corrupt_text(value):
     """Flag common PDF/OCR encoding damage."""
     value = str(value or "")
@@ -1222,7 +1256,7 @@ def main():
                 continue
             record = {
                 "title": title,
-                "department": department,
+                "department": public_hindi_department(department),
                 "category": "Vacancy",
                 "vacancies": fields["vacancies"] or "",
                 "notification_date": fields["notification_date"],
@@ -1363,7 +1397,7 @@ def main():
                 continue
             record = {
                 "title": title,
-                "department": department,
+                "department": public_hindi_department(department),
                 "category": "Vacancy",
                 "vacancies": fields.get("vacancies") or "",
                 "notification_date": fields.get("notification_date"),
@@ -1468,7 +1502,7 @@ def main():
                 up_updates_skipped += 1
                 continue
             record = {
-                "title": title, "department": department, "category": category,
+                "title": title, "department": public_hindi_department(department), "category": category,
                 "notification_url": detail_url, "description": generated,
                 "status": "draft", "source_url": detail_url + MARKER,
             }
