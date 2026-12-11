@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - "scripts/audit_published_content.py"
+      - "scripts/job_article_writer.py"
+      - "scripts/fetch_jobs.py"
+      - "scripts/fetch_education_news.py"
+      - "scripts/generate_job_pages.py"
+      - "scripts/generate_school_article_pages.py"
+      - ".github/workflows/publish_school_article.py"
       - ".github/workflows/daily-content-crawler-audit.yml"
   workflow_dispatch:
   schedule:
