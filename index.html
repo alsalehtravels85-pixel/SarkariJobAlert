@@ -213,7 +213,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
   <script src="config.js?v=20261121-supabase-live"></script>
-  <script defer src="app.js?v=20261211-home-limit-v6"></script>
+  <script defer src="app.js?v=20261211-home-total-v7"></script>
   <script defer src="firebase-config.js"></script>
   <script defer src="push-client.js?v=20261211-hindi-refresh-v2"></script>
 <style>
@@ -717,9 +717,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
         card.style.display = match ? "" : "none";
         if (match) visible++;
       });
-      if (count) count.textContent = visible + " अपडेट";
-      if (heading) heading.textContent = labels[active] || labels.all;
-      if (more) more.hidden = true;
+      // app.js owns the total count and View All state; do not overwrite them.
     }
     document.querySelectorAll(".main-nav .nav-link").forEach(link => {
       const href = link.getAttribute("href");
@@ -742,8 +740,6 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     const home = href === "./" || href === "/";
     if (!home && !link.hasAttribute("data-category")) return;
     event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
     active = home ? "all" : normalize(link.getAttribute("data-category"));
     const search = document.getElementById("searchInput");
     if (search) search.value = "";
@@ -754,7 +750,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, true);
   const grid = document.getElementById("jobGrid");
-  if (grid && "MutationObserver" in window) new MutationObserver(scheduleFilter).observe(grid, { childList: true, subtree: true });
+  // The primary job renderer owns card filtering after data changes.
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyFilter, { once: true });
   else applyFilter();
 })();
