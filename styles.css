@@ -839,3 +839,24 @@ button.share-btn:hover,
 .job-card .meta-item strong{display:block!important;line-height:1.5!important;margin:0!important}
 .job-card .card-actions a{display:flex;align-items:center;justify-content:center;min-width:0;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
 .job-card .department{line-height:1.5;overflow-wrap:anywhere}
+
+/* Unified lightweight public listing design */
+.job-grid,.home-education-grid,.education-news-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px!important;align-items:stretch}
+.job-card,.home-education-card,.education-news-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;background:#fff!important;color:#172b4d!important;border:1px solid #dce5ef!important;border-top:3px solid #2563a6!important;border-radius:12px!important;padding:14px!important;box-shadow:none!important;animation:none!important;transition:none!important;transform:none!important;overflow-wrap:anywhere}
+.job-card[hidden],.home-education-card[hidden],.education-news-card[hidden]{display:none!important}
+.job-card h3,.home-education-card h3,.education-news-card h3{font-size:16px!important;line-height:1.5!important;margin:9px 0!important;font-weight:700!important}
+.job-card h3 a,.home-education-card h3 a,.education-news-card h3 a{color:#153b68!important;text-decoration:none}
+.job-card .department,.home-education-card p,.education-news-card p{font-size:13px!important;line-height:1.6;color:#475569!important}
+.job-card .card-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.job-card .tag,.home-education-tag,.education-news-card .tag{background:#eaf2fc!important;color:#174c85!important;border-radius:6px!important;padding:4px 8px!important;font-size:11px!important;max-width:100%;overflow-wrap:anywhere}
+.job-card .card-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.job-card .meta-item{background:#f4f7fb!important;border:0!important;border-radius:7px!important;padding:8px!important;min-width:0}
+.job-card .meta-item small{color:#475569!important;font-size:11px!important}
+.job-card .meta-item strong{color:#172b4d!important;font-size:13px!important}
+.job-card .card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:10px}
+.job-card .details-btn,.job-card .apply-btn,.home-education-card .details-btn,.education-news-card .details-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:7px!important;padding:8px 10px!important;font-size:12px!important;box-shadow:none!important;text-decoration:none}
+.job-card .details-btn{background:#174c85!important;color:#fff!important}
+.job-card .apply-btn{background:#edf4fc!important;color:#174c85!important}
+.job-card .share-btn{min-height:42px;box-shadow:none!important}
+.show-more-jobs{min-height:44px;border-radius:8px!important;box-shadow:none!important}
+@media(max-width:600px){.job-grid,.home-education-grid,.education-news-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.job-card,.home-education-card,.education-news-card{padding:12px!important}.job-card .card-actions>*{flex:1 1 auto}.job-card h3,.home-education-card h3,.education-news-card h3{font-size:15px!important}}
