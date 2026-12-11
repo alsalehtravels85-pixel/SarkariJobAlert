@@ -319,7 +319,7 @@ def render_page(row, rows=None):
 <title>{esc(title)} | Sarkari Job Alert</title>
 <meta name="description" content="{esc(description[:155])}">
 <link rel="canonical" href="{canonical}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="Sarkari Job Alert">
+<meta property="article:section" content="{esc(category)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Sarkari Job Alert">
 <meta property="og:title" content="{esc(title)} | Sarkari Job Alert">
 <meta property="og:description" content="{esc(description[:200])}">
 <meta property="og:url" content="{canonical}">
