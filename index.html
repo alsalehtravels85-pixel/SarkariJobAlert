@@ -8,7 +8,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9762635033302606"
      crossorigin="anonymous"></script>
   <meta name="google-site-verification" content="-KC52kEmQzYCEjwE81gG7xVwZle6MGy8aWUnTf0-Vzw" />
-  <meta charset="utf-8">
+  <meta charset="utf-8"><meta http-equiv="content-language" content="hi"><meta name="googlebot" content="index,follow"><meta property="og:locale" content="hi_IN">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#064e3b">
   <meta name="mobile-web-app-capable" content="yes">
@@ -338,7 +338,7 @@
 <header class="topbar">
     <a class="brand" href="./" aria-label="Sarkari Job Alert home">
       <span class="brand-mark" aria-hidden="true"><span>SA</span></span>
-      <span class="brand-copy">Sarkari <span class="brand-accent">Job Alert</span><small>Vacancy • Result • Admit Card</small></span>
+      <span class="brand-copy">Sarkari <span class="brand-accent">Job Alert</span><small>भर्ती • परिणाम • प्रवेश पत्र</small></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
       <a class="nav-link active" href="./"><span>⌂</span>होम</a>
@@ -506,7 +506,7 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
   </section>
 
   <footer class="footer">
-    <div class="footer-left"><div class="footer-brand">Sarkari <span>Job Alert</span></div><p>Vacancy • Result • Admit Card</p></div>
+    <div class="footer-left"><div class="footer-brand">Sarkari <span>Job Alert</span></div><p>भर्ती • परिणाम • प्रवेश पत्र</p></div>
     <div class="footer-center"><p>यह वेबसाइट केवल सूचना उपलब्ध कराती है। आवेदन से पहले आधिकारिक अधिसूचना अवश्य पढ़ें।</p><small>© <span id="year"></span> Sarkari Job Alert. All Rights Reserved.</small></div>
     <nav aria-label="Footer links"><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a><a href="privacy.html">गोपनीयता नीति</a><a href="disclaimer.html">अस्वीकरण</a><a href="editorial-policy.html">संपादकीय नीति</a><a href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" title="Free online tools">🛠️ निःशुल्क ऑनलाइन उपकरण</a></nav>
   </footer>
@@ -529,10 +529,12 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
   const dateText=v=>v?new Date(v).toLocaleDateString('hi-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
+  const displayGrade=v=>({"Class 9":"कक्षा 9","Class 10":"कक्षा 10","Class 11":"कक्षा 11","Class 12":"कक्षा 12"}[v]||v||"विद्यार्थी");
+  const displaySubject=v=>({"Mathematics":"गणित","Science":"विज्ञान","Hindi":"हिंदी","English":"अंग्रेज़ी","Social Science":"सामाजिक विज्ञान"}[v]||v||"सामान्य");
   const slugify=v=>String(v||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
   const guidePath=a=>'/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
   const newsPath=n=>'/education-news/'+encodeURIComponent(slugify(n.slug||n.title))+'-'+encodeURIComponent(n.id)+'.html';
-  if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){guideBox.innerHTML='<div class="loading-card">शैक्षिक लेखों की जानकारी अभी उपलब्ध नहीं है।</div>';newsBox.innerHTML='<div class="loading-card">शिक्षा समाचार की जानकारी अभी उपलब्ध नहीं है।</div>';return;}
+  if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){return;}
   try{
     const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     const [guidesResult,newsResult]=await Promise.all([
@@ -542,15 +544,15 @@ SarkariJobAlert के इस विशेष लेटेस्ट अपडे
     if(guidesResult.error) throw guidesResult.error;
     if(newsResult.error) throw newsResult.error;
     const guides=guidesResult.data||[]; const news=newsResult.data||[];
-    guideBox.innerHTML=guides.length?guides.map(a=>`<article class="home-education-card"><span class="home-education-tag">${esc(a.grade)} • ${esc(a.subject)}</span><h3><a href="${guidePath(a)}">${esc(a.title)}</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>${dateText(a.published_at)}</time></div><p>${esc(a.excerpt)}</p><a href="${guidePath(a)}">पूरा लेख पढ़ें ↗</a></article>`).join(''):'<div class="loading-card">अभी कोई परीक्षा-मार्गदर्शिका प्रकाशित नहीं हुई है।</div>';
+    guideBox.innerHTML=guides.length?guides.map(a=>`<article class="home-education-card"><span class="home-education-tag">${esc(displayGrade(a.grade))} • ${esc(displaySubject(a.subject))}</span><h3><a href="${guidePath(a)}">${esc(a.title)}</a></h3><div class="home-education-meta"><span>अध्ययन मार्गदर्शिका</span><time>${dateText(a.published_at)}</time></div><p>${esc(a.excerpt)}</p><a href="${guidePath(a)}">पूरा लेख पढ़ें ↗</a></article>`).join(''):'<div class="loading-card">अभी कोई परीक्षा-मार्गदर्शिका प्रकाशित नहीं हुई है।</div>';
     let showAll=false;
     const renderNews=()=>{
       const visible=showAll?news:news.slice(0,4);
-      newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'Education News')}</span><h3><a href="${newsPath(n)}">${esc(n.title)}</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p><a href="${newsPath(n)}">पूरा लेख पढ़ें ↗</a> ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>`:''}</article>`}).join(''):'<div class="loading-card">अभी कोई शिक्षा समाचार उपलब्ध नहीं है।</div>';
+      newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'शिक्षा समाचार')}</span><h3><a href="${newsPath(n)}">${esc(n.title)}</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p><a href="${newsPath(n)}">पूरा लेख पढ़ें ↗</a> ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>`:''}</article>`}).join(''):'<div class="loading-card">अभी कोई शिक्षा समाचार उपलब्ध नहीं है।</div>';
       if(moreBox){moreBox.innerHTML='';if(news.length>4&&!showAll){const btn=document.createElement('button');btn.type='button';btn.className='show-more-jobs';btn.textContent=`और शिक्षा समाचार देखें (${news.length-4})`;btn.addEventListener('click',()=>{showAll=true;renderNews()});moreBox.appendChild(btn)}}
     };
     renderNews();
-  }catch(e){console.error('Homepage education content load error:',e);guideBox.innerHTML='<div class="loading-card">शैक्षिक लेख अभी लोड नहीं हो सके।</div>';newsBox.innerHTML='<div class="loading-card">शिक्षा समाचार अभी लोड नहीं हो सके।</div>'; }
+  }catch(e){console.error('Homepage education content load error:',e);}
 })();
 </script>
 
