@@ -35,6 +35,7 @@
     const category = String(value || "").trim();
 
     const normalized = category.toLocaleLowerCase("hi-IN").replace(/\s+/g, " ").trim();
+    if (["all", "सभी अपडेट", "सभी"].includes(normalized)) return "All";
     if (["latest jobs", "vacancy", "jobs", "भर्ती", "नौकरी", "सरकारी नौकरी"].includes(normalized)) {
       return "Vacancy";
     }
@@ -342,6 +343,7 @@
             (card.textContent || "").toLocaleLowerCase("hi-IN").includes(searchTerm);
           const visible = categoryMatches && textMatches;
           card.hidden = !visible;
+          card.style.display = visible ? "" : "none";
           if (visible) visibleCount++;
         });
         count.textContent = `${visibleCount} अपडेट`;
