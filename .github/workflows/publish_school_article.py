@@ -15,23 +15,23 @@ HEADERS = {
 GRADES = ["Class 9", "Class 10", "Class 11", "Class 12"]
 SUBJECTS = ["Mathematics", "Science", "Hindi", "English", "Social Science"]
 TOPICS = [
-    ("Study timetable kaise banayein", "Har subject ke liye realistic weekly timetable banayein. Mushkil topics ko chhote parts mein baantein aur har study session ke baad 5–10 minute ka break rakhein.", "Roz ke 3 priority tasks likhein. School homework, revision aur practice ko alag blocks dein. Hafte ke ant mein dekhein ki kya complete hua aur agle hafte ka plan us hisaab se badlein."),
-    ("Revision ko effective banane ke tareeqe", "Sirf kitab dobara padhne ke bajaye, topic band karke apni zubaan mein samjhaane ki koshish karein. Isse yaad ki hui baat samajh mein aati hai ya nahi, pata chalta hai.", "Ek short summary banayein, phir bina dekhe questions solve karein. Jo points yaad na aayein unhe mark karke agle revision mein pehle dekhein."),
-    ("Practice questions se taiyari", "Practice karte waqt pehle concept samjhein, phir textbook examples aur chapter-end questions solve karein. Galat jawab ko sirf kaatne ke bajaye uski wajah likhein.", "Ek error notebook rakhein. Har galti ke saamne sahi method aur us topic ka naam likhein. Kuch din baad wahi sawal dobara solve karke progress check karein."),
-    ("Exam se pehle answer writing", "Jawab saaf, seedhe aur question ke mutabiq likhein. Jahan zaroori ho headings, steps, formula ya labelled diagram ka use karein. Sirf lamba jawab likhna achhe answer ki guarantee nahi hota.", "Practice paper ko time limit mein solve karein. Aakhir mein spelling, calculation, units aur question ke sab parts ka jawab diya hai ya nahi, check karein."),
+    ("Study timetable kaise banayein", "हर विषय के लिए व्यावहारिक साप्ताहिक समय-सारणी बनाएँ। कठिन अध्यायों को छोटे भागों में बाँटें और प्रत्येक अध्ययन सत्र के बाद 5–10 मिनट का विश्राम रखें।", "प्रतिदिन के तीन प्रमुख कार्य लिखें। विद्यालय का गृहकार्य, दोहराई और अभ्यास के लिए अलग-अलग समय रखें। सप्ताह के अंत में प्रगति जाँचें और अगले सप्ताह की योजना उसी के अनुसार बनाएँ।"),
+    ("Revision ko effective banane ke tareeqe", "केवल पुस्तक दोबारा पढ़ने के बजाय, विषय को पढ़ने के बाद पुस्तक बंद करें और उसे अपने शब्दों में समझाने का प्रयास करें। इससे वास्तविक समझ का पता चलता है।", "संक्षिप्त सार लिखें और फिर बिना देखे प्रश्न हल करें। जो बिंदु याद न आएँ, उन्हें चिह्नित करके अगली दोहराई में पहले पढ़ें।"),
+    ("Practice questions se taiyari", "अभ्यास करते समय पहले अवधारणा समझें, फिर पाठ्यपुस्तक के उदाहरण और अध्याय के अंत के प्रश्न हल करें। गलत उत्तर को केवल काटें नहीं, बल्कि गलती का कारण भी लिखें।", "गलतियों के लिए अलग अभ्यास-पुस्तिका रखें। प्रत्येक गलती के सामने सही विधि और संबंधित विषय लिखें। कुछ दिन बाद वही प्रश्न दोबारा हल करके अपनी प्रगति जाँचें।"),
+    ("Exam se pehle answer writing", "उत्तर स्पष्ट, संक्षिप्त और प्रश्न के अनुरूप लिखें। जहाँ आवश्यक हो, उपशीर्षक, चरण, सूत्र या नामांकित चित्र दें। केवल लंबा उत्तर लिखना अच्छे उत्तर की गारंटी नहीं है।", "अभ्यास प्रश्नपत्र निर्धारित समय में हल करें। अंत में वर्तनी, गणना, मात्रक और प्रश्न के सभी भागों के उत्तर की जाँच करें।"),
 ]
 SUBJECT_TIPS = {
-"Mathematics":"Formula ratne ke saath uska use samjhein. Har din kuch questions khud solve karein aur calculation steps saaf likhein.",
-"Science":"Definitions, concepts, diagrams aur practical examples ko saath mein revise karein. Diagram banate waqt labels clear rakhein.",
-"Hindi":"Gadya, padya, vyakaran aur writing practice ko alag sessions mein baantein. Answer mein sawal se judi baat aur saaf bhasha rakhein.",
-"English":"Reading comprehension, grammar, vocabulary aur writing ko regular practice mein shamil karein. Answer likhne ke baad sentence structure check karein.",
-"Social Science":"History, Geography, Civics aur Economics ke notes alag banayein. Dates, terms, maps aur cause-effect relations ko short points mein revise karein."
+"Mathematics":"सूत्र याद करने के साथ उसका उपयोग भी समझें। प्रतिदिन कुछ प्रश्न स्वयं हल करें और गणना के चरण स्पष्ट लिखें।",
+"Science":"परिभाषाओं, अवधारणाओं, चित्रों और प्रयोगों के उदाहरणों की साथ-साथ दोहराई करें। चित्र बनाते समय सभी नाम स्पष्ट लिखें।",
+"Hindi":"गद्य, पद्य, व्याकरण और लेखन-अभ्यास के लिए अलग-अलग समय निर्धारित करें। उत्तर में प्रश्न से संबंधित बात और स्पष्ट भाषा रखें।",
+"English":"अपठित गद्यांश, व्याकरण, शब्दावली और लेखन का नियमित अभ्यास करें। उत्तर लिखने के बाद वाक्य-रचना की जाँच करें।",
+"Social Science":"इतिहास, भूगोल, नागरिक शास्त्र और अर्थशास्त्र के नोट्स अलग बनाएँ। तिथियों, प्रमुख शब्दों, मानचित्रों और कारण-परिणाम संबंधों की संक्षिप्त बिंदुओं में दोहराई करें।"
 }
 GRADE_TIPS = {
-"Class 9":"Concepts aur textbook reading par mazboot buniyad banayein. Notes ko har hafte update karein.",
-"Class 10":"Syllabus ko school/board ke current session se match karein. Sample papers sirf practice ke liye use karein, official pattern alag se verify karein.",
-"Class 11":"Naye topics ko regular revise karein aur backlog jama na hone dein. Har chapter ke baad short test lein.",
-"Class 12":"Long-term revision plan banayein, weak topics ko priority dein aur timed practice se answer writing behtar karein."
+"Class 9":"अवधारणाओं और पाठ्यपुस्तक के अध्ययन पर मजबूत आधार बनाएँ। अपने नोट्स हर सप्ताह अद्यतन करें।",
+"Class 10":"पाठ्यक्रम का मिलान विद्यालय या बोर्ड के वर्तमान शैक्षणिक सत्र से करें। नमूना प्रश्नपत्रों का उपयोग अभ्यास के लिए करें और परीक्षा का वास्तविक प्रारूप आधिकारिक सूचना से जाँचें।",
+"Class 11":"नए विषयों की नियमित दोहराई करें और पढ़ाई लंबित न होने दें। प्रत्येक अध्याय के बाद छोटा अभ्यास-परीक्षण लें।",
+"Class 12":"लंबी अवधि की दोहराई योजना बनाएँ, कमजोर विषयों को प्राथमिकता दें और समय-सीमा में अभ्यास करके उत्तर-लेखन बेहतर करें।"
 }
 
 def main():
@@ -45,7 +45,7 @@ def main():
     topic, intro, method = TOPICS[remainder % len(TOPICS)]
     title = f"{grade} {subject}: {topic}"
     slug = f"{TODAY.isoformat()}-{grade.lower().replace(' ','-')}-{subject.lower().replace(' ','-')}-{remainder%len(TOPICS)+1}"
-    excerpt = f"{grade} ke students ke liye {subject} mein padhai aur revision ko behtar banane ke practical tips."
+    excerpt = f"{grade} के विद्यार्थियों के लिए {subject} विषय में अध्ययन, अभ्यास और दोहराई की उपयोगी मार्गदर्शिका।"
     content = (
         f"{grade} ke students ke liye {subject} study guide\n\n"
         f"{intro}\n\n"
