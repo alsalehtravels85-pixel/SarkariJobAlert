@@ -63,7 +63,7 @@ class StaticJobPageTests(unittest.TestCase):
         self.assertIn('href="https://bpsc.bihar.gov.in/wp-content/uploads/result.pdf"', page)
         self.assertNotIn(">मेरिट सूची ↗</a>", page)
 
-    def test_generator_removes_stale_html_but_preserves_other_files(self):
+    def test_generator_preserves_previously_published_html_and_other_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "jobs"
             out.mkdir()
@@ -71,7 +71,7 @@ class StaticJobPageTests(unittest.TestCase):
             (out / "keep.txt").write_text("keep", encoding="utf-8")
             generate([self.sample()], output=out)
             self.assertTrue((out / "test-recruitment-2026-abc-123.html").exists())
-            self.assertFalse((out / "old.html").exists())
+            self.assertTrue((out / "old.html").exists())
             self.assertTrue((out / "keep.txt").exists())
             self.assertTrue((out.parent / "job-redirects.js").exists())
             self.assertIn("/jobs/test-recruitment-2026-abc-123.html", (out.parent / "job-redirects.js").read_text(encoding="utf-8"))
