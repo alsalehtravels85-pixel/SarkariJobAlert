@@ -34,7 +34,7 @@
   function displayCategory(value) {
     const category = String(value || "").trim();
 
-    const normalized = category.toLocaleLowerCase("hi-IN").replace(/\\s+/g, " ").trim();
+    const normalized = category.toLocaleLowerCase("hi-IN").replace(/\s+/g, " ").trim();
     if (["latest jobs", "vacancy", "jobs", "भर्ती", "नौकरी", "सरकारी नौकरी"].includes(normalized)) {
       return "Vacancy";
     }
