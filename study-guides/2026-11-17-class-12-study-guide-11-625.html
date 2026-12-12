@@ -32,7 +32,7 @@ footer{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}footer a
 window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true}, options: {ignoreHtmlClass: '.*', processHtmlClass: 'sja-math-content'}};
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
-<style>.sja-math-content mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}.sja-math-content mjx-container[display="true"]{padding:6px 0}</style>
+<style>.sja-math-content math{max-width:100%;overflow-x:auto;font-size:1.05em}.sja-math-content mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}.sja-math-content mjx-container[display="true"]{padding:6px 0}</style>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="https://sarkari-jobalert.com/">Sarkari <span>Job Alert</span></a></div></header>
@@ -107,24 +107,24 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <ul>
 <li>निरपेक्ष त्रुटि (Absolute Error): मापे गए मान और वास्तविक मान के अंतर का परिमाण।</li>
 <li>आपेक्षिक या भिन्नात्मक त्रुटि (Relative Error): निरपेक्ष त्रुटि और वास्तविक मान का अनुपात।</li>
-<li>प्रतिशत त्रुटि (Percentage Error): आपेक्षिक त्रुटि को 100 से गुणा करने पर प्रतिशत त्रुटि प्राप्त होती है। यदि किसी राशि $x$ में त्रुटि $\Delta x$ है, तो $x^n$ की माप में अधिकतम भिन्नात्मक त्रुटि $n(\Delta x / x)$ होती है।</li>
+<li>प्रतिशत त्रुटि (Percentage Error): आपेक्षिक त्रुटि को 100 से गुणा करने पर प्रतिशत त्रुटि प्राप्त होती है। यदि किसी राशि <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math> में त्रुटि <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>x</mi></mrow></math> है, तो <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>x</mi><mi>n</mi></msup></mrow></math> की माप में अधिकतम भिन्नात्मक त्रुटि <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>&#x00394;</mi><mi>x</mi><mo>&#x0002F;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math> होती है।</li>
 </ul>
 <p>किसी माप में विश्वसनीय अंकों और पहले अनिश्चित अंक को सार्थक अंक (Significant Figures) कहते हैं।</p>
 <p>उदाहरण / हल किए हुए उदाहरण</p>
 <p>उदाहरण 1: यदि किसी गोले की त्रिज्या के मापन में 2% की त्रुटि होती है, तो उसके आयतन की गणना में अधिकतम प्रतिशत त्रुटि ज्ञात कीजिए।</p>
-<p>हल: चरण 1: गोले के आयतन ($V$) का सूत्र लिखिए। $V = \frac{4}{3} \pi r^3$</p>
-<p>चरण 2: स्थिरांक ($\frac{4}{3}\pi$) को छोड़ दीजिए क्योंकि इसमें कोई त्रुटि नहीं होती। विमीय या घात नियम के अनुसार त्रुटि समीकरण लिखिए: $\frac{\Delta V}{V} \times 100 = 3 \times \left(\frac{\Delta r}{r} \times 100\right)$</p>
-<p>चरण 3: दिया गया मान रखिए ($\frac{\Delta r}{r} \times 100 = 2\%$). $\frac{\Delta V}{V} \times 100 = 3 \times 2\% = 6\%$</p>
+<p>हल: चरण 1: गोले के आयतन (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math>) का सूत्र लिखिए। <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>4</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mi>&#x003C0;</mi><msup><mi>r</mi><mn>3</mn></msup></mrow></math></p>
+<p>चरण 2: स्थिरांक (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>4</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mi>&#x003C0;</mi></mrow></math>) को छोड़ दीजिए क्योंकि इसमें कोई त्रुटि नहीं होती। विमीय या घात नियम के अनुसार त्रुटि समीकरण लिखिए: <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>&#x00394;</mi><mi>V</mi></mrow><mrow><mi>V</mi></mrow></mfrac><mi>&#x000D7;</mi><mn>100</mn><mo>&#x0003D;</mo><mn>3</mn><mi>&#x000D7;</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>&#x00394;</mi><mi>r</mi></mrow><mrow><mi>r</mi></mrow></mfrac><mi>&#x000D7;</mi><mn>100</mn><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></p>
+<p>चरण 3: दिया गया मान रखिए (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>&#x00394;</mi><mi>r</mi></mrow><mrow><mi>r</mi></mrow></mfrac><mi>&#x000D7;</mi><mn>100</mn><mo>&#x0003D;</mo><mn>2</mn><mi>&#x00025;</mi></mrow></math>). <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>&#x00394;</mi><mi>V</mi></mrow><mrow><mi>V</mi></mrow></mfrac><mi>&#x000D7;</mi><mn>100</mn><mo>&#x0003D;</mo><mn>3</mn><mi>&#x000D7;</mi><mn>2</mn><mi>&#x00025;</mi><mo>&#x0003D;</mo><mn>6</mn><mi>&#x00025;</mi></mrow></math></p>
 <p>अतः गोले के आयतन की गणना में अधिकतम प्रतिशत त्रुटि 6% होगी।</p>
-<p>उदाहरण 2: विमीय विधि से समीकरण $s = ut + \frac{1}{2}at^2$ की सत्यता की जाँच कीजिए, जहाँ $s$ दूरी, $u$ प्रारंभिक वेग, $a$ त्वरण और $t$ समय है।</p>
-<p>हल: चरण 1: बाएं पक्ष (LHS) की विमा लिखिए। LHS = $s$ (दूरी) = [L]</p>
-<p>चरण 2: दाएं पक्ष (RHS) के प्रत्येक पद की विमा लिखिए। पहला पद ($ut$): [u] = वेग की विमा = [LT⁻¹] [t] = समय की विमा = [T] विमा = $[LT^{-1}] \times [T] = [L]$</p>
-<p>दूसरा पद ($\frac{1}{2}at^2$): संख्यात्मक मान ($\frac{1}{2}$) की कोई विमा नहीं होती। [a] = त्वरण की विमा = [LT⁻²] [t²] = समय के वर्ग की विमा = [T²] विमा = $[LT^{-2}] \times [T^2] = [L]$</p>
+<p>उदाहरण 2: विमीय विधि से समीकरण <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mi>u</mi><mi>t</mi><mo>&#x0002B;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mi>a</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></math> की सत्यता की जाँच कीजिए, जहाँ <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math> दूरी, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math> प्रारंभिक वेग, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math> त्वरण और <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math> समय है।</p>
+<p>हल: चरण 1: बाएं पक्ष (LHS) की विमा लिखिए। LHS = <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math> (दूरी) = [L]</p>
+<p>चरण 2: दाएं पक्ष (RHS) के प्रत्येक पद की विमा लिखिए। पहला पद (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mi>t</mi></mrow></math>): [u] = वेग की विमा = [LT⁻¹] [t] = समय की विमा = [T] विमा = <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>L</mi><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">]</mo><mi>&#x000D7;</mi><mo stretchy="false">[</mo><mi>T</mi><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mi>L</mi><mo stretchy="false">]</mo></mrow></math></p>
+<p>दूसरा पद (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mi>a</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></math>): संख्यात्मक मान (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>) की कोई विमा नहीं होती। [a] = त्वरण की विमा = [LT⁻²] [t²] = समय के वर्ग की विमा = [T²] विमा = <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>L</mi><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo><mi>&#x000D7;</mi><mo stretchy="false">[</mo><msup><mi>T</mi><mn>2</mn></msup><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mi>L</mi><mo stretchy="false">]</mo></mrow></math></p>
 <p>चरण 3: तुलना कीजिए। चूँकि LHS की विमा ([L]) = RHS के पहले पद की विमा ([L]) = RHS के दूसरे पद की विमा ([L]), विमीय समांगता के सिद्धांत के अनुसार यह समीकरण विमीय रूप से पूर्णतः सत्य है।</p>
 <p>महत्वपूर्ण बिंदु</p>
 <ul>
-<li>विमीय रूप से सही समीकरण हमेशा भौतिक रूप से सही हो, यह आवश्यक नहीं है (जैसे $s = ut + \frac{1}{3}at^2$ विमीय रूप से सही हो सकता है लेकिन सूत्र गलत है)।</li>
-<li>त्रिकोणमितीय फलन ($\sin \theta, \cos \theta$), घातांकीय फलन ($e^x$) और लघुगणक ($\log x$) हमेशा विमाहीन होते हैं।</li>
+<li>विमीय रूप से सही समीकरण हमेशा भौतिक रूप से सही हो, यह आवश्यक नहीं है (जैसे <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mi>u</mi><mi>t</mi><mo>&#x0002B;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mi>a</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></math> विमीय रूप से सही हो सकता है लेकिन सूत्र गलत है)।</li>
+<li>त्रिकोणमितीय फलन (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>sin</mi><mi>&#x003B8;</mi><mo>&#x0002C;</mo><mi>cos</mi><mi>&#x003B8;</mi></mrow></math>), घातांकीय फलन (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mi>x</mi></msup></mrow></math>) और लघुगणक (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>log</mi><mi>x</mi></mrow></math>) हमेशा विमाहीन होते हैं।</li>
 <li>पारसेक (Parsec) और प्रकाश वर्ष (Light-year) खगोलीय दूरियाँ मापने की इकाइयाँ हैं, इन्हें &#x27;सबसे बड़ी इकाई&#x27; कहना तकनीकी रूप से सटीक नहीं है क्योंकि दूरी की कोई सीमा परिभाषित नहीं है।</li>
 <li>सार्थक अंकों की संख्या जितनी अधिक होगी, माप उतनी ही अधिक यथार्थ (precise) होगी।</li>
 </ul>
@@ -132,34 +132,34 @@ window.MathJax = {tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [
 <p>प्रश्न 1: मूल भौतिक राशियाँ किसे कहते हैं? उत्तर: वे भौतिक राशियाँ जो अन्य राशियों पर निर्भर नहीं करतीं और पूरी तरह स्वतंत्र होती हैं, मूल राशियाँ कहलाती हैं।</p>
 <p>प्रश्न 2: आधुनिक SI प्रणाली में कुल कितने मूल मात्रक हैं? उत्तर: आधुनिक SI प्रणाली में कुल सात मूल मात्रक हैं।</p>
 <p>प्रश्न 3: क्या कोई ऐसी भौतिक राशि है जिसका मात्रक होता है लेकिन विमा नहीं होती? उत्तर: हाँ, समतल कोण (रेडियन) और ठोस कोण (स्टेरेडियन) ऐसे मात्रक हैं जिनके मात्रक होते हैं परंतु वे विमाहीन होते हैं।</p>
-<p>प्रश्न 4: बल का विमीय सूत्र क्या है? उत्तर: बल = द्रव्यमान $\times$ त्वरण = $[M] \times [LT^{-2}] = [MLT^{-2}]$.</p>
+<p>प्रश्न 4: बल का विमीय सूत्र क्या है? उत्तर: बल = द्रव्यमान <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x000D7;</mi></mrow></math> त्वरण = <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>M</mi><mo stretchy="false">]</mo><mi>&#x000D7;</mi><mo stretchy="false">[</mo><mi>L</mi><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mi>M</mi><mi>L</mi><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math>.</p>
 <p>प्रश्न 5: विमीय समांगता का सिद्धांत क्या कहता है? उत्तर: इस सिद्धांत के अनुसार किसी भी सही भौतिक समीकरण के दोनों पक्षों के सभी पदों की विमाएँ समान होनी चाहिए।</p>
 <p>प्रश्न 6: निरपेक्ष त्रुटि क्या होती है? उत्तर: किसी राशि के वास्तविक (मानक) मान और उसके प्रायोगिक (मापे गए) मान के अंतर के परिमाण को निरपेक्ष त्रुटि कहते हैं।</p>
 <p>प्रश्न 7: प्रकाश वर्ष (Light-year) क्या मापता है? उत्तर: प्रकाश वर्ष दूरी का मात्रक है, यह एक वर्ष में निर्वात में प्रकाश द्वारा चली गई दूरी होती है।</p>
 <p>प्रश्न 8: किसी माप में सार्थक अंकों का क्या महत्व है? उत्तर: सार्थक अंक किसी माप की यथार्थता (precision) और विश्वसनीयता को दर्शाते हैं।</p>
 <p>प्रश्न 9: क्या विमीय विश्लेषण की सहायता से किसी समीकरण में उपस्थित आनुपातिक नियतांक (constant) का मान ज्ञात किया जा सकता है? उत्तर: नहीं, विमीय विश्लेषण से आनुपातिक नियतांक का मान ज्ञात नहीं किया जा सकता।</p>
-<p>प्रश्न 10: श्यानता गुणांक (Coefficient of Viscosity) का विमीय सूत्र क्या है? उत्तर: $[ML^{-1}T^{-1}]$</p>
+<p>प्रश्न 10: श्यानता गुणांक (Coefficient of Viscosity) का विमीय सूत्र क्या है? उत्तर: <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>M</mi><msup><mi>L</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math></p>
 <p>10 बहुविकल्पीय प्रश्न</p>
 <p>प्रश्न 1: निम्नलिखित में से कौन सी मूल राशि नहीं है? (क) लंबाई (ख) द्रव्यमान (ग) बल (घ) विद्युत धारा</p>
 <p>प्रश्न 2: आवेग (Impulse) का विमीय सूत्र निम्नलिखित में से किसके समान है? (क) दाब (ख) संवेग (ग) कार्य (घ) पृष्ठीय तनाव</p>
 <p>प्रश्न 3: पार्सेक (Parsec) निम्नलिखित में से किसकी इकाई है? (क) समय (ख) दूरी (ग) आवृत्ति (घ) प्रकाश की चाल</p>
-<p>प्रश्न 4: यदि किसी भौतिक राशि का विमीय सूत्र $[ML^{-1}T^{-2}]$ है, तो यह राशि हो सकती है: (क) बल (ख) ऊर्जा (ग) दाब या प्रतिबल (घ) शक्ति</p>
+<p>प्रश्न 4: यदि किसी भौतिक राशि का विमीय सूत्र <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>M</mi><msup><mi>L</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math> है, तो यह राशि हो सकती है: (क) बल (ख) ऊर्जा (ग) दाब या प्रतिबल (घ) शक्ति</p>
 <p>प्रश्न 5: संख्या 0.00508 में सार्थक अंकों की संख्या कितनी है? (क) 6 (ख) 5 (ग) 3 (घ) 2</p>
 <p>प्रश्न 6: निम्नलिखित में से कौन सा युग्म समान विमाओं को प्रदर्शित नहीं करता है? (क) कार्य और बल आघूर्ण (ख) गतिज ऊर्जा और स्थितिज ऊर्जा (ग) दाब और तनाव (घ) आवेग और संवेग</p>
-<p>प्रश्न 7: प्लांक नियतांक ($h$) की विमा किसके समान है? (क) ऊर्जा (ख) कोणीय संवेग (ग) रैखिक संवेग (घ) शक्ति</p>
-<p>प्रश्न 8: यदि माप में त्रुटि $\Delta x$ हो, तो आपेक्षिक त्रुटि का सूत्र क्या है? (क) $\Delta x \times x$ (ख) $\frac{\Delta x}{x}$ (ग) $x - \Delta x$ (घ) $\frac{x}{\Delta x}$</p>
+<p>प्रश्न 7: प्लांक नियतांक (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi></mrow></math>) की विमा किसके समान है? (क) ऊर्जा (ख) कोणीय संवेग (ग) रैखिक संवेग (घ) शक्ति</p>
+<p>प्रश्न 8: यदि माप में त्रुटि <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>x</mi></mrow></math> हो, तो आपेक्षिक त्रुटि का सूत्र क्या है? (क) <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>x</mi><mi>&#x000D7;</mi><mi>x</mi></mrow></math> (ख) <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>&#x00394;</mi><mi>x</mi></mrow><mrow><mi>x</mi></mrow></mfrac></mrow></math> (ग) <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x02212;</mo><mi>&#x00394;</mi><mi>x</mi></mrow></math> (घ) <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>x</mi></mrow><mrow><mi>&#x00394;</mi><mi>x</mi></mrow></mfrac></mrow></math></p>
 <p>प्रश्न 9: समतल कोण का SI मात्रक क्या है? (क) डिग्री (ख) रेडियन (ग) स्टेरेडियन (घ) ग्रेडियन</p>
 <p>प्रश्न 10: विमीय विश्लेषण किस सिद्धांत पर आधारित है? (क) ऊर्जा संरक्षण का सिद्धांत (ख) भौतिक राशियों की समांगता का सिद्धांत (ग) संवेग संरक्षण का सिद्धांत (घ) आवेश संरक्षण का सिद्धांत</p>
 <p>उत्तरमाला व संक्षिप्त व्याख्या</p>
 <ol>
 <li>(ग) बल - बल एक व्युत्पन्न राशि है, जबकि अन्य तीनों मूल राशियाँ हैं।</li>
-<li>(ख) संवेग - आवेग और संवेग दोनों का विमीय सूत्र $[MLT^{-1}]$ होता है।</li>
+<li>(ख) संवेग - आवेग और संवेग दोनों का विमीय सूत्र <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>M</mi><mi>L</mi><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math> होता है।</li>
 <li>(ख) दूरी - पार्सेक खगोलीय दूरियाँ मापने की एक बड़ी इकाई है।</li>
-<li>(ग) दाब या प्रतिबल - दाब = बल/क्षेत्रफल, जिसकी विमा $[ML^{-1}T^{-2}]$ होती है।</li>
+<li>(ग) दाब या प्रतिबल - दाब = बल/क्षेत्रफल, जिसकी विमा <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>M</mi><msup><mi>L</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math> होती है।</li>
 <li>(ग) 3 - किसी संख्या में बाईं ओर के अशून्य अंक से पहले के शून्य सार्थक नहीं होते; यहाँ 5, 0, 8 सार्थक हैं (अतः 3)।</li>
 <li>(ग) दाब और तनाव - दाब का मात्रक N/m² है जबकि तनाव (एक प्रकार का बल) का मात्रक न्यूटन है।</li>
-<li>(ख) कोणीय संवेग - प्लांक नियतांक ($E = h\nu$) और कोणीय संवेग ($L = mvr$) दोनों की विमा $[ML^2T^{-1}]$ होती है।</li>
-<li>(ख) $\frac{\Delta x}{x}$ - निरपेक्ष त्रुटि और वास्तविक मान के अनुपात को आपेक्षिक त्रुटि कहते हैं।</li>
+<li>(ख) कोणीय संवेग - प्लांक नियतांक (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi><mo>&#x0003D;</mo><mi>h</mi><mi>&#x003BD;</mi></mrow></math>) और कोणीय संवेग (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo>&#x0003D;</mo><mi>m</mi><mi>v</mi><mi>r</mi></mrow></math>) दोनों की विमा <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>M</mi><msup><mi>L</mi><mn>2</mn></msup><msup><mi>T</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo stretchy="false">]</mo></mrow></math> होती है।</li>
+<li>(ख) <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>&#x00394;</mi><mi>x</mi></mrow><mrow><mi>x</mi></mrow></mfrac></mrow></math> - निरपेक्ष त्रुटि और वास्तविक मान के अनुपात को आपेक्षिक त्रुटि कहते हैं।</li>
 <li>(ख) रेडियन - समतल कोण का SI मात्रक रेडियन है।</li>
 <li>(ख) भौतिक राशियों की समांगता का सिद्धांत - यह विश्लेषण इसी सिद्धांत पर कार्य करता है कि समान विमाओं वाली राशियों को ही जोड़ा या घटाया जा सकता है।</li>
 </ol>
