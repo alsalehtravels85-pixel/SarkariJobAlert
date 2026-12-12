@@ -55,7 +55,27 @@ def article_path(row):
     slug = slugify(row.get("slug") or row.get("title"))
     return f"/{folder}/{slug}-{row.get('id')}.html"
 
+
+def protect_math(value):
+    """Keep TeX out of Markdown parsing; render native MathML at build time."""
+    formulas = []
+    def replace(match):
+        tex = next(x for x in match.groups() if x is not None)
+        try:
+            from latex2mathml.converter import convert
+            markup = convert(tex.strip())
+        except Exception:
+            markup = esc(match.group(0))
+        token = f"__SJA_MATH_{len(formulas)}__"
+        formulas.append(markup)
+        return token
+    value = re.sub(r"\$\$([^$]+)\$\$|(?<!\\)\$([^$\n]+)\$|\\\((.+?)\\\)|\\\[(.+?)\\\]", replace, str(value or ""))
+    def restore(markup):
+        return re.sub(r"__SJA_MATH_(\d+)__", lambda m: formulas[int(m.group(1))], markup)
+    return value, restore
+
 def inline_markdown(value):
+    value, restore_math = protect_math(value)
     safe = esc(value)
     links = []
     def replace_link(match):
@@ -79,7 +99,7 @@ def inline_markdown(value):
     safe = re.sub(r"https://[^\s<]+", linkify, safe)
     for index, link in enumerate(links):
         safe = safe.replace(f"__SJA_LINK_{index}__", link)
-    return safe
+    return restore_math(safe)
 
 def render_markdown(raw):
     output, paragraph, list_kind = [], [], ""
@@ -230,7 +250,7 @@ footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer
 window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']], processEscapes: true}}, options: {{ignoreHtmlClass: '.*', processHtmlClass: 'sja-math-content'}}}};
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
-<style>.sja-math-content mjx-container{{max-width:100%;overflow-x:auto;overflow-y:hidden}}.sja-math-content mjx-container[display="true"]{{padding:6px 0}}</style>
+<style>.sja-math-content math{{max-width:100%;overflow-x:auto;font-size:1.05em}}.sja-math-content mjx-container{{max-width:100%;overflow-x:auto;overflow-y:hidden}}.sja-math-content mjx-container[display="true"]{{padding:6px 0}}</style>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="{BASE}/">Sarkari <span>Job Alert</span></a></div></header>
