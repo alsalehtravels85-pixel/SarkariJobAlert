@@ -14,11 +14,12 @@ class Rows(HTMLParser):
   if t=='tr' and self.row is not None: self.rows.append(self.row); self.row=None
 def get(u):
  with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'SarkariJobAlert link monitor'}),timeout=35) as r: return r.read()
-base='https://www.upmsp.edu.in/download.aspx'
+base='https://www.upmsp.edu.in/'
 p=Rows();p.feed(get(base).decode('utf-8',errors='replace'))
 items=[]
 for label,urls in p.rows:
  label=' '.join(label.split())
+ if not re.search(r'20[2-9][0-9]',label): continue
  if not re.search(r'परीक्षा कार्यक्रम|समय सारिणी|समय सारणी|प्रवेश पत्र|प्रवेशपत्र|परीक्षाफल|मॉडल पेपर|पाठ्यक्रम',label): continue
  for u in urls:
   u=urllib.parse.urljoin(base,u)
