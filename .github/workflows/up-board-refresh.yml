@@ -1,0 +1,24 @@
+name: UP Board refresh
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: up-board-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/update_up_board.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add up-board/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh verified UP Board notices"
+            git push
+          fi
