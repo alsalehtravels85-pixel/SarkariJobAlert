@@ -12,6 +12,7 @@ const staticPaths = [
   '/editorial-policy.html',
   '/education.html',
   '/education-news.html',
+  '/up-board/',
 ];
 
 function xmlEscape(value) {
