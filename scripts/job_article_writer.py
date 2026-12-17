@@ -84,10 +84,10 @@ Result में परिणाम स्थिति, जाँच के च�
     payload={"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.25,"maxOutputTokens":5000}}
     models=[PRIMARY]+([FALLBACK] if FALLBACK and FALLBACK!=PRIMARY else [])
     for model in models:
-        for attempt in range(2):
+        for attempt in range(1):
             try:
                 r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    headers={"x-goog-api-key":API_KEY,"Content-Type":"application/json"},json=payload,timeout=60)
+                    headers={"x-goog-api-key":API_KEY,"Content-Type":"application/json"},json=payload,timeout=(6,45))
                 if r.ok:
                     article=clean_article_text(r.json()["candidates"][0]["content"]["parts"][0]["text"])
                     if usable_original_draft(article, official_links, source): return article
@@ -96,5 +96,4 @@ Result में परिणाम स्थिति, जाँच के च�
                     print("GEMINI HTTP ERROR:",r.status_code,r.text[:250]); return None
             except (requests.RequestException,KeyError,IndexError,ValueError) as e:
                 print("GEMINI ERROR:",str(e)[:200])
-            if attempt==0: time.sleep(4)
     print("GEMINI FAILED; candidate skipped."); return None

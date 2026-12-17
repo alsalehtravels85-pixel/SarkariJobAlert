@@ -64,3 +64,13 @@ class SarkariResultDiscoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fetch_jobs.insert_verified_draft(session, rec)
         session.post.assert_not_called()
+
+class ScannerBudgetTests(unittest.TestCase):
+    def test_round_robin_preserves_first_up_and_gives_others_a_turn(self):
+        q=[("UP","a"),("UP","b"),("Central","c"),("State","d"),("Central","e")]
+        self.assertEqual(fetch_jobs.round_robin_departments(q),
+                         [("UP","a"),("Central","c"),("State","d"),("UP","b"),("Central","e")])
+
+    def test_hindi_selection_panels_are_not_vacancies(self):
+        html='<a href="/notice.pdf">भर्ती अधिसूचना 2026: चयन पैनल जारी</a>'
+        self.assertEqual(fetch_jobs.discover_links(html,"https://ssc.gov.in/"), [])

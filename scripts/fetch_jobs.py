@@ -105,6 +105,7 @@ EXCLUDE_HINTS = (
     "score card", "corrigendum", "extension of last date", "extension of time",
     "citizen engagement", "syllabus", "exam calendar", "tender", "deputation",
     "transfer", "revised", "recruitment rules", "recruitment process",
+    "चयन पैनल", "चयन सूची", "मेरिट सूची", "उत्तर कुंजी", "रिजल्ट", "परीक्षाफल", "प्रवेश पत्र", "साक्षात्कार कार्यक्रम",
 )
 DATE_TOKEN = (
     r"(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|"
@@ -277,7 +278,7 @@ def fetch(session, url, limit=MAX_HTML, timeout=TIMEOUT):
     return None, None, None
 
 def extract_pdf_text(session, url):
-    data, final_url, content_type = fetch(session, url, MAX_PDF)
+    data, final_url, content_type = fetch(session, url, MAX_PDF, timeout=(5, 13))
     if not data:
         return "", None
     if "pdf" not in content_type and not final_url.lower().split("?")[0].endswith(".pdf") and data[:4] != b"%PDF":
@@ -552,7 +553,7 @@ def find_notice_pdf(session, html, page_url):
         candidates.append((label, url))
 
     best = None
-    for label, url in candidates[:16]:
+    for label, url in candidates[:4]:
         text, final_url = extract_pdf_text(session, url)
         if not text or not final_url or host(final_url) != host(page_url):
             continue
@@ -587,8 +588,8 @@ def find_apply_url(session, html, page_url, notice_text):
         url = safe_url(raw.rstrip(".,;)"), page_url)
         if url and any(word in url.lower() for word in ("apply", "registration", "online", "ora", "recruit")):
             candidates.append(url)
-    for url in dict.fromkeys(candidates):
-        data, final_url, _ = fetch(session, url, 1024 * 1024)
+    for url in list(dict.fromkeys(candidates))[:3]:
+        data, final_url, _ = fetch(session, url, 1024 * 1024, timeout=(5, 10))
         if data is not None and final_url and official(final_url):
             return final_url
     return None
@@ -1204,6 +1205,15 @@ def scan_sarkariresult_leads():
     return found
 
 
+def round_robin_departments(queue):
+    """Keep one noisy portal from consuming the whole candidate budget."""
+    queues = {}
+    for row in queue:
+        queues.setdefault(row[0], []).append(row)
+    width = max(map(len, queues.values()), default=0)
+    return [items[i] for i in range(width) for items in queues.values() if i < len(items)]
+
+
 def fetch_listing(source):
     name, url = source
     with make_session(listing=True) as session:
@@ -1237,6 +1247,7 @@ def main():
         return 2
 
     session = make_session()
+    detail_session = make_session(listing=True)
     try:
         known_urls, known_titles = load_existing(session)
     except Exception as exc:
@@ -1315,8 +1326,8 @@ def main():
 
     saved = drafts = published = skipped = duplicates = process_errors = 0
     deferred = 0
-    vacancy_deadline = min(deadline, time.monotonic() + 8 * 60)
-    for index, (source_name, candidate_title, link) in enumerate(candidates):
+    vacancy_deadline = min(deadline - 5 * 60, time.monotonic() + 6 * 60)
+    for index, (source_name, candidate_title, link) in enumerate(round_robin_departments(candidates)):
         if time.monotonic() >= vacancy_deadline:
             deferred += len(candidates) - index
             break
@@ -1324,7 +1335,7 @@ def main():
             if any(word in candidate_title.lower() for word in EXCLUDE_HINTS):
                 skipped += 1
                 continue
-            data, detail_url, content_type = fetch(session, link)
+            data, detail_url, content_type = fetch(detail_session, link, limit=MAX_PDF, timeout=(5, 12))
             if not data:
                 skipped += 1
                 continue
@@ -1347,7 +1358,7 @@ def main():
                 html = data
                 soup = BeautifulSoup(data, "html.parser")
                 page_text = clean(soup.get_text(" ", strip=True))
-                pdf_text, pdf_url = find_notice_pdf(session, data, detail_url)
+                pdf_text, pdf_url = find_notice_pdf(detail_session, data, detail_url)
             # Page context can help prepare a draft, but auto-publishing is
             # decided only from substantive text extracted from the official PDF.
             notice_text = clean(page_text + " " + pdf_text)
@@ -1430,7 +1441,7 @@ def main():
                 duplicates += 1
                 continue
 
-            apply_url = find_apply_url(session, html, detail_url, notice_text)
+            apply_url = find_apply_url(detail_session, html, detail_url, notice_text)
             generated = generate_article(title, "Vacancy", department, fields, notice_text,
                 {"official_notice": notification_url, "apply_online": apply_url or ""})
             if not generated:
@@ -1476,153 +1487,16 @@ def main():
         time.sleep(0.2)
 
 
-    # Read the full discovery article, enrich missing department from the official notice,
-    # and apply the user's explicit skip/draft/publish rules.
-    sarkaritoday_saved = sarkaritoday_skipped = sarkaritoday_duplicates = 0
-    discovery_deadline = min(deadline, time.monotonic() + 3 * 60)
-    for index, (candidate_title, article_url) in enumerate(sarkaritoday_candidates):
-        if time.monotonic() >= discovery_deadline:
-            deferred += len(sarkaritoday_candidates) - index
-            break
-        try:
-            data, detail_url, _ = fetch_sarkaritoday(session, article_url)
-            if not data or not detail_url:
-                sarkaritoday_skipped += 1
-                continue
-            fields = extract_sarkaritoday_article(data, detail_url)
-            title = clean_public_sarkaritoday_title(fields.get("title") or seo_vacancy_title(candidate_title))
-            if not title or has_corrupt_text(title) or "sarkaritoday" in title.lower():
-                sarkaritoday_skipped += 1
-                continue
-
-            notification_url = fields.get("official_url") or ""
-            apply_url = fields.get("apply_url") or ""
-            # Search the complete article for an official application link if button labels vary.
-            if not apply_url:
-                apply_url = find_apply_url(session, data, detail_url, fields.get("article_text") or "")
-            if not notification_url and not apply_url:
-                print("SARKARITODAY SKIP - no official PDF or apply link:", title)
-                sarkaritoday_skipped += 1
-                continue
-
-            last_date = fields.get("last_date")
-            if not last_date or last_date < TODAY.isoformat():
-                print("SARKARITODAY SKIP - missing/expired last date:", title)
-                sarkaritoday_skipped += 1
-                continue
-
-            pdf_text = ""
-            verified_pdf_url = None
-            if notification_url:
-                pdf_text, verified_pdf_url = extract_pdf_text(session, notification_url)
-
-            # Department may be named in the official PDF even when the article omits it.
-            department = fields.get("department")
-            if not department and pdf_text:
-                candidates_dept = []
-                for line in pdf_text.splitlines():
-                    line = clean(line)
-                    if (8 <= len(line) <= 150 and
-                            (re.search(r"\b(ministry|department|board|commission|railway|university|corporation|authority|विभाग|आयोग|बोर्ड|विश्वविद्यालय)\b", line, re.I)
-                             or (line.isupper() and len(line.split()) >= 2))):
-                        candidates_dept.append(line)
-                if candidates_dept:
-                    department = candidates_dept[0]
-            if not department:
-                # Use a named recruiting organisation from the article title only when explicit.
-                m = re.match(r"^(.{3,80}?)\s+(?:recruitment|vacancy|bharti|apprentice)", title, re.I)
-                if m:
-                    department = clean(m.group(1))
-
-            # Fill missing article values from readable official PDF text.
-            if pdf_text:
-                pdf_fields = extract_fields(pdf_text)
-                for key in ("vacancies", "last_date", "notification_date", "qualification", "age_limit", "fees", "selection_process"):
-                    if not fields.get(key) and pdf_fields.get(key):
-                        fields[key] = pdf_fields[key]
-            last_date = fields.get("last_date")
-            if not last_date or last_date < TODAY.isoformat():
-                print("SARKARITODAY SKIP - official/article last date missing or expired:", title)
-                sarkaritoday_skipped += 1
-                continue
-            fields["department"] = department
-            pdf_verified, official_fields = verify_sarkaritoday_official_pdf(fields, pdf_text, verified_pdf_url) if pdf_text and verified_pdf_url else (False, {})
-            if not department:
-                print("SARKARITODAY SKIP - department could not be identified:", title)
-                sarkaritoday_skipped += 1
-                continue
-            if not pdf_verified:
-                print("SARKARITODAY SKIP - official PDF did not verify department, deadline, count and qualification:", title)
-                sarkaritoday_skipped += 1
-                continue
-
-            title_key = (normalize_text(title), normalize_text(public_hindi_department(department)))
-            if (normalized_url(detail_url) in known_urls
-                    or (verified_pdf_url and normalized_url(verified_pdf_url) in known_urls)
-                    or title_key in known_titles):
-                sarkaritoday_duplicates += 1
-                continue
-
-            # Save only after the official PDF is readable and verifies the key facts.
-            # All discovered records remain Draft for human editorial review.
-            status = "draft"  # Discovery-source content requires human editorial review.
-            # Discovery-site text and links must not become article evidence.
-            fields = dict(official_fields)
-            last_date = fields["last_date"]
-            apply_url = find_apply_url(session, None, verified_pdf_url, pdf_text) or ""
-            generated = generate_article(title, "Vacancy", department, fields,
-                pdf_text,
-                {"official_notice": verified_pdf_url or "", "apply_online": apply_url or ""})
-            if not generated:
-                sarkaritoday_skipped += 1
-                continue
-            record = {
-                "title": title,
-                "department": public_hindi_department(department),
-                "category": "Vacancy",
-                "vacancies": fields.get("vacancies") or "",
-                "notification_date": fields.get("notification_date"),
-                "last_date": last_date,
-                "qualification": draft_admin_field(fields.get("qualification")),
-                "fees": draft_admin_field(fields.get("fees")),
-                "age_limit": draft_admin_field(fields.get("age_limit")),
-                "selection_process": draft_admin_field(fields.get("selection_process")),
-                "notification_url": verified_pdf_url or "",
-                "apply_url": apply_url,
-                "source_url": detail_url + MARKER,
-                "description": generated,
-                "status": status,
-            }
-            draft_id = insert_verified_draft(session, record)
-            known_urls.add(normalized_url(detail_url))
-            if verified_pdf_url:
-                known_urls.add(normalized_url(verified_pdf_url))
-            known_titles.add(title_key)
-            sarkaritoday_saved += 1
-            drafts += 1
-            saved += 1
-            print(
-                "SARKARITODAY", status.upper(), "SAVED:", title,
-                "| ID:", draft_id,
-                "| department:", department,
-                "| PDF verified:", "yes" if pdf_verified else "no",
-                "| apply link:", "yes" if apply_url else "no",
-                "| deadline:", last_date,
-            )
-        except Exception as exc:
-            process_errors += 1
-            print("SARKARITODAY ARTICLE PROCESS ERROR:", candidate_title[:140], str(exc)[:240])
-        time.sleep(0.2)
-
     # Nationwide Admit Card, Result and exam updates require an official action.
     # No PDF, vacancy-count, qualification, or application-deadline requirement.
     up_updates_saved = up_updates_duplicates = up_updates_skipped = 0
-    for index, (source_name, category, candidate_title, link) in enumerate(up_update_candidates):
-        if time.monotonic() >= deadline:
+    update_deadline = min(deadline, time.monotonic() + 5 * 60)
+    for index, (source_name, category, candidate_title, link) in enumerate(round_robin_departments(up_update_candidates)):
+        if time.monotonic() >= update_deadline:
             deferred += len(up_update_candidates) - index
             break
         try:
-            data, detail_url, content_type = fetch(session, link)
+            data, detail_url, content_type = fetch(detail_session, link, limit=MAX_PDF, timeout=(5, 12))
             if not data or not detail_url or not official(detail_url):
                 up_updates_skipped += 1
                 print("OFFICIAL UPDATE SKIP - official detail page unavailable:", candidate_title[:160])
@@ -1656,7 +1530,7 @@ def main():
                 "परिणाम जारी", "जारी किया", "उपलब्ध",
             )
             if action_url and action_url != detail_url and category != "Latest Update":
-                action_page, verified_action_url, _ = fetch(session, action_url, limit=2 * 1024 * 1024, timeout=(5, 15))
+                action_page, verified_action_url, _ = fetch(detail_session, action_url, limit=2 * 1024 * 1024, timeout=(5, 15))
                 action_url = verified_action_url if action_page else None
             update_action_ok = bool(action_url and official(action_url))
             if category == "Latest Update":
@@ -1716,6 +1590,144 @@ def main():
             print("OFFICIAL UPDATE PROCESS ERROR:", candidate_title[:160], str(exc)[:260])
         time.sleep(0.2)
 
+    # Read the full discovery article, enrich missing department from the official notice,
+    # and apply the user's explicit skip/draft/publish rules.
+    sarkaritoday_saved = sarkaritoday_skipped = sarkaritoday_duplicates = 0
+    discovery_deadline = min(deadline, time.monotonic() + 3 * 60)
+    for index, (candidate_title, article_url) in enumerate(sarkaritoday_candidates):
+        if time.monotonic() >= discovery_deadline:
+            deferred += len(sarkaritoday_candidates) - index
+            break
+        try:
+            data, detail_url, _ = fetch_sarkaritoday(session, article_url)
+            if not data or not detail_url:
+                sarkaritoday_skipped += 1
+                continue
+            fields = extract_sarkaritoday_article(data, detail_url)
+            title = clean_public_sarkaritoday_title(fields.get("title") or seo_vacancy_title(candidate_title))
+            if not title or has_corrupt_text(title) or "sarkaritoday" in title.lower():
+                sarkaritoday_skipped += 1
+                continue
+
+            notification_url = fields.get("official_url") or ""
+            apply_url = fields.get("apply_url") or ""
+            # Search the complete article for an official application link if button labels vary.
+            if not apply_url:
+                apply_url = find_apply_url(session, data, detail_url, fields.get("article_text") or "")
+            if not notification_url and not apply_url:
+                print("SARKARITODAY SKIP - no official PDF or apply link:", title)
+                sarkaritoday_skipped += 1
+                continue
+
+            last_date = fields.get("last_date")
+            if not last_date or last_date < TODAY.isoformat():
+                print("SARKARITODAY SKIP - missing/expired last date:", title)
+                sarkaritoday_skipped += 1
+                continue
+
+            pdf_text = ""
+            verified_pdf_url = None
+            if notification_url:
+                pdf_text, verified_pdf_url = extract_pdf_text(detail_session, notification_url)
+
+            # Department may be named in the official PDF even when the article omits it.
+            department = fields.get("department")
+            if not department and pdf_text:
+                candidates_dept = []
+                for line in pdf_text.splitlines():
+                    line = clean(line)
+                    if (8 <= len(line) <= 150 and
+                            (re.search(r"\b(ministry|department|board|commission|railway|university|corporation|authority|विभाग|आयोग|बोर्ड|विश्वविद्यालय)\b", line, re.I)
+                             or (line.isupper() and len(line.split()) >= 2))):
+                        candidates_dept.append(line)
+                if candidates_dept:
+                    department = candidates_dept[0]
+            if not department:
+                # Use a named recruiting organisation from the article title only when explicit.
+                m = re.match(r"^(.{3,80}?)\s+(?:recruitment|vacancy|bharti|apprentice)", title, re.I)
+                if m:
+                    department = clean(m.group(1))
+
+            # Fill missing article values from readable official PDF text.
+            if pdf_text:
+                pdf_fields = extract_fields(pdf_text)
+                for key in ("vacancies", "last_date", "notification_date", "qualification", "age_limit", "fees", "selection_process"):
+                    if not fields.get(key) and pdf_fields.get(key):
+                        fields[key] = pdf_fields[key]
+            last_date = fields.get("last_date")
+            if not last_date or last_date < TODAY.isoformat():
+                print("SARKARITODAY SKIP - official/article last date missing or expired:", title)
+                sarkaritoday_skipped += 1
+                continue
+            fields["department"] = department
+            pdf_verified, official_fields = verify_sarkaritoday_official_pdf(fields, pdf_text, verified_pdf_url) if pdf_text and verified_pdf_url else (False, {})
+            if not department:
+                print("SARKARITODAY SKIP - department could not be identified:", title)
+                sarkaritoday_skipped += 1
+                continue
+            if not pdf_verified:
+                print("SARKARITODAY SKIP - official PDF did not verify department, deadline, count and qualification:", title)
+                sarkaritoday_skipped += 1
+                continue
+
+            title_key = (normalize_text(title), normalize_text(public_hindi_department(department)))
+            if (normalized_url(detail_url) in known_urls
+                    or (verified_pdf_url and normalized_url(verified_pdf_url) in known_urls)
+                    or title_key in known_titles):
+                sarkaritoday_duplicates += 1
+                continue
+
+            # Save only after the official PDF is readable and verifies the key facts.
+            # All discovered records remain Draft for human editorial review.
+            status = "draft"  # Discovery-source content requires human editorial review.
+            # Discovery-site text and links must not become article evidence.
+            fields = dict(official_fields)
+            last_date = fields["last_date"]
+            apply_url = find_apply_url(detail_session, None, verified_pdf_url, pdf_text) or ""
+            generated = generate_article(title, "Vacancy", department, fields,
+                pdf_text,
+                {"official_notice": verified_pdf_url or "", "apply_online": apply_url or ""})
+            if not generated:
+                sarkaritoday_skipped += 1
+                continue
+            record = {
+                "title": title,
+                "department": public_hindi_department(department),
+                "category": "Vacancy",
+                "vacancies": fields.get("vacancies") or "",
+                "notification_date": fields.get("notification_date"),
+                "last_date": last_date,
+                "qualification": draft_admin_field(fields.get("qualification")),
+                "fees": draft_admin_field(fields.get("fees")),
+                "age_limit": draft_admin_field(fields.get("age_limit")),
+                "selection_process": draft_admin_field(fields.get("selection_process")),
+                "notification_url": verified_pdf_url or "",
+                "apply_url": apply_url,
+                "source_url": detail_url + MARKER,
+                "description": generated,
+                "status": status,
+            }
+            draft_id = insert_verified_draft(session, record)
+            known_urls.add(normalized_url(detail_url))
+            if verified_pdf_url:
+                known_urls.add(normalized_url(verified_pdf_url))
+            known_titles.add(title_key)
+            sarkaritoday_saved += 1
+            drafts += 1
+            saved += 1
+            print(
+                "SARKARITODAY", status.upper(), "SAVED:", title,
+                "| ID:", draft_id,
+                "| department:", department,
+                "| PDF verified:", "yes" if pdf_verified else "no",
+                "| apply link:", "yes" if apply_url else "no",
+                "| deadline:", last_date,
+            )
+        except Exception as exc:
+            process_errors += 1
+            print("SARKARITODAY ARTICLE PROCESS ERROR:", candidate_title[:140], str(exc)[:240])
+        time.sleep(0.2)
+
     print(
         "\nSCAN REPORT | date:", TODAY.isoformat(),
         "| configured official pages:", len(SOURCES),
@@ -1733,9 +1745,9 @@ def main():
         "| duplicates:", duplicates,
         "| processing errors:", process_errors,
         "| vacancy auto-published:", published, "(human review required; expected 0)",
-        "| UP admit/result candidates:", len(up_update_candidates),
-        "| UP admit/result saved for editorial review:", up_updates_saved,
-        "| UP admit/result skipped (not verified/duplicate/fetch issue):", up_updates_skipped + up_updates_duplicates,
+        "| official update candidates:", len(up_update_candidates),
+        "| official updates saved for editorial review:", up_updates_saved,
+        "| official updates skipped (not verified/duplicate/fetch issue):", up_updates_skipped + up_updates_duplicates,
         "| all automatically discovered public posts remain Draft pending human editorial review",
     )
     if coverage_gaps:
