@@ -1090,7 +1090,7 @@ def build_sarkaritoday_draft_description(title, fields, source_url=None):
 
 SARKARIRESULT_BASE = "https://www.sarkariresult.com"
 SARKARIRESULT_HOSTS = {"sarkariresult.com", "www.sarkariresult.com"}
-SARKARIRESULT_LISTS = ("/latestjob/", "/admitcard/", "/result/", "/answerkey/")
+SARKARIRESULT_LISTS = ("/latestjob/", "/admitcard/", "/result/", "/answerkey/", "/important/")
 
 
 def sarkariresult_page(session, url, limit=2_000_000):
