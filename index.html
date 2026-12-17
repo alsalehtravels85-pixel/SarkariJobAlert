@@ -111,6 +111,13 @@
     .hero .hero-copy .search-row input{min-height:44px!important;padding:4px!important;font-size:16px}
     .hero .hero-copy .search-row button{min-height:44px!important;padding:5px 11px!important;flex:none;white-space:nowrap}
     @media(max-width:760px){.hero .hero-copy .search-row{width:min(100%,328px)}}
+    @media(min-width:761px){
+      .hero .hero-inner{grid-template-rows:auto auto;row-gap:9px!important}
+      .hero .hero-copy{display:contents}
+      .hero .hero-copy .hero-intro{grid-column:1;grid-row:1 / span 2;align-self:center;min-width:0}
+      .hero .hero-inner>.trust-panel{grid-column:2;grid-row:1;align-self:start;margin:0!important}
+      .hero .hero-copy .search-row{grid-column:2;grid-row:2;align-self:start;justify-self:end;width:min(100%,370px);margin:0!important}
+    }
     .brand-mark{transform:scale(.86);transform-origin:left center}
     .brand-copy{line-height:1.1}
     .brand-copy small{margin-top:1px!important;font-size:9px!important}
@@ -389,12 +396,14 @@
 
       <div class="hero-inner">
         <div class="hero-copy">
+          <div class="hero-intro">
           <div class="hero-badge"><span class="brand-dot" aria-hidden="true"></span> भर्ती, परीक्षा और शिक्षा अपडेट्स</div>
           <h1>Sarkari Job Alerts:</h1>
           <p>उत्तर प्रदेश और देशभर की नई सरकारी भर्तियाँ, एडमिट कार्ड और परीक्षा परिणाम देखें। भर्ती की योग्यता और अंतिम तिथि जानने के लिए संबंधित पोस्ट खोलें।</p><p class="site-independence-note">यह एक स्वतंत्र सूचना वेबसाइट है, किसी सरकारी विभाग या भर्ती बोर्ड की आधिकारिक वेबसाइट नहीं।</p>
           <div class="hero-glass-actions">
             <a href="#updates" class="hero-glass-btn">ताज़ा अपडेट <span>↘</span></a>
             <a href="#searchInput" class="hero-glass-btn hero-glass-btn-light">नौकरी खोजें <span>⌕</span></a>
+          </div>
           </div>
           <div class="search-row" role="search" aria-label="नौकरी खोज">
             <label class="sr-only" for="searchInput">नौकरियाँ खोजें</label>
