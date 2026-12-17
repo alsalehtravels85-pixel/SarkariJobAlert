@@ -57,6 +57,11 @@
     #updates .sja-listing-ticker .sja-news-track a,#updates .sja-listing-ticker .sja-news-track span{font-size:12px}
     #updates .sja-listing-ticker:focus-within .sja-news-track{animation-play-state:paused}
     @media(prefers-reduced-motion:reduce){#updates .sja-listing-ticker .sja-news-track,#updates .sja-listing-ticker .sja-live-badge i{animation:none}}
+    .hero .hero-quick-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,420px);gap:5px}
+    .hero .hero-quick-links .hero-glass-btn{box-sizing:border-box;min-width:0;min-height:36px;padding:5px 3px;justify-content:center;white-space:nowrap;font-size:clamp(10px,1.45vw,12px);line-height:1.15;border-radius:9px}
+    .hero .hero-quick-links .hero-quick-whatsapp{background:#166534;border-color:#a5d6aa}
+    .hero .hero-quick-links .hero-quick-guide{background:#183e85;border-color:#b9d3ff}
+    @media(max-width:760px){.hero .hero-quick-links{width:min(100%,340px);gap:4px}.hero .hero-quick-links .hero-glass-btn{font-size:clamp(10px,2.8vw,11px)}}
     /* Compact hero: keep the latest video only, without the old feature grid. */
     .trust-panel{display:block!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding:5px!important;width:100%;max-width:370px;justify-self:end;background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(14,165,233,.08))!important;border:1px solid rgba(59,130,246,.18)!important;border-radius:22px!important;box-shadow:0 8px 24px rgba(15,35,70,.10)!important;backdrop-filter:none!important;animation:none!important}
     .sja-hero-video{display:block!important;grid-column:1;min-width:0;width:100%;flex:none!important;margin:0!important;padding:0!important}
@@ -400,9 +405,11 @@
           <div class="hero-badge"><span class="brand-dot" aria-hidden="true"></span> भर्ती, परीक्षा और शिक्षा अपडेट्स</div>
           <h1>Sarkari Job Alerts:</h1>
           <p>उत्तर प्रदेश और देशभर की नई सरकारी भर्तियाँ, एडमिट कार्ड और परीक्षा परिणाम देखें। भर्ती की योग्यता और अंतिम तिथि जानने के लिए संबंधित पोस्ट खोलें।</p><p class="site-independence-note">यह एक स्वतंत्र सूचना वेबसाइट है, किसी सरकारी विभाग या भर्ती बोर्ड की आधिकारिक वेबसाइट नहीं।</p>
-          <div class="hero-glass-actions">
-            <a href="#updates" class="hero-glass-btn">ताज़ा अपडेट <span>↘</span></a>
-            <a href="#searchInput" class="hero-glass-btn hero-glass-btn-light">नौकरी खोजें <span>⌕</span></a>
+          <div class="hero-glass-actions hero-quick-links">
+            <a href="#updates" class="hero-glass-btn">ताज़ा अपडेट</a>
+            <a href="#searchInput" class="hero-glass-btn hero-glass-btn-light">नौकरी खोजें</a>
+            <a href="https://whatsapp.com/channel/0029VbEBok3JENyBEQ3J3S05" class="hero-glass-btn hero-quick-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp चैनल">WhatsApp</a>
+            <a href="/education.html" class="hero-glass-btn hero-quick-guide" aria-label="School and Exam Guide">Exam Guide</a>
           </div>
           </div>
           <div class="search-row" role="search" aria-label="नौकरी खोज">
@@ -427,11 +434,6 @@
         
       </div>
     </section>
-
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:30px;padding:3px 8px;box-sizing:border-box;background:#f0fdf4;color:#166534;font-size:12px;line-height:1.4;text-align:center">
-      <span>नवीनतम नौकरी अपडेट</span>
-      <a href="https://whatsapp.com/channel/0029VbEBok3JENyBEQ3J3S05" target="_blank" rel="noopener noreferrer" style="color:#166534;font-weight:700;text-decoration:underline">Join WhatsApp Channel</a>
-    </div>
 
     <section class="quick-cats" aria-label="नौकरी की श्रेणियाँ">
       <button class="cat active" data-category="All"><span>▦</span>सभी अपडेट</button>
