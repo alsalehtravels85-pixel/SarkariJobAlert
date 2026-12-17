@@ -1,6 +1,14 @@
 name: SarkariJobAlert - Automatic Government Job Scanner
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/fetch_jobs.py'
+      - 'scripts/recruitment_sources.py'
+      - 'scripts/job_article_writer.py'
+      - 'tests/test_nationwide_scanner.py'
+      - '.github/workflows/auto-government-jobs.yml'
   workflow_dispatch:
   schedule:
     # Daily at 08:00 AM India time (02:30 UTC)
@@ -18,7 +26,7 @@ concurrency:
 jobs:
   scan-and-review:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,11 +37,11 @@ jobs:
           python -m pip install --upgrade requests beautifulsoup4 pypdf certifi
           python -c "import certifi; print('TLS CA bundle:', certifi.where())"
       - name: Validate Python scanner syntax
-        run: python -m py_compile scripts/fetch_jobs.py scripts/job_article_writer.py scripts/cleanup_expired_jobs.py scripts/generate_job_sitemap.py scripts/generate_job_pages.py
+        run: python -m py_compile scripts/fetch_jobs.py scripts/recruitment_sources.py scripts/job_article_writer.py scripts/cleanup_expired_jobs.py scripts/generate_job_sitemap.py scripts/generate_job_pages.py
       - name: Run scanner regression tests
         run: python -m unittest discover -s tests -v
       - name: Scan Vacancy, Admit Card, Result and Latest Update; generate verified Hindi Drafts for human review
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 2 * * *'
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 2 * * *' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[scan-now]'))
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -49,7 +57,8 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/cleanup_expired_jobs.py
 
-      - name: Generate and safely push sitemap for published job posts
+      - name: Generate and safely push sitemap after scheduled expiry cleanup only
+        if: github.event_name == 'schedule' && github.event.schedule == '35 19 * * *'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

@@ -1,30 +1,24 @@
 #!/usr/bin/env python3
 """Conservative, retry-aware official recruitment scanner for SarkariJobAlert.
 
-Safety policy:
-- Reads only official government recruitment portals.
-- Never disables TLS certificate verification.
-- Requires a clear recruitment notice and an explicit future last date.
-- PDF is optional; an official HTML notice is acceptable.
-- Auto-publishes a vacancy only when a readable official PDF confirms all core facts and a future deadline.
-- Keeps HTML-only notices and uncertain/incomplete PDF notices as DRAFT.
-- UP Admit Card/Result are UP-only and auto-publish only when an official UP page confirms the update and contains a relevant official action link.
-- Inserts new rows only; never edits existing jobs.
-- Inserts new rows only; never edits existing jobs or changes the database schema.
+Safety policy: official sources only for facts, no TLS bypass, new Drafts only.
 """
 import io
 import os
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from urllib.parse import urljoin, urlparse, urldefrag
 from zoneinfo import ZoneInfo
 
 try:
     from .job_article_writer import generate_article
+    from .recruitment_sources import UP_EXTRA, NATIONAL_EXTRA, STATE_AND_UT_SOURCES, EXTRA_OFFICIAL_HOSTS
 except ImportError:  # Direct execution: python scripts/fetch_jobs.py
     from job_article_writer import generate_article
+    from recruitment_sources import UP_EXTRA, NATIONAL_EXTRA, STATE_AND_UT_SOURCES, EXTRA_OFFICIAL_HOSTS
 
 import requests
 from bs4 import BeautifulSoup
@@ -52,7 +46,7 @@ UP_SOURCES = [
     ("UP NHM", "https://upnrhm.gov.in/"),
 ]
 CENTRAL_SOURCES = [
-    ("UP Government Jobs - NCS", "https://www.ncs.gov.in/pages/govt-job-vacancies.aspx"),
+    ("Government Job Directory - NCS", "https://www.ncs.gov.in/pages/govt-job-vacancies.aspx"),
     ("UPSC", "https://www.upsc.gov.in/recruitment/recruitment-advertisement"),
     ("SSC", "https://ssc.gov.in/"),
     ("IBPS", "https://www.ibps.in/index.php/recruitment/"),
@@ -71,7 +65,20 @@ CENTRAL_SOURCES = [
     ("MPPSC", "https://mppsc.mp.gov.in/"),
     ("Employment News", "https://employmentnews.gov.in/"),
 ]
-SOURCES = UP_SOURCES + CENTRAL_SOURCES
+def deduplicate_sources(sources):
+    seen = set()
+    result = []
+    for name, url in sources:
+        key = url.rstrip("/")
+        if key not in seen:
+            seen.add(key)
+            result.append((name, url))
+    return result
+
+
+SOURCES = deduplicate_sources(UP_SOURCES + UP_EXTRA + CENTRAL_SOURCES + NATIONAL_EXTRA + STATE_AND_UT_SOURCES)
+UP_SOURCE_NAMES = {name for name, _ in UP_SOURCES + UP_EXTRA}
+SOURCE_SCAN_SECONDS = 18 * 60
 
 EXACT_HOSTS = {
     "upsssc.gov.in", "uppsc.up.nic.in", "uppbpb.gov.in", "upnrhm.gov.in",
@@ -88,7 +95,7 @@ RECRUITMENT_HINTS = (
     "post of", "apprentice", "probationary officer", "junior associate",
     "constable", "group c", "group d", "staff nurse", "assistant professor",
     "non faculty", "technical assistant", "officer", "clerk", "driver",
-    "apply online", "online application",
+    "apply online", "online application", "भर्ती", "रिक्त पद", "रिक्तियां", "रिक्तियाँ", "नियुक्ति", "आंगनवाड़ी",
 )
 EXCLUDE_HINTS = (
     "result", "answer key", "admit card", "call letter", "interview schedule",
@@ -204,7 +211,7 @@ def host(url):
 def official(url):
     h = host(url)
     return (
-        h in EXACT_HOSTS
+        h.removeprefix("www.") in (EXACT_HOSTS | EXTRA_OFFICIAL_HOSTS)
         or h.endswith(".gov.in")
         or h.endswith(".nic.in")
         or h.endswith(".gov")
@@ -222,15 +229,15 @@ def safe_url(raw, base):
 def normalized_url(url):
     return urldefrag((url or "").strip())[0].rstrip("/").lower()
 
-def make_session():
+def make_session(*, listing=False):
     session = requests.Session()
     session.headers.update(HEADERS)
     retry = Retry(
-        total=3, connect=3, read=2, status=3,
+        total=1 if listing else 3, connect=1 if listing else 3, read=1 if listing else 2, status=1 if listing else 3,
         backoff_factor=1.0,
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=frozenset(["GET", "HEAD"]),
-        respect_retry_after_header=True,
+        respect_retry_after_header=not listing,
         raise_on_status=False,
     )
     adapter = HTTPAdapter(max_retries=retry, pool_connections=12, pool_maxsize=12)
@@ -238,9 +245,9 @@ def make_session():
     session.mount("http://", adapter)
     return session
 
-def fetch(session, url, limit=MAX_HTML):
+def fetch(session, url, limit=MAX_HTML, timeout=TIMEOUT):
     try:
-        response = session.get(url, timeout=TIMEOUT, allow_redirects=True, stream=True)
+        response = session.get(url, timeout=timeout, allow_redirects=True, stream=True)
         if response.status_code >= 400:
             print("HTTP SKIP", response.status_code, url)
             response.close()
@@ -319,6 +326,7 @@ def extract_fields(text):
         r"vacant\s+posts?|total\s+vacant\s+posts?)"
         r"\s*[:\-]?\s*(\d[\d,]*)",
         r"(\d[\d,]*)\s+(?:vacancies|vacant posts|posts)\b",
+        r"(?:कुल\s+(?:रिक्त\s+)?पद|पदों\s+की\s+संख्या)\s*[:\-]?\s*(\d[\d,]*)",
     )
     for pattern in patterns:
         match = re.search(pattern, text, re.I)
@@ -340,6 +348,7 @@ def extract_fields(text):
         r"apply\s+before",
         r"due\s+date",
         r"closing\s+date\s+of\s+online\s+submission",
+        r"(?:ऑनलाइन\s+)?आवेदन\s+(?:(?:करने|जमा\s+करने)\s+की\s+|की\s+)?(?:अन्तिम|अंतिम)\s+(?:तिथि|तारीख)",
     ))
     notification_date = labelled_date(text, (
         r"date\s+of\s+notification", r"notification\s+date",
@@ -494,7 +503,7 @@ def discover_latest_updates(html, page_url):
             found.append((category, title, url))
     return found
 
-def discover_up_updates(html, page_url):
+def discover_up_updates(html, page_url, require_up=True):
     soup = BeautifulSoup(html, "html.parser")
     found, seen = [], set()
     for anchor in soup.select("a[href]"):
@@ -508,7 +517,7 @@ def discover_up_updates(html, page_url):
         if not category or has_stale_notice_date(context + " " + label) or has_expired_action_window(context + " " + label):
             continue
         url = safe_url(anchor.get("href"), page_url)
-        if not url or not up_official(url):
+        if not url or not (up_official(url) if require_up else official(url)):
             continue
         key = normalized_url(url)
         if key == normalized_url(page_url) or key in seen:
@@ -584,7 +593,7 @@ def find_apply_url(session, html, page_url, notice_text):
     return None
 
 def normalize_text(value):
-    return re.sub(r"[^a-z0-9]+", " ", clean(value).lower()).strip()
+    return re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", clean(value).lower()).strip()
 
 def db_headers():
     return {
@@ -783,7 +792,7 @@ def seo_update_title(title, category):
     return re.sub(r"\s+", " ", title).strip()[:180]
 
 
-def official_action_link(html, page_url, category):
+def official_action_link(html, page_url, category, require_up=True):
     """Find a clearly labelled action link hosted on an approved UP government domain."""
     if not html:
         return None
@@ -804,7 +813,7 @@ def official_action_link(html, page_url, category):
             "download", "view", "check", "result", "admit", "hall ticket",
             "प्रवेश", "परिणाम", "रिजल्ट", "प्रकाशन", "जारी",
         ))
-        if href and up_official(href) and has_category and has_action:
+        if href and (up_official(href) if require_up else official(href)) and has_category and has_action:
             return href
     return None
 
@@ -1074,6 +1083,31 @@ def build_sarkaritoday_draft_description(title, fields, source_url=None):
     return "\\n\\n".join(parts)
 
 
+def fetch_listing(source):
+    name, url = source
+    with make_session(listing=True) as session:
+        return name, url, *fetch(session, url, limit=2 * 1024 * 1024, timeout=(5, 12))
+
+
+def insert_verified_draft(session, record):
+    """Refuse non-drafts and count only confirmed Supabase writes."""
+    notice = record.get("notification_url") or ""
+    if record.get("status") != "draft" or urlparse(notice).scheme != "https" or not official(notice):
+        raise ValueError("Refused non-draft or unofficial-notice record")
+    response = session.post(DB + "/rest/v1/jobs", headers=db_headers(), json=record, timeout=30)
+    response.raise_for_status()
+    rows = response.json()
+    if not (isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict)
+            and rows[0].get("id") and all(rows[0].get(k) == record.get(k)
+                for k in ("status", "title", "category", "notification_url", "description"))):
+        raise RuntimeError("Draft save not confirmed by Supabase response")
+    return rows[0]["id"]
+
+
+def draft_admin_field(value):
+    return clean(value) or "स्वचालित पुष्टि नहीं हुई; मूल विज्ञप्ति देखें"
+
+
 def main():
     if not DB.startswith("https://") or not KEY:
         print("CONFIG ERROR: GitHub secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.")
@@ -1094,13 +1128,19 @@ def main():
     seen_sarkaritoday = set()
     source_errors = 0
     print("SCAN DATE (Asia/Kolkata):", TODAY.isoformat())
-    print("SOURCE ORDER: Uttar Pradesh first, then central/national portals; SarkariToday is discovery-only.")
-    for source_name, source_url in SOURCES:
+    deadline = time.monotonic() + SOURCE_SCAN_SECONDS
+    checked_listings = 0
+    coverage_gaps = []
+    print("SOURCE ORDER: Uttar Pradesh first, then nationwide official bodies; third-party leads are discovery-only.")
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        listings = list(executor.map(fetch_listing, SOURCES))
+    for source_name, source_url, data, final_url, content_type in listings:
         print("CHECK", source_name, source_url)
-        data, final_url, content_type = fetch(session, source_url)
         if not data or "pdf" in (content_type or ""):
             source_errors += 1
+            coverage_gaps.append(source_name)
             continue
+        checked_listings += 1
         try:
             for title, link in discover_links(data, final_url):
                 key = normalized_url(link)
@@ -1112,12 +1152,11 @@ def main():
                 if key not in known_urls and key not in seen_up_updates:
                     seen_up_updates.add(key)
                     up_update_candidates.append((source_name, category, title, link))
-            if source_name in {name for name, _ in UP_SOURCES}:
-                for category, title, link in discover_up_updates(data, final_url):
-                    key = normalized_url(link)
-                    if key not in known_urls and key not in seen_up_updates:
-                        seen_up_updates.add(key)
-                        up_update_candidates.append((source_name, category, title, link))
+            for category, title, link in discover_up_updates(data, final_url, require_up=False):
+                key = normalized_url(link)
+                if key not in known_urls and key not in seen_up_updates:
+                    seen_up_updates.add(key)
+                    up_update_candidates.append((source_name, category, title, link))
         except Exception as exc:
             source_errors += 1
             print("SOURCE PARSE ERROR", source_name, str(exc)[:200])
@@ -1140,7 +1179,12 @@ def main():
         source_errors += 1
 
     saved = drafts = published = skipped = duplicates = process_errors = 0
-    for source_name, candidate_title, link in candidates:
+    deferred = 0
+    vacancy_deadline = min(deadline, time.monotonic() + 8 * 60)
+    for index, (source_name, candidate_title, link) in enumerate(candidates):
+        if time.monotonic() >= vacancy_deadline:
+            deferred += len(candidates) - index
+            break
         try:
             if any(word in candidate_title.lower() for word in EXCLUDE_HINTS):
                 skipped += 1
@@ -1215,11 +1259,10 @@ def main():
                 bool(fields["vacancies"]),
                 bool(fields["qualification"]),
             ))
-            dated_official_bulletin = bool(
-                fields["notification_date"] and fields["notification_date"] <= TODAY.isoformat()
-            )
-            if core_facts < 1 and not dated_official_bulletin:
-                missing.append("no confirmed core fact or dated official bulletin: future deadline, vacancy count, qualification")
+            if core_facts != 3:
+                missing.append("official vacancy count or minimum qualification not confirmed")
+            if has_corrupt_text(notice_text):
+                missing.append("unreadable official notice text")
             if missing:
                 print("SKIP - insufficient verified recruitment evidence:", ", ".join(dict.fromkeys(missing)), "|", candidate_title[:180])
                 skipped += 1
@@ -1243,12 +1286,16 @@ def main():
             department = source_name
             if " | " in title:
                 department = clean(title.split(" | ", 1)[0])[:120] or source_name
-            title_key = (normalize_text(title), normalize_text(department))
+            if department in {"Government Job Directory - NCS", "Employment News"}:
+                print("SKIP - directory entry is not a recruiting department:", title)
+                skipped += 1
+                continue
+            title_key = (normalize_text(title), normalize_text(public_hindi_department(department)))
             if normalized_url(notification_url) in known_urls or normalized_url(detail_url) in known_urls or title_key in known_titles:
                 duplicates += 1
                 continue
 
-            apply_url = find_apply_url(session, html, detail_url, notice_text) if html else None
+            apply_url = find_apply_url(session, html, detail_url, notice_text)
             generated = generate_article(title, "Vacancy", department, fields, notice_text,
                 {"official_notice": notification_url, "apply_online": apply_url or ""})
             if not generated:
@@ -1261,23 +1308,17 @@ def main():
                 "vacancies": fields["vacancies"] or "",
                 "notification_date": fields["notification_date"],
                 "last_date": fields["last_date"],
-                "qualification": public_hindi_field(fields["qualification"]),
-                "fees": public_hindi_field(fields["fees"]),
-                "age_limit": public_hindi_field(fields["age_limit"]),
-                "selection_process": public_hindi_field(fields["selection_process"]),
+                "qualification": draft_admin_field(fields["qualification"]),
+                "fees": draft_admin_field(fields["fees"]),
+                "age_limit": draft_admin_field(fields["age_limit"]),
+                "selection_process": draft_admin_field(fields["selection_process"]),
                 "notification_url": notification_url,
                 "apply_url": apply_url or "",
                 "source_url": detail_url + MARKER,
                 "description": generated,
                 "status": "draft",  # Human editor must add original value before public publication.
             }
-            response = session.post(
-                DB + "/rest/v1/jobs",
-                headers=db_headers(),
-                json=record,
-                timeout=30,
-            )
-            response.raise_for_status()
+            draft_id = insert_verified_draft(session, record)
             known_urls.update((normalized_url(notification_url), normalized_url(detail_url)))
             known_titles.add(title_key)
             saved += 1
@@ -1289,6 +1330,7 @@ def main():
             print(
                 "DRAFT SAVED FOR EDITORIAL REVIEW:",
                 title,
+                "| ID:", draft_id,
                 "| PDF verified:", "yes" if pdf_is_publishable else "no",
                 "| confirmed core facts:", core_facts, "/3",
                 "| optional fields not extracted:", ", ".join(optional_missing) or "none"
@@ -1302,7 +1344,11 @@ def main():
     # Read the full discovery article, enrich missing department from the official notice,
     # and apply the user's explicit skip/draft/publish rules.
     sarkaritoday_saved = sarkaritoday_skipped = sarkaritoday_duplicates = 0
-    for candidate_title, article_url in sarkaritoday_candidates:
+    discovery_deadline = min(deadline, time.monotonic() + 3 * 60)
+    for index, (candidate_title, article_url) in enumerate(sarkaritoday_candidates):
+        if time.monotonic() >= discovery_deadline:
+            deferred += len(sarkaritoday_candidates) - index
+            break
         try:
             data, detail_url, _ = fetch_sarkaritoday(session, article_url)
             if not data or not detail_url:
@@ -1370,12 +1416,12 @@ def main():
                 print("SARKARITODAY SKIP - department could not be identified:", title)
                 sarkaritoday_skipped += 1
                 continue
-            if not fields.get("vacancies") or not fields.get("qualification"):
-                print("SARKARITODAY SKIP - core admin details incomplete:", title)
+            if not pdf_verified:
+                print("SARKARITODAY SKIP - official PDF did not verify department, deadline, count and qualification:", title)
                 sarkaritoday_skipped += 1
                 continue
 
-            title_key = (normalize_text(title), normalize_text(department))
+            title_key = (normalize_text(title), normalize_text(public_hindi_department(department)))
             if (normalized_url(detail_url) in known_urls
                     or (verified_pdf_url and normalized_url(verified_pdf_url) in known_urls)
                     or title_key in known_titles):
@@ -1385,12 +1431,12 @@ def main():
             # Save only after the official PDF is readable and verifies the key facts.
             # All discovered records remain Draft for human editorial review.
             status = "draft"  # Discovery-source content requires human editorial review.
-            fields["last_date"] = last_date
-            fields["department"] = department
-            fields["official_url"] = verified_pdf_url or ""
-            fields["apply_url"] = apply_url
+            # Discovery-site text and links must not become article evidence.
+            fields = dict(official_fields)
+            last_date = fields["last_date"]
+            apply_url = find_apply_url(session, None, verified_pdf_url, pdf_text) or ""
             generated = generate_article(title, "Vacancy", department, fields,
-                fields.get("article_text") or pdf_text,
+                pdf_text,
                 {"official_notice": verified_pdf_url or "", "apply_online": apply_url or ""})
             if not generated:
                 sarkaritoday_skipped += 1
@@ -1402,18 +1448,17 @@ def main():
                 "vacancies": fields.get("vacancies") or "",
                 "notification_date": fields.get("notification_date"),
                 "last_date": last_date,
-                "qualification": public_hindi_field(fields.get("qualification")),
-                "fees": public_hindi_field(fields.get("fees")),
-                "age_limit": public_hindi_field(fields.get("age_limit")),
-                "selection_process": public_hindi_field(fields.get("selection_process")),
+                "qualification": draft_admin_field(fields.get("qualification")),
+                "fees": draft_admin_field(fields.get("fees")),
+                "age_limit": draft_admin_field(fields.get("age_limit")),
+                "selection_process": draft_admin_field(fields.get("selection_process")),
                 "notification_url": verified_pdf_url or "",
                 "apply_url": apply_url,
                 "source_url": detail_url + MARKER,
                 "description": generated,
                 "status": status,
             }
-            response = session.post(DB + "/rest/v1/jobs", headers=db_headers(), json=record, timeout=30)
-            response.raise_for_status()
+            draft_id = insert_verified_draft(session, record)
             known_urls.add(normalized_url(detail_url))
             if verified_pdf_url:
                 known_urls.add(normalized_url(verified_pdf_url))
@@ -1423,6 +1468,7 @@ def main():
             saved += 1
             print(
                 "SARKARITODAY", status.upper(), "SAVED:", title,
+                "| ID:", draft_id,
                 "| department:", department,
                 "| PDF verified:", "yes" if pdf_verified else "no",
                 "| apply link:", "yes" if apply_url else "no",
@@ -1433,15 +1479,18 @@ def main():
             print("SARKARITODAY ARTICLE PROCESS ERROR:", candidate_title[:140], str(exc)[:240])
         time.sleep(0.2)
 
-    # UP Admit Card + Result updates: official UP portal verification only.
+    # Nationwide Admit Card, Result and exam updates require an official action.
     # No PDF, vacancy-count, qualification, or application-deadline requirement.
     up_updates_saved = up_updates_duplicates = up_updates_skipped = 0
-    for source_name, category, candidate_title, link in up_update_candidates:
+    for index, (source_name, category, candidate_title, link) in enumerate(up_update_candidates):
+        if time.monotonic() >= deadline:
+            deferred += len(up_update_candidates) - index
+            break
         try:
             data, detail_url, content_type = fetch(session, link)
-            if not data or not detail_url or not (official(detail_url) if category == "Latest Update" else up_official(detail_url)):
+            if not data or not detail_url or not official(detail_url):
                 up_updates_skipped += 1
-                print("UP UPDATE SKIP - official UP detail page unavailable:", candidate_title[:160])
+                print("OFFICIAL UPDATE SKIP - official detail page unavailable:", candidate_title[:160])
                 continue
             is_pdf_page = "pdf" in (content_type or "") or data[:4] == b"%PDF"
             if is_pdf_page:
@@ -1450,7 +1499,7 @@ def main():
                 try:
                     pdf_reader = PdfReader(io.BytesIO(data))
                     detail_text = clean(" ".join(page.extract_text() or "" for page in pdf_reader.pages[:60]))
-                    action_url = detail_url if detail_text and up_official(detail_url) else None
+                    action_url = detail_url if detail_text and official(detail_url) else None
                 except Exception as exc:
                     print("UP PDF PARSE ERROR", detail_url, str(exc)[:200])
                     detail_text, action_url = "", None
@@ -1458,7 +1507,8 @@ def main():
             else:
                 html_soup = BeautifulSoup(data, "html.parser")
                 detail_text = clean(html_soup.get_text(" ", strip=True))
-                action_url = verified_up_action_link(data, detail_url, category, detail_text)
+                action_url = (verified_up_action_link(data, detail_url, category, detail_text)
+                              if up_official(detail_url) else official_action_link(data, detail_url, category, require_up=False))
                 if category == "Latest Update":
                     action_url = detail_url
             lowered = (candidate_title + " " + detail_text).lower()
@@ -1470,7 +1520,10 @@ def main():
                 "response sheet", "response sheets", "प्रवेश पत्र डाउनलोड",
                 "परिणाम जारी", "जारी किया", "उपलब्ध",
             )
-            update_action_ok = bool(action_url and up_official(action_url))
+            if action_url and action_url != detail_url and category != "Latest Update":
+                action_page, verified_action_url, _ = fetch(session, action_url, limit=2 * 1024 * 1024, timeout=(5, 15))
+                action_url = verified_action_url if action_page else None
+            update_action_ok = bool(action_url and official(action_url))
             if category == "Latest Update":
                 update_action_ok = bool(official(detail_url) and len(detail_text) >= 180)
             if (not any(term in lowered for term in hints) or len(detail_text) < 100
@@ -1478,15 +1531,15 @@ def main():
                     or has_expired_action_window(detail_text)
                     or has_corrupt_text(detail_text) or not update_action_ok):
                 up_updates_skipped += 1
-                print("UP UPDATE SKIP - official category/action link not sufficiently verified:", candidate_title[:160])
+                print("OFFICIAL UPDATE SKIP - official category/action link not sufficiently verified:", candidate_title[:160])
                 continue
             title = seo_update_title(candidate_title, category)
             if not title:
                 up_updates_skipped += 1
-                print("UP UPDATE SKIP - unclear SEO title:", candidate_title[:160])
+                print("OFFICIAL UPDATE SKIP - unclear SEO title:", candidate_title[:160])
                 continue
             department = source_name
-            title_key = (normalize_text(title), normalize_text(department))
+            title_key = (normalize_text(title), normalize_text(public_hindi_department(department)))
             if normalized_url(detail_url) in known_urls or title_key in known_titles:
                 up_updates_duplicates += 1
                 continue
@@ -1518,20 +1571,21 @@ def main():
             else:
                 record["vacancies"] = candidate_title[:500]
                 record["notification_date"] = article_facts["notice_date"]
-            response = session.post(DB + "/rest/v1/jobs", headers=db_headers(), json=record, timeout=30)
-            response.raise_for_status()
+            draft_id = insert_verified_draft(session, record)
             known_urls.add(normalized_url(detail_url))
             known_titles.add(title_key)
             up_updates_saved += 1
-            print("UP UPDATE SAVED FOR EDITORIAL REVIEW:", category, title, "| official action:", action_url, "| source:", source_name)
+            print("OFFICIAL UPDATE SAVED FOR EDITORIAL REVIEW:", category, title, "| ID:", draft_id, "| official action:", action_url, "| source:", source_name)
         except Exception as exc:
             process_errors += 1
-            print("UP UPDATE PROCESS ERROR:", candidate_title[:160], str(exc)[:260])
+            print("OFFICIAL UPDATE PROCESS ERROR:", candidate_title[:160], str(exc)[:260])
         time.sleep(0.2)
 
     print(
         "\nSCAN REPORT | date:", TODAY.isoformat(),
-        "| official source pages:", len(SOURCES),
+        "| configured official pages:", len(SOURCES),
+        "| accessible listings:", checked_listings,
+        "| deferred leads (time limit):", deferred,
         "| source fetch/parse issues:", source_errors,
         "| candidate links:", len(candidates),
         "| SarkariToday discovery candidates:", len(sarkaritoday_candidates),
@@ -1539,7 +1593,7 @@ def main():
         "| SarkariToday skipped:", sarkaritoday_skipped,
         "| SarkariToday duplicates:", sarkaritoday_duplicates,
         "| rows saved:", saved,
-        "| drafts saved:", drafts,
+        "| drafts saved:", drafts + up_updates_saved,
         "| skipped:", skipped,
         "| duplicates:", duplicates,
         "| processing errors:", process_errors,
@@ -1549,7 +1603,11 @@ def main():
         "| UP admit/result skipped (not verified/duplicate/fetch issue):", up_updates_skipped + up_updates_duplicates,
         "| all automatically discovered public posts remain Draft pending human editorial review",
     )
-    return 1 if process_errors else 0
+    if coverage_gaps:
+        print("UNREACHABLE OFFICIAL LISTINGS:", ", ".join(coverage_gaps))
+    if deferred:
+        print("::warning::Scanner deadline reached; not every discovered lead was processed.")
+    return 1 if process_errors or not checked_listings else 0
 
 if __name__ == "__main__":
     sys.exit(main())
