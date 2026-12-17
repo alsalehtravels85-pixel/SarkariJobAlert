@@ -49,6 +49,14 @@
   </script>
   <link rel="stylesheet" href="styles.css?v=20261211-clean-cards-v10">
   <style>
+    /* One compact ticker between the updates heading and listing. */
+    #updates .sja-listing-ticker{box-sizing:border-box;width:100%;max-width:100%;margin:0 0 12px;border-radius:8px;overflow:hidden}
+    #updates .sja-listing-ticker .sja-live-news{height:29px!important}
+    #updates .sja-listing-ticker .sja-live-badge{font-size:9px}
+    #updates .sja-listing-ticker .sja-news-window{min-width:0;margin:0;padding:0 8px;border:0;border-radius:0;background:transparent;box-shadow:none}
+    #updates .sja-listing-ticker .sja-news-track a,#updates .sja-listing-ticker .sja-news-track span{font-size:12px}
+    #updates .sja-listing-ticker:focus-within .sja-news-track{animation-play-state:paused}
+    @media(prefers-reduced-motion:reduce){#updates .sja-listing-ticker .sja-news-track,#updates .sja-listing-ticker .sja-live-badge i{animation:none}}
     /* Compact hero: keep the latest video only, without the old feature grid. */
     .trust-panel{display:block!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding:5px!important;width:100%;max-width:370px;justify-self:end;background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(14,165,233,.08))!important;border:1px solid rgba(59,130,246,.18)!important;border-radius:22px!important;box-shadow:0 8px 24px rgba(15,35,70,.10)!important;backdrop-filter:none!important;animation:none!important}
     .sja-hero-video{display:block!important;grid-column:1;min-width:0;width:100%;flex:none!important;margin:0!important;padding:0!important}
@@ -424,21 +432,17 @@
       <button class="cat" data-category="Admit Card"><span class="pink">▣</span>प्रवेश पत्र</button>
     </section>
 
-    <section class="sja-live-ticker" style="position:relative;left:50%;transform:translateX(-50%);width:100vw;max-width:100vw;box-sizing:border-box;margin-top:0;border-left:0;border-right:0;border-radius:0" aria-label="सरकारी नौकरी की ताज़ा सूचनाएँ">
-      <div class="sja-live-heading">
-        <div class="sja-live-brand"><span class="sja-live-emblem" aria-hidden="true">●</span><span>नौकरी और परीक्षा <b>लाइव अपडेट</b></span></div>
-      </div>
-      <div class="sja-live-news">
-        <div class="sja-live-badge"><i></i> LIVE</div>
-        <div class="sja-news-window"><div class="sja-news-track" id="sjaBreakingTrack"><span id="sjaBreakingText">नई भर्ती, प्रवेश पत्र और परिणाम की सूचनाएँ यहाँ दिखाई देंगी।</span></div></div>
-      </div>
-        </section>
-
     <section class="content-section" id="updates">
       <div class="section-heading">
         <div><p class="eyebrow">नवीनतम अपडेट</p><h2 id="listingHeading">नवीनतम अपडेट</h2></div>
         <span class="result-count" id="resultCount">71 updates</span>
       </div>
+      <section class="sja-live-ticker sja-listing-ticker" aria-label="सरकारी नौकरी की ताज़ा सूचनाएँ">
+        <div class="sja-live-news">
+          <div class="sja-live-badge"><i></i> LIVE</div>
+          <div class="sja-news-window"><div class="sja-news-track" id="sjaBreakingTrack"><span id="sjaBreakingText">नई भर्ती, प्रवेश पत्र और परिणाम की सूचनाएँ यहाँ दिखाई देंगी।</span></div></div>
+        </div>
+      </section>
       <div class="job-grid" id="jobGrid" aria-live="polite">
         <!-- SJA_HOME_JOBS_START -->
 <article class="job-card"><div class="card-top"><span class="tag">Vacancy</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/up-anganwadi-helper-recruitment-2026-district-wise-vacancy-821fd147-7987-47b3-8445-6ea577e34d32.html">UP Anganwadi Helper Recruitment 2026 – District Wise Vacancy</a></h3><p class="department">बाल विकास सेवा एवं पुष्टाहार विभाग, उत्तर प्रदेश</p><div class="card-meta"><div class="meta-item"><small>आवेदन की अंतिम तारीख</small><strong>जिले के अनुसार अलग</strong></div></div><p class="home-card-excerpt">आंगनवाड़ी सहायिका भर्ती में आवेदन की अंतिम तारीख जिले के अनुसार अलग है। नीचे छह जिला कार्यक्रम अधिकारियों की विज्ञप्तियों के 1,483 पद दिए गए हैं, यह राज्यभर का कुल नहीं है।</p><div class="card-actions"><a class="details-btn" href="/jobs/up-anganwadi-helper-recruitment-2026-district-wise-vacancy-821fd147-7987-47b3-8445-6ea577e34d32.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://upanganwadibharti.in/" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
