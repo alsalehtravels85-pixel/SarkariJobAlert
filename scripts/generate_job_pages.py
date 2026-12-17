@@ -266,6 +266,10 @@ def is_generic_destination(value):
         return True
 
 
+def district_specific_deadlines(row):
+    return "आवेदन की अंतिम तारीख जिले के अनुसार अलग है।" in str(row.get("description") or "").split("\n", 1)[0]
+
+
 def detail_rows(row):
     category = str(row.get("category") or "").strip().lower()
     common = [("विभाग", row.get("department"))]
@@ -280,13 +284,16 @@ def detail_rows(row):
             ("कुल पद", row.get("vacancies")),
             ("योग्यता", row.get("qualification")),
             ("अधिसूचना की तारीख", date_display(row.get("notification_date"))),
-            ("आवेदन की अंतिम तारीख", date_display(row.get("last_date"))),
+            ("आवेदन की अंतिम तारीख", "जिले के अनुसार अलग; नीचे देखें" if district_specific_deadlines(row) else date_display(row.get("last_date"))),
             ("आवेदन शुल्क", row.get("fees")),
             ("आयु सीमा", row.get("age_limit")),
             ("चयन प्रक्रिया", row.get("selection_process")),
         ]
         apply_label = "ईमेल से आवेदन भेजें" if str(row.get("apply_url") or "").startswith("mailto:") else "ऑनलाइन आवेदन"
-        links = [("आधिकारिक अधिसूचना", row.get("notification_url")), (apply_label, row.get("apply_url"))]
+        if district_specific_deadlines(row):
+            links = [("विभागीय भर्ती पोर्टल", row.get("apply_url"))]
+        else:
+            links = [("आधिकारिक अधिसूचना", row.get("notification_url")), (apply_label, row.get("apply_url"))]
     elif category in ("admit card", "admitcard"):
         common += [
             ("परीक्षा की तारीख", date_display(row.get("exam_date"))),
@@ -414,7 +421,8 @@ def render_home_card(row, rows):
     department = esc(row.get("department") or "विभाग की जानकारी उपलब्ध नहीं")
     excerpt = esc(plain_excerpt(description_for(row), 240))
     if category.lower() in ("vacancy", "latest jobs", "jobs"):
-        meta_label, meta_value = "आवेदन की अंतिम तारीख", date_display(row.get("last_date")) or "अधिसूचना देखें"
+        meta_label = "आवेदन की अंतिम तारीख"
+        meta_value = "जिले के अनुसार अलग" if district_specific_deadlines(row) else (date_display(row.get("last_date")) or "अधिसूचना देखें")
         external = row.get("apply_url") or row.get("notification_url")
     elif category.lower() in ("admit card", "admitcard"):
         meta_label, meta_value = "परीक्षा की तारीख", date_display(row.get("exam_date")) or "प्रवेश पत्र देखें"
