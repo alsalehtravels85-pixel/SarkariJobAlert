@@ -48,3 +48,19 @@ class NationwideScannerTests(unittest.TestCase):
         self.assertIn("github.event_name == 'schedule'", destructive)
         self.assertNotIn("workflow_dispatch", destructive)
         self.assertIn("contains(github.event.head_commit.message, '[scan-now]')", yml)
+
+
+class SarkariResultDiscoveryTests(unittest.TestCase):
+    def test_only_official_notice_survives_third_party_discovery(self):
+        page = "https://www.sarkariresult.com/2026/ssc-test/"
+        html = '<a href="/uploads/test.pdf">Download Notification</a><a href="https://example.com/a.pdf">Notification</a><a href="https://ssc.gov.in/notice.pdf">Download Notification</a>'
+        got = list(fetch_jobs.sarkariresult_official_leads(html, page, "Vacancy", "SSC Combined Recruitment 2026"))
+        self.assertEqual(got, [("SSC", "Vacancy", "SSC Combined Recruitment 2026", "https://ssc.gov.in/notice.pdf")])
+
+    def test_no_sarkariresult_url_sent_to_supabase_even_in_source_field(self):
+        session = Mock()
+        rec = dict(status="draft", notification_url="https://ssc.gov.in/notice.pdf",
+                   source_url="https://www.sarkariresult.com/2026/ssc-test/")
+        with self.assertRaises(ValueError):
+            fetch_jobs.insert_verified_draft(session, rec)
+        session.post.assert_not_called()

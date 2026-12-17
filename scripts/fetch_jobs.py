@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from urllib.parse import urljoin, urlparse, urldefrag
+from urllib.robotparser import RobotFileParser
 from zoneinfo import ZoneInfo
 
 try:
@@ -671,7 +672,7 @@ def load_existing(session):
         response = session.get(
             DB + "/rest/v1/jobs",
             headers=db_headers(),
-            params={"select": "id,title,department,notification_url,source_url", "limit": 1000, "offset": offset},
+            params={"select": "id,title,department,notification_url,source_url,description", "limit": 300, "offset": offset},
             timeout=30,
         )
         response.raise_for_status()
@@ -680,10 +681,14 @@ def load_existing(session):
             for key in ("notification_url", "source_url"):
                 if row.get(key):
                     known_urls.add(normalized_url(row[key]))
+            for raw in re.findall(r"https?://[^\s<>)\]]+", row.get("description") or ""):
+                raw = raw.rstrip(".,;।")
+                if official(raw) and (urlparse(raw).path.lower().endswith(".pdf") or "/uploadorder/ordercopy" in raw.lower()):
+                    known_urls.add(normalized_url(raw))
             known_titles.add((normalize_text(row.get("title")), normalize_text(row.get("department"))))
-        if len(rows) < 1000:
+        if len(rows) < 300:
             break
-        offset += 1000
+        offset += 300
     return known_urls, known_titles
 
 
@@ -1083,6 +1088,122 @@ def build_sarkaritoday_draft_description(title, fields, source_url=None):
     return "\\n\\n".join(parts)
 
 
+SARKARIRESULT_BASE = "https://www.sarkariresult.com"
+SARKARIRESULT_HOSTS = {"sarkariresult.com", "www.sarkariresult.com"}
+SARKARIRESULT_LISTS = ("/latestjob/", "/admitcard/", "/result/", "/answerkey/")
+
+
+def sarkariresult_page(session, url, limit=2_000_000):
+    if urlparse(url).scheme != "https" or host(url) not in SARKARIRESULT_HOSTS:
+        return None, 0
+    try:
+        with session.get(url, timeout=(5, 10), stream=True, allow_redirects=False) as response:
+            if response.status_code != 200:
+                return None, response.status_code
+            chunks = bytearray()
+            for chunk in response.iter_content(16384):
+                chunks.extend(chunk)
+                if len(chunks) > limit:
+                    return None, 0
+            return bytes(chunks), 200
+    except requests.RequestException:
+        return None, 0
+
+
+def sarkariresult_article_links(data, listing_url):
+    seen = set()
+    for node in BeautifulSoup(data, "html.parser").select("a[href]"):
+        title = clean(node.get_text(" ", strip=True))
+        url = urldefrag(urljoin(listing_url, node["href"]))[0]
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or host(url) not in SARKARIRESULT_HOSTS:
+            continue
+        if not re.fullmatch(r"/[\w-]+/[\w.-]+/?", parsed.path) or not 15 <= len(title) <= 180:
+            continue
+        if has_stale_notice_date(title) or any(x in title.lower() for x in ("scholarship", "admission", "scheme", "syllabus")):
+            continue
+        category = classify_update_category(title)
+        if category == "Latest Update" and not any(x in title.lower() for x in UP_LATEST_HINTS):
+            if not any(x in title.lower() for x in RECRUITMENT_HINTS + ("bharti", "online form")):
+                continue
+            category = "Vacancy"
+        key = (normalized_url(url), category)
+        if key not in seen:
+            seen.add(key)
+            yield category, title, url
+
+
+def sarkariresult_official_leads(data, page_url, category, title):
+    """Extract notice links only: never keep a discovery-domain URL or body field."""
+    if host(page_url) not in SARKARIRESULT_HOSTS:
+        return
+    agency = {}
+    for name, url in SOURCES:
+        if name not in {"Government Job Directory - NCS", "Employment News", "Indian Railways"}:
+            agency.setdefault(host(url).removeprefix("www."), name)
+    seen = set()
+    for anchor in BeautifulSoup(data, "html.parser").select("a[href]"):
+        url = safe_url(anchor["href"], page_url)
+        if not url or urlparse(url).scheme != "https" or host(url) in SARKARIRESULT_HOSTS:
+            continue
+        label = clean(anchor.get_text(" ", strip=True))
+        row = anchor.find_parent("tr")
+        context = clean(row.get_text(" ", strip=True))[:260] if row else label
+        words = (label + " " + context).lower()
+        pdf = urlparse(url).path.lower().endswith(".pdf") or "/uploadorder/ordercopy" in url.lower()
+        if category == "Vacancy":
+            if not pdf and not any(x in words for x in ("official notification", "view notification", "advertisement", "विज्ञप्ति")):
+                continue
+        else:
+            terms = UP_ADMIT_HINTS if category == "Admit Card" else (UP_RESULT_HINTS if category == "Result" else UP_LATEST_HINTS)
+            if not any(x in words for x in terms):
+                continue
+        department = agency.get(host(url).removeprefix("www."))
+        if not department:  # The recruiting authority must be identifiable before enqueueing.
+            continue
+        lead_title = title
+        if "anganwadi" in label.lower() and len(label.split()) > 4:
+            lead_title = label
+        if url not in seen:
+            seen.add(url)
+            yield department, category, lead_title, url
+
+
+def scan_sarkariresult_leads():
+    found = []
+    with make_session(listing=True) as session:
+        robot_url = SARKARIRESULT_BASE + "/robots.txt"
+        data, code = sarkariresult_page(session, robot_url, limit=128_000)
+        if code not in {200, 404}:
+            print("SARKARIRESULT DISCOVERY UNAVAILABLE: robots status", code)
+            return found
+        robots = RobotFileParser(robot_url)
+        robots.parse((data or b"").decode("utf-8", errors="replace").splitlines())
+        agent = HEADERS["User-Agent"].split("/", 1)[0]
+        if robots.crawl_delay(agent) or robots.request_rate(agent):
+            print("SARKARIRESULT DISCOVERY SKIPPED: custom crawl rate")
+            return found
+        pages = {}
+        for path in SARKARIRESULT_LISTS:
+            url = SARKARIRESULT_BASE + path
+            if not robots.can_fetch(agent, url):
+                print("SARKARIRESULT DISCOVERY SKIP: robots rule", path)
+                continue
+            listing, status = sarkariresult_page(session, url)
+            if not listing:
+                print("SARKARIRESULT LIST UNAVAILABLE:", path, status)
+                continue
+            for category, title, article in list(sarkariresult_article_links(listing, url))[:3]:
+                if article not in pages:
+                    if not robots.can_fetch(agent, article):
+                        continue
+                    pages[article], _ = sarkariresult_page(session, article)
+                if pages.get(article):
+                    found.extend(sarkariresult_official_leads(pages[article], article, category, title))
+        print("SARKARIRESULT DISCOVERY | articles checked:", len(pages), "| official leads:", len(found))
+    return found
+
+
 def fetch_listing(source):
     name, url = source
     with make_session(listing=True) as session:
@@ -1092,6 +1213,8 @@ def fetch_listing(source):
 def insert_verified_draft(session, record):
     """Refuse non-drafts and count only confirmed Supabase writes."""
     notice = record.get("notification_url") or ""
+    if any("sarkariresult.com" in str(value).casefold() for value in record.values()):
+        raise ValueError("Refused discovery-domain URL in draft data")
     if record.get("status") != "draft" or urlparse(notice).scheme != "https" or not official(notice):
         raise ValueError("Refused non-draft or unofficial-notice record")
     response = session.post(DB + "/rest/v1/jobs", headers=db_headers(), json=record, timeout=30)
@@ -1161,6 +1284,18 @@ def main():
             source_errors += 1
             print("SOURCE PARSE ERROR", source_name, str(exc)[:200])
         time.sleep(0.2)
+
+    # SarkariResult is discovery-only; only official links survive into the ordinary queues.
+    for department, category, title, link in scan_sarkariresult_leads():
+        key = normalized_url(link)
+        if key in known_urls:
+            continue
+        if category == "Vacancy" and key not in seen_links:
+            seen_links.add(key)
+            candidates.append((department, title, link))
+        elif category != "Vacancy" and key not in seen_up_updates:
+            seen_up_updates.add(key)
+            up_update_candidates.append((department, category, title, link))
 
     # SarkariToday is discovery-only and is never added to official().
     print("CHECK SarkariToday discovery", SARKARITODAY_LISTING)
