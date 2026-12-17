@@ -3,8 +3,8 @@ name: Daily School Exam Guide Draft Feed
 on:
   workflow_dispatch:
   schedule:
-    # Daily at 08:00 AM India time (02:30 UTC)
-    - cron: "30 2 * * *"
+    # Daily at 08:24 AM India time (02:54 UTC)
+    - cron: "54 2 * * *"
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   publish-education:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
 
     steps:
       - name: Checkout repository

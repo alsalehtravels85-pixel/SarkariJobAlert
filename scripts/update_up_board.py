@@ -14,8 +14,12 @@ class Rows(HTMLParser):
   if t=='tr' and self.row is not None: self.rows.append(self.row); self.row=None
 def get(u):
  with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'SarkariJobAlert link monitor'}),timeout=35) as r: return r.read()
-base='https://www.upmsp.edu.in/'
-p=Rows();p.feed(get(base).decode('utf-8',errors='replace'))
+base='https://upmsp.edu.in/'
+p=Rows()
+try:
+ p.feed(get(base).decode('utf-8',errors='replace'))
+except (OSError, ValueError) as e:
+ raise SystemExit(f'Official UPMSP source unavailable; previous page kept: {e}')
 items=[]
 for label,urls in p.rows:
  label=' '.join(label.split())
@@ -37,5 +41,6 @@ for u in set(re.findall(r'href="(https://[^"]+)"',s)):
  try: get(u)
  except Exception as e: print('::warning::Link check failed',u,str(e))
 block='<ul>'+''.join('<li><a href="'+html.escape(u,quote=True)+'">'+html.escape(t)+'</a></li>' for t,u in items)+'</ul><p><a href="'+base+'">सभी आधिकारिक सूचनाएँ</a></p>'
-s=re.sub(r'<!-- UPDATES_START -->.*?<!-- UPDATES_END -->',lambda m:'<!-- UPDATES_START -->'+block+'<!-- UPDATES_END -->',s,flags=re.S)
-f.write_text(s)
+updated,count=re.subn(r'<!-- UPDATES_START -->.*?<!-- UPDATES_END -->',lambda m:'<!-- UPDATES_START -->'+block+'<!-- UPDATES_END -->',s,flags=re.S)
+if count != 1: raise SystemExit('UP Board notice block missing or ambiguous; previous page kept')
+if updated != s: f.write_text(updated,encoding='utf-8')

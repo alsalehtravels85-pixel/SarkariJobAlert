@@ -1,25 +1,11 @@
-name: Daily Education News 8 AM IST
+name: Education News Legacy Entry - No Publishing
 on:
-  schedule:
-    - cron: '30 2 * * *'
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: education-news-publishing
-  cancel-in-progress: false
 jobs:
-  publish:
+  explain:
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install requests googlenewsdecoder beautifulsoup4
-      - name: Publish verified education news
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/fetch_education_news.py
+      - run: echo "Use Daily Education News Original Article Publisher for the only scheduled or manual publishing run."

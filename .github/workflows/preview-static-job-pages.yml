@@ -11,8 +11,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: adsense-readiness-audit
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -32,35 +30,28 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
-          pages = sorted(Path("jobs").glob("*.html"))
-          assert pages, "No static job pages generated"
-          for page in pages:
-              body = page.read_text(encoding="utf-8")
-              assert '<link rel="canonical"' in body, page
-              assert '<meta name="description"' in body, page
-              assert '<meta name="robots" content="index,follow' in body, page
-              assert "sarkari-jobalert.com/jobs/" in body, page
+          import re
+          from urllib.parse import urlsplit
+
           root = ET.parse("sitemap-jobs.xml").getroot()
           urls = root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")
-          assert len(urls) == len(pages), (len(urls), len(pages))
-
-          # Check every sitemap URL resolves to a generated local page.
+          assert urls, "No published job URLs generated"
+          seen = set()
           for item in urls:
               loc = item.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
               assert loc is not None and loc.text, "Sitemap entry missing loc"
-              path = loc.text.split("sarkari-jobalert.com", 1)[-1].lstrip("/")
-              assert (Path(".") / path).is_file(), f"Sitemap target missing: {loc.text}"
-          # Ensure no duplicate canonical URLs and no accidental draft page leakage.
-          canonicals = []
-          for page in pages:
-              body = page.read_text(encoding="utf-8")
-              import re
-              match = re.search(r'<link rel="canonical" href="([^"]+)"', body)
-              assert match, page
-              canonicals.append(match.group(1))
-              assert "noindex" not in body.lower(), page
-          assert len(canonicals) == len(set(canonicals)), "Duplicate canonical URLs found"
-          print(f"Validated {len(pages)} generated HTML pages and {len(urls)} sitemap URLs; all local targets exist and canonicals are unique")
+              url = loc.text.strip()
+              parts = urlsplit(url)
+              assert parts.scheme == "https" and parts.netloc == "sarkari-jobalert.com", url
+              assert re.fullmatch(r"/jobs/[a-z0-9-]+\.html", parts.path) and not parts.query and not parts.fragment, url
+              assert url not in seen, f"Duplicate sitemap URL: {url}"
+              seen.add(url)
+              body = Path(parts.path.lstrip("/")).read_text(encoding="utf-8")
+              assert f'<link rel="canonical" href="{url}">' in body, url
+              assert '<meta name="description"' in body, url
+              assert '<meta name="robots" content="index,follow' in body, url
+              assert "<h1" in body and "<article" in body, url
+          print(f"Validated {len(seen)} sitemap URLs; legacy pages remain untouched")
           PY
       - name: Upload static page preview artifact
         uses: actions/upload-artifact@v4

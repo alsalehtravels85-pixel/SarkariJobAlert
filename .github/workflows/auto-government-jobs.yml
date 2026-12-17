@@ -33,7 +33,7 @@ jobs:
       - name: Run scanner regression tests
         run: python -m unittest discover -s tests -v
       - name: Scan Vacancy, Admit Card, Result and Latest Update; generate verified Hindi Drafts for human review
-        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.schedule == '30 2 * * *'
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '30 2 * * *'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -43,14 +43,13 @@ jobs:
         run: python scripts/fetch_jobs.py
 
       - name: Permanently delete expired published posts (manual and automatic)
-        if: github.event.schedule == '35 19 * * *' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'schedule' && github.event.schedule == '35 19 * * *'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/cleanup_expired_jobs.py
 
       - name: Generate and safely push sitemap for published job posts
-        if: always()
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

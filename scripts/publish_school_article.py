@@ -44,8 +44,7 @@ def gemini_post_once(model, payload, timeout=95):
 
 def gemini_generate_with_fallback(payload):
     """
-    Keep the complete AI phase below the GitHub Actions 10-minute limit:
-    primary model: at most 2 requests; fallback model: at most 1 request.
+    Bound the AI phase: at most two requests per model, with 95-second timeouts.
     """
     primary = GEMINI_MODEL or "gemini-3.8-flash"
     fallback = GEMINI_FALLBACK_MODEL or "gemini-3.5-flash-lite"
@@ -53,7 +52,7 @@ def gemini_generate_with_fallback(payload):
 
     models = [(primary, 2)]
     if fallback and fallback != primary:
-        models.append((fallback, 1))
+        models.append((fallback, 2))
 
     last_response = None
 
@@ -100,7 +99,7 @@ def gemini_generate_with_fallback(payload):
             )
 
             if attempt < attempts:
-                time.sleep(5)
+                time.sleep(10)
 
         if model != models[-1][0]:
             print(

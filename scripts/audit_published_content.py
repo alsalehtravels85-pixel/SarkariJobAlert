@@ -188,7 +188,7 @@ def crawler_checks():
     except (requests.RequestException, ET.ParseError) as exc:
         checks.append({"URL": sitemap_url, "स्थिति": "त्रुटि: " + str(exc)[:120], "भाषा": "", "Canonical": "", "Robots": "", "पाठ": ""})
     for page in (
-        "education.html", "education-news.html",
+        "up-board/", "education.html", "education-news.html",
         "about.html", "contact.html", "privacy.html", "disclaimer.html", "editorial-policy.html",
         "jobs/up-police-si-recruitment-2026-91393a61-acaf-46a1-87b4-4077a48dba1c.html",
         "jobs/dsssb-draft-answer-key-2026-21-post-codes-objection-schedule-b43713e6-01a0-421e-86fe-76dfab9ed201.html",
