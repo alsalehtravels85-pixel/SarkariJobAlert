@@ -98,9 +98,11 @@
     /* Duplicate category row hidden; top navigation remains the working filter menu. */
     .quick-cats{display:none!important}
     /* Make the homepage search area slightly slimmer on mobile and desktop. */
-    .search-row{min-height:58px!important;padding:7px 9px!important;gap:8px!important}
-    .search-row input{min-height:42px!important;padding-top:7px!important;padding-bottom:7px!important}
-    .search-row button{min-height:42px!important;padding:8px 16px!important}
+    .hero .hero-copy .search-row{box-sizing:border-box;width:min(100%,392px);min-height:48px;margin:12px 0 0!important;padding:1px 2px 1px 7px!important;gap:4px!important;border-width:1px;border-radius:13px}
+    .hero .hero-copy .search-symbol{font-size:19px;padding:0 3px 0 0;flex:none}
+    .hero .hero-copy .search-row input{min-height:44px!important;padding:4px!important;font-size:16px}
+    .hero .hero-copy .search-row button{min-height:44px!important;padding:5px 11px!important;flex:none;white-space:nowrap}
+    @media(max-width:760px){.hero .hero-copy .search-row{width:min(100%,328px)}}
     .brand-mark{transform:scale(.86);transform-origin:left center}
     .brand-copy{line-height:1.1}
     .brand-copy small{margin-top:1px!important;font-size:9px!important}
@@ -386,6 +388,12 @@
             <a href="#updates" class="hero-glass-btn">ताज़ा अपडेट <span>↘</span></a>
             <a href="#searchInput" class="hero-glass-btn hero-glass-btn-light">नौकरी खोजें <span>⌕</span></a>
           </div>
+          <div class="search-row" role="search" aria-label="नौकरी खोज">
+            <label class="sr-only" for="searchInput">नौकरियाँ खोजें</label>
+            <span class="search-symbol" aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="पद, विभाग या योग्यता खोजें…">
+            <button id="searchBtn" type="button">खोजें <span aria-hidden="true">→</span></button>
+          </div>
         </div>
 <aside class="trust-panel" aria-label="Education and Learning के नवीनतम वीडियो">
       <div class="sja-hero-video">
@@ -398,12 +406,6 @@
         </div>
       </div>
     </aside>
-                <div class="search-row">
-          <label class="sr-only" for="searchInput">नौकरियाँ खोजें</label>
-          <span class="search-symbol" aria-hidden="true">⌕</span>
-          <input id="searchInput" type="search" placeholder="पद, विभाग या योग्यता खोजें…">
-          <button id="searchBtn" type="button">खोजें <span aria-hidden="true">→</span></button>
-        </div>
         
         
       </div>
