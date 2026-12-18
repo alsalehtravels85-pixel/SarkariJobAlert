@@ -276,6 +276,15 @@ def replace_index_block(path, marker_name, replacement):
     before, rest = page.split(start, 1)
     _, after = rest.split(end, 1)
     page = before + start + "\n" + replacement + "\n" + end + after
+    if marker_name == "SJA_GUIDE_INDEX":
+        count = replacement.count('<article class="edu-card">')
+        page, updates = re.subn(
+            r'(<span id="eduCount" class="result-count">)[^<]*(</span>)',
+            lambda match: f"{match[1]}{count} अध्ययन मार्गदर्शिकाएँ{match[2]}",
+            page,
+        )
+        if updates != 1:
+            raise RuntimeError(f"Expected one guide count in {path}, got {updates}")
     path.write_text(page, encoding="utf-8")
 
 def display_grade(value):
