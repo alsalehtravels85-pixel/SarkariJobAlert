@@ -6,9 +6,11 @@ Safety policy: official sources only for facts, no TLS bypass, new Drafts only.
 import io
 import os
 import re
+import signal
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from threading import current_thread, main_thread
 from datetime import datetime, timedelta
 from urllib.parse import urljoin, urlparse, urldefrag
 from urllib.robotparser import RobotFileParser
@@ -247,29 +249,56 @@ def make_session(*, listing=False):
     session.mount("http://", adapter)
     return session
 
-def fetch(session, url, limit=MAX_HTML, timeout=TIMEOUT):
+class PhaseReadTimeout(Exception):
+    """A read-only call exhausted its wall-clock allowance."""
+
+
+def run_bounded_read(deadline, call, *, max_seconds, fallback):
+    """Bound I/O on the Linux Actions runner, including a trickling response body."""
+    remaining = min(deadline - time.monotonic(), max_seconds)
+    if remaining <= 0:
+        return fallback
+    # Listed sources use worker threads and do not use phase timers.
+    if current_thread() is not main_thread() or not hasattr(signal, "setitimer"):
+        return call()
+
+    def expire(_signum, _frame):
+        raise PhaseReadTimeout()
+
+    previous = signal.signal(signal.SIGALRM, expire)
     try:
-        response = session.get(url, timeout=timeout, allow_redirects=True, stream=True)
-        if response.status_code >= 400:
-            print("HTTP SKIP", response.status_code, url)
-            response.close()
-            return None, None, None
-        if not official(response.url):
-            print("REDIRECT BLOCKED", url, "=>", response.url)
-            response.close()
-            return None, None, None
-        chunks = bytearray()
-        for chunk in response.iter_content(65536):
-            if chunk:
-                chunks.extend(chunk)
-                if len(chunks) > limit:
-                    print("SIZE LIMIT", url)
-                    response.close()
-                    return None, None, None
-        final_url = response.url
-        content_type = (response.headers.get("Content-Type") or "").lower()
-        response.close()
-        return bytes(chunks), final_url, content_type
+        signal.setitimer(signal.ITIMER_REAL, remaining)
+        return call()
+    except PhaseReadTimeout:
+        print("READ BUDGET REACHED: yielding to the next candidate or phase", flush=True)
+        return fallback
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def fetch(session, url, limit=MAX_HTML, timeout=TIMEOUT, *, deadline=None):
+    if deadline is not None:
+        return run_bounded_read(
+            deadline, lambda: fetch(session, url, limit, timeout),
+            max_seconds=20, fallback=(None, None, None),
+        )
+    try:
+        with session.get(url, timeout=timeout, allow_redirects=True, stream=True) as response:
+            if response.status_code >= 400:
+                print("HTTP SKIP", response.status_code, url)
+                return None, None, None
+            if not official(response.url):
+                print("REDIRECT BLOCKED", url, "=>", response.url)
+                return None, None, None
+            chunks = bytearray()
+            for chunk in response.iter_content(65536):
+                if chunk:
+                    chunks.extend(chunk)
+                    if len(chunks) > limit:
+                        print("SIZE LIMIT", url)
+                        return None, None, None
+            return bytes(chunks), response.url, (response.headers.get("Content-Type") or "").lower()
     except requests.exceptions.SSLError as exc:
         # TLS verification deliberately remains enabled. Do not weaken it to force a fetch.
         print("TLS ERROR (verification kept enabled)", url, str(exc)[:240])
@@ -277,8 +306,8 @@ def fetch(session, url, limit=MAX_HTML, timeout=TIMEOUT):
         print("FETCH ERROR", url, str(exc)[:300])
     return None, None, None
 
-def extract_pdf_text(session, url):
-    data, final_url, content_type = fetch(session, url, MAX_PDF, timeout=(5, 13))
+def extract_pdf_text(session, url, *, deadline=None):
+    data, final_url, content_type = fetch(session, url, MAX_PDF, timeout=(5, 13), deadline=deadline)
     if not data:
         return "", None
     if "pdf" not in content_type and not final_url.lower().split("?")[0].endswith(".pdf") and data[:4] != b"%PDF":
@@ -533,7 +562,7 @@ def discover_up_updates(html, page_url, require_up=True):
             found.append((category, title, url))
     return found
 
-def find_notice_pdf(session, html, page_url):
+def find_notice_pdf(session, html, page_url, *, deadline=None):
     """Choose the most relevant current recruitment PDF, not simply the longest PDF."""
     soup = BeautifulSoup(html, "html.parser")
     candidates, seen = [], set()
@@ -554,7 +583,9 @@ def find_notice_pdf(session, html, page_url):
 
     best = None
     for label, url in candidates[:4]:
-        text, final_url = extract_pdf_text(session, url)
+        if deadline is not None and time.monotonic() >= deadline:
+            break
+        text, final_url = extract_pdf_text(session, url, deadline=deadline)
         if not text or not final_url or host(final_url) != host(page_url):
             continue
         fields = extract_fields(text)
@@ -575,7 +606,7 @@ def find_notice_pdf(session, html, page_url):
             break
     return (best[1], best[2]) if best else ("", None)
 
-def find_apply_url(session, html, page_url, notice_text):
+def find_apply_url(session, html, page_url, notice_text, *, deadline=None):
     candidates = []
     if html:
         soup = BeautifulSoup(html, "html.parser")
@@ -589,7 +620,9 @@ def find_apply_url(session, html, page_url, notice_text):
         if url and any(word in url.lower() for word in ("apply", "registration", "online", "ora", "recruit")):
             candidates.append(url)
     for url in list(dict.fromkeys(candidates))[:3]:
-        data, final_url, _ = fetch(session, url, 1024 * 1024, timeout=(5, 10))
+        if deadline is not None and time.monotonic() >= deadline:
+            break
+        data, final_url, _ = fetch(session, url, 1024 * 1024, timeout=(5, 10), deadline=deadline)
         if data is not None and final_url and official(final_url):
             return final_url
     return None
@@ -1335,7 +1368,7 @@ def main():
             if any(word in candidate_title.lower() for word in EXCLUDE_HINTS):
                 skipped += 1
                 continue
-            data, detail_url, content_type = fetch(detail_session, link, limit=MAX_PDF, timeout=(5, 12))
+            data, detail_url, content_type = fetch(detail_session, link, limit=MAX_PDF, timeout=(5, 12), deadline=vacancy_deadline)
             if not data:
                 skipped += 1
                 continue
@@ -1358,7 +1391,7 @@ def main():
                 html = data
                 soup = BeautifulSoup(data, "html.parser")
                 page_text = clean(soup.get_text(" ", strip=True))
-                pdf_text, pdf_url = find_notice_pdf(detail_session, data, detail_url)
+                pdf_text, pdf_url = find_notice_pdf(detail_session, data, detail_url, deadline=vacancy_deadline)
             # Page context can help prepare a draft, but auto-publishing is
             # decided only from substantive text extracted from the official PDF.
             notice_text = clean(page_text + " " + pdf_text)
@@ -1441,9 +1474,11 @@ def main():
                 duplicates += 1
                 continue
 
-            apply_url = find_apply_url(detail_session, html, detail_url, notice_text)
-            generated = generate_article(title, "Vacancy", department, fields, notice_text,
-                {"official_notice": notification_url, "apply_online": apply_url or ""})
+            apply_url = find_apply_url(detail_session, html, detail_url, notice_text, deadline=vacancy_deadline)
+            generated = run_bounded_read(vacancy_deadline,
+                lambda: generate_article(title, "Vacancy", department, fields, notice_text,
+                    {"official_notice": notification_url, "apply_online": apply_url or ""}),
+                max_seconds=105, fallback=None)
             if not generated:
                 skipped += 1
                 continue
@@ -1491,12 +1526,14 @@ def main():
     # No PDF, vacancy-count, qualification, or application-deadline requirement.
     up_updates_saved = up_updates_duplicates = up_updates_skipped = 0
     update_deadline = min(deadline, time.monotonic() + 5 * 60)
+    print("OFFICIAL UPDATE PHASE | candidates:", len(up_update_candidates),
+          "| seconds available:", max(0, int(update_deadline - time.monotonic())), flush=True)
     for index, (source_name, category, candidate_title, link) in enumerate(round_robin_departments(up_update_candidates)):
         if time.monotonic() >= update_deadline:
             deferred += len(up_update_candidates) - index
             break
         try:
-            data, detail_url, content_type = fetch(detail_session, link, limit=MAX_PDF, timeout=(5, 12))
+            data, detail_url, content_type = fetch(detail_session, link, limit=MAX_PDF, timeout=(5, 12), deadline=update_deadline)
             if not data or not detail_url or not official(detail_url):
                 up_updates_skipped += 1
                 print("OFFICIAL UPDATE SKIP - official detail page unavailable:", candidate_title[:160])
@@ -1530,7 +1567,7 @@ def main():
                 "परिणाम जारी", "जारी किया", "उपलब्ध",
             )
             if action_url and action_url != detail_url and category != "Latest Update":
-                action_page, verified_action_url, _ = fetch(detail_session, action_url, limit=2 * 1024 * 1024, timeout=(5, 15))
+                action_page, verified_action_url, _ = fetch(detail_session, action_url, limit=2 * 1024 * 1024, timeout=(5, 15), deadline=update_deadline)
                 action_url = verified_action_url if action_page else None
             update_action_ok = bool(action_url and official(action_url))
             if category == "Latest Update":
@@ -1558,8 +1595,10 @@ def main():
                 "result_date": labelled_date(detail_text, (r"result\s+(?:declared|published|date)", r"date\s+of\s+result")),
                 "notice_date": labelled_date(detail_text, (r"date\s+of\s+notice", r"published\s+on")),
             }
-            generated = generate_article(title, category, department, article_facts, detail_text,
-                {"official_notice": detail_url, "official_action": action_url or detail_url})
+            generated = run_bounded_read(update_deadline,
+                lambda: generate_article(title, category, department, article_facts, detail_text,
+                    {"official_notice": detail_url, "official_action": action_url or detail_url}),
+                max_seconds=105, fallback=None)
             if not generated:
                 up_updates_skipped += 1
                 continue

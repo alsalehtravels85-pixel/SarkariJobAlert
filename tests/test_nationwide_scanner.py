@@ -1,6 +1,8 @@
+import signal
+import time
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 from scripts import fetch_jobs, job_article_writer, recruitment_sources
 
@@ -74,3 +76,33 @@ class ScannerBudgetTests(unittest.TestCase):
     def test_hindi_selection_panels_are_not_vacancies(self):
         html='<a href="/notice.pdf">भर्ती अधिसूचना 2026: चयन पैनल जारी</a>'
         self.assertEqual(fetch_jobs.discover_links(html,"https://ssc.gov.in/"), [])
+
+    def test_expired_vacancy_read_does_not_contact_source(self):
+        session = Mock()
+        self.assertEqual(fetch_jobs.fetch(session, "https://ssc.gov.in/notice.pdf",
+                                         deadline=time.monotonic() - 1), (None, None, None))
+        session.get.assert_not_called()
+
+    @unittest.skipUnless(hasattr(signal, "setitimer"), "Linux Actions timer")
+    def test_slow_body_closes_and_does_not_consume_the_next_phase(self):
+        session = MagicMock()
+        response = session.get.return_value.__enter__.return_value
+        response.status_code = 200
+        response.url = "https://ssc.gov.in/notice.pdf"
+        def slow_body(_):
+            time.sleep(1)
+            yield b"late"
+        response.iter_content.side_effect = slow_body
+        previous = signal.getsignal(signal.SIGALRM)
+        started = time.monotonic()
+        got = fetch_jobs.fetch(session, response.url, deadline=started + 0.04)
+        self.assertEqual(got, (None, None, None))
+        self.assertLess(time.monotonic() - started, 0.8)
+        session.get.return_value.__exit__.assert_called_once()
+        self.assertEqual(signal.getsignal(signal.SIGALRM), previous)
+        self.assertEqual(signal.getitimer(signal.ITIMER_REAL), (0.0, 0.0))
+        response.iter_content.side_effect = None
+        response.iter_content.return_value = [b"following phase"]
+        response.headers = {"Content-Type": "application/pdf"}
+        self.assertEqual(fetch_jobs.fetch(session, response.url,
+            deadline=time.monotonic() + 2)[0], b"following phase")
