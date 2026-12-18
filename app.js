@@ -522,12 +522,11 @@
     if (!job) return;
 
     const category = displayCategory(job.category);
-    const rows = [];
+    const facts = [];
+    const links = [];
     let hiddenUnclearFields = 0;
 
     // Keep the original notice language. Do not translate source facts.
-    const sourceText = [job.title, job.description, job.qualification, job.fees,
-      job.age_limit, job.selection_process].filter(Boolean).join(" ");
     const hindi = true;
     const L = hindi ? {
       total: "कुल पद", qualification: "योग्यता", noticeDate: "अधिसूचना की तारीख",
@@ -559,7 +558,7 @@
       if (value === null || value === undefined || value === "") return "";
       const text = String(value).replace(/\s+/g, " ").trim();
       const broken = /[�\uFFFD]|Ã.|Â.|â€|â€™|â€œ|\bpage\s+\d+\s+of\s+\d+\b|\bfor the post\b/i.test(text);
-      if (broken || text.length > 260) {
+      if (broken) {
         hiddenUnclearFields++;
         return L.verify;
       }
@@ -664,64 +663,104 @@
       return html || L.badText;
     }
 
-    function addRow(label, value) {
+    function addFact(label, value, mode = "") {
       if (value === null || value === undefined || value === "") return;
       value = readableValue(value);
-      rows.push(`<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`);
+      if (!value) return;
+      let content = escapeHtml(value);
+      if (mode === "cutoff") {
+        const scores = [];
+        const other = [];
+        for (const part of value.split(";")) {
+          const cell = part.trim().match(/^(UR|OBC|SC|ST|EWS|ExSM)\s*:?\s+(\d+(?:\.\d+)?)(?=\s|\(|$)(.*)$/i);
+          if (!cell) {
+            if (part.trim()) other.push(part.trim());
+            continue;
+          }
+          scores.push([cell[1], cell[2]]);
+          if (cell[3].trim()) other.push(cell[3].trim());
+        }
+        if (scores.length >= 2) {
+          content = '<dl class="detail-scores">' + scores.map(([group, marks]) =>
+            '<div><dt>' + escapeHtml(group) + '</dt><dd>' + escapeHtml(marks) + '</dd></div>'
+          ).join("") + '</dl>' + (other.length ? '<p class="detail-score-note">' + escapeHtml(other.join("; ")) + '</p>' : "");
+        }
+      }
+      facts.push('<div class="detail-fact' + (mode ? ' detail-fact-wide' : '') +
+        (mode === "date-line" ? ' detail-fact-date-line' : '') + '"><dt>' +
+        escapeHtml(label) + '</dt><dd>' + content + '</dd></div>');
     }
 
-    function addLink(label, url) {
+    function addLink(label, url, primary = false, allowMail = false) {
       if (!url) return;
-      rows.push(`<tr><th>${escapeHtml(label)}</th><td><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a></td></tr>`);
+      try {
+        const target = new URL(url, window.location.href);
+        if (!["https:", "http:"].includes(target.protocol) &&
+            !(allowMail && target.protocol === "mailto:")) return;
+        links.push('<a class="detail-action' + (primary ? ' detail-action-primary' : '') +
+          '" href="' + escapeHtml(target.href) + '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(label) + ' <span aria-hidden="true">↗</span></a>');
+      } catch (_) {}
     }
 
     if (category === "Latest Update") {
-      addRow(L.noticeDate, formatDate(job.notification_date));
-      addRow(hindi ? "अपडेट का प्रकार" : "Update", job.vacancies);
-      addLink(L.notification, job.notification_url);
+      addFact(L.noticeDate, formatDate(job.notification_date));
+      addFact("अपडेट का प्रकार", job.vacancies, "wide");
+      addLink(L.notification, job.notification_url, true);
     }
 
     if (category === "Vacancy") {
-      addRow(L.total, job.vacancies);
-      addRow(L.qualification, job.qualification);
-      addRow(L.noticeDate, formatDate(job.notification_date));
-      addRow(L.lastDate, formatDate(job.last_date));
-      addRow(L.fees, job.fees);
-      addRow(L.age, job.age_limit);
-      addRow(L.selection, job.selection_process);
+      addFact(L.total, job.vacancies);
+      addFact(L.lastDate, formatDate(job.last_date));
+      addFact(L.qualification, job.qualification, "wide");
+      addFact(L.noticeDate, formatDate(job.notification_date));
+      addFact(L.fees, job.fees);
+      addFact(L.age, job.age_limit);
+      addFact(L.selection, job.selection_process, "wide");
+      addLink(String(job.apply_url || "").startsWith("mailto:") ? "ईमेल से आवेदन भेजें" : L.apply, job.apply_url, true, true);
       addLink(L.notification, job.notification_url);
-      addLink(L.apply, job.apply_url);
     }
 
     if (category === "Admit Card") {
-      addRow(L.examDate, formatDate(job.exam_date));
-      addRow(L.admitDate, formatDate(job.admit_card_release_date));
-      addLink(L.downloadAdmit, job.admit_card_url);
+      addFact(L.examDate, formatDate(job.exam_date));
+      addFact(L.admitDate, formatDate(job.admit_card_release_date));
+      addLink(L.downloadAdmit, job.admit_card_url, true);
       addLink(L.notification, job.notification_url);
     }
 
     if (category === "Result") {
-      addRow(L.resultDate, formatDate(job.result_date));
-      addRow(L.resultStatus, job.result_status || (hindi ? "आधिकारिक सूचना देखें" : "आधिकारिक अधिसूचना देखें"));
-      addLink(L.checkResult, job.result_url);
-      addRow(L.cutoff, job.cutoff_details || job.cutoff || "");
+      addFact(L.resultDate, formatDate(job.result_date), "date-line");
+      addFact(L.resultStatus, job.result_status || "आधिकारिक सूचना देखें", "wide");
+      addFact(L.cutoff, job.cutoff_details || job.cutoff || "", "cutoff");
+      addLink(L.checkResult, job.result_url, true);
       addLink(L.merit, job.merit_list_url);
       addLink(L.notification, job.notification_url);
     }
 
-    $("#detailContent").innerHTML = `
-      <span class="tag">${escapeHtml(category)}</span>
-      <h2 class="detail-title">${escapeHtml(job.title)}</h2>
-      <p class="detail-dept">${escapeHtml(job.department || L.department)}</p>
-      <table class="detail-table detail-info-list"><tbody>${rows.join("")}</tbody></table>
-      <h3 class="detail-section-heading">${L.complete}</h3>
-      <div class="detail-copy">${readableDescription(job.description)}</div>
-      ${hiddenUnclearFields ? `<p class="detail-quality-note">⚠️ ${L.badText}</p>` : ""}
-      <p class="tiny-note">${L.dates}</p>
-    `;
+    let fullPath = jobDetailPath(job);
+    try {
+      const publishedPath = new URL(job.path || fullPath, window.location.origin);
+      if (publishedPath.origin === window.location.origin && publishedPath.pathname.startsWith("/jobs/")) fullPath = publishedPath.pathname;
+    } catch (_) {}
+
+    $("#detailCategory").textContent = category;
+    const scroll = $("#detailContent");
+    const heading = '<header class="detail-hero"><h2 class="detail-title" id="detailTitle">' +
+      escapeHtml(job.title) + '</h2><p class="detail-dept">' + escapeHtml(job.department || L.department) +
+      '</p></header>';
+    const actions = '<nav class="detail-action-bar" aria-label="पोस्ट के लिंक">' + links.join("") +
+      '<a class="detail-action detail-action-full" href="' + escapeHtml(fullPath) + '">पूरा लेख पढ़ें <span aria-hidden="true">→</span></a></nav>';
+    const overview = facts.length ? '<section class="detail-overview" aria-labelledby="detailOverviewTitle">' +
+      '<h3 id="detailOverviewTitle">एक नज़र में</h3><dl class="detail-facts">' + facts.join("") + '</dl></section>' : "";
+    scroll.innerHTML = heading + actions + overview +
+      '<details class="detail-expand"><summary>यहीं विस्तार से पढ़ें</summary><div class="detail-copy">' +
+      readableDescription(job.description) + '</div></details>' +
+      (hiddenUnclearFields ? '<p class="detail-quality-note">' + L.badText + '</p>' : '') +
+      '<p class="tiny-note">' + L.dates + '</p>';
 
     updateJobSeo(job);
-    detailDialog.showModal();
+    if (!detailDialog.open) detailDialog.showModal();
+    scroll.scrollTop = 0;
   }
 
   function updateJobSeo(job) {
@@ -964,7 +1003,6 @@ document.addEventListener("click", async event => {
 
   $("#detailClose")?.addEventListener("click", () => {
     detailDialog.close();
-    resetHomeSeo();
   });
 
   detailDialog?.addEventListener("close", () => {

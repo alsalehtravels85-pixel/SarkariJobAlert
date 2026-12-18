@@ -47,7 +47,7 @@
     "url": "https://sarkari-jobalert.com/"
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261211-clean-cards-v10">
+  <link rel="stylesheet" href="styles.css?v=20261218-job-sheet-v1">
   <style>
     /* One compact ticker between the updates heading and listing. */
     #updates .sja-listing-ticker{box-sizing:border-box;width:100%;max-width:100%;margin:0 0 12px;border-radius:8px;overflow:hidden}
@@ -235,7 +235,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
   <script src="config.js?v=20261121-supabase-live"></script>
-  <script defer src="app.js?v=20261211-more-v12"></script>
+  <script defer src="app.js?v=20261218-job-sheet-v1"></script>
   <script defer src="firebase-config.js"></script>
   <style>
 .push-popup-backdrop{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.62);backdrop-filter:blur(5px)}
@@ -528,9 +528,12 @@
     <nav aria-label="Footer links"><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a><a href="privacy.html">गोपनीयता नीति</a><a href="disclaimer.html">अस्वीकरण</a><a href="editorial-policy.html">संपादकीय नीति</a><a href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" title="Free online tools">🛠️ निःशुल्क ऑनलाइन उपकरण</a></nav>
   </footer>
 
-  <dialog id="detailDialog" class="detail-dialog">
-    <button class="dialog-close" id="detailबंद करें" aria-label="बंद करें">×</button>
-    <div id="detailContent"></div>
+  <dialog id="detailDialog" class="detail-dialog job-detail-sheet" aria-labelledby="detailTitle">
+    <div class="detail-sheet-bar">
+      <span id="detailCategory" class="tag"></span>
+      <button type="button" id="detailClose" class="dialog-close" aria-label="बंद करें" autofocus>×</button>
+    </div>
+    <div id="detailContent" class="detail-sheet-scroll" tabindex="0" role="region" aria-label="पोस्ट की जानकारी"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
