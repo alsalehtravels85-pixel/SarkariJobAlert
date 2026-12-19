@@ -4,9 +4,9 @@ importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-com
 
 firebase.initializeApp({
   apiKey: "AIzaSyCNc3P7587EOfMuwStAeB9dDy0ybk_1Jwc",
-  authDomain: "arkarijobalert-32102.firebaseapp.com",
-  projectId: "arkarijobalert-32102",
-  storageBucket: "arkarijobalert-32102.firebasestorage.app",
+  authDomain: "sarkarijobalert-32102.firebaseapp.com",
+  projectId: "sarkarijobalert-32102",
+  storageBucket: "sarkarijobalert-32102.firebasestorage.app",
   messagingSenderId: "559517715385",
   appId: "1:559517715385:web:96c8720e48ca0bcf988468"
 });

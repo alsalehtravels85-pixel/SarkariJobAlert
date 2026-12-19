@@ -1,155 +1,105 @@
-/* SarkariJobAlert visitor push opt-in.
-   Wait for the root Firebase service worker to become ACTIVE before asking
-   Firebase Messaging to create a PushSubscription. */
+/* Optional browser job alerts. Never prompt on page load. */
 (() => {
   "use strict";
-
-  const btn = document.getElementById("enableJobNotifications");
+  const section = document.getElementById("jobNotificationsOptIn");
+  const button = document.getElementById("enableJobNotifications");
   const status = document.getElementById("pushNotificationStatus");
-  const popup = document.getElementById("pushPopupBackdrop");
-  const closeBtn = document.getElementById("closePushPopup");
-  const laterBtn = document.getElementById("laterPushPopup");
-  if (!btn || !status || !popup) return;
-
-  // Keep automatic notification prompts disabled during AdSense review.
-  const notificationPopupEnabled = false;
-  if (!notificationPopupEnabled) {
-    popup.classList.remove("is-open");
-    popup.hidden = true;
-    return;
-  }
+  if (!section || !button || !status || !isSecureContext ||
+      !("Notification" in window) || !("serviceWorker" in navigator) ||
+      !("PushManager" in window)) return;
 
   const say = message => { status.textContent = message; };
-  const closePopup = () => {
-    popup.classList.remove("is-open");
-    try { sessionStorage.setItem("sjaPushPopupDismissed", "1"); } catch (_) {}
-  };
-  const openPopup = () => popup.classList.add("is-open");
-
-  if ("Notification" in window && Notification.permission !== "granted") {
-    let dismissed = false;
-    try { dismissed = sessionStorage.getItem("sjaPushPopupDismissed") === "1"; } catch (_) {}
-    if (!dismissed) window.setTimeout(openPopup, 2500);
+  const sdkRoot = "https://www.gstatic.com/firebasejs/10.13.2/";
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timeout = setTimeout(() => finish(false), 12000);
+      function finish(ok) {
+        clearTimeout(timeout);
+        script.onload = script.onerror = null;
+        if (ok) resolve();
+        else { script.remove(); reject(new Error("Push dependency could not load")); }
+      }
+      script.onload = () => finish(true);
+      script.onerror = () => finish(false);
+      script.src = src;
+      document.head.append(script);
+    });
   }
 
-  closeBtn?.addEventListener("click", closePopup);
-  laterBtn?.addEventListener("click", closePopup);
-  popup.addEventListener("click", event => {
-    if (event.target === popup) closePopup();
-  });
-
   function waitUntilActive(registration) {
-    if (registration.active) return Promise.resolve(registration);
+    if (registration.active) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const worker = registration.installing || registration.waiting;
-      if (!worker) {
-        reject(new Error("Service Worker install nahi hua. Website root par firebase-messaging-sw.js file check karein."));
-        return;
-      }
-      const timeout = window.setTimeout(() => {
+      if (!worker) { reject(new Error("Missing service worker")); return; }
+      const timeout = setTimeout(() => finish(false), 15000);
+      function finish(ok) {
+        clearTimeout(timeout);
         worker.removeEventListener("statechange", onState);
-        reject(new Error("Service Worker activate hone mein timeout. Page reload karke dobara try karein."));
-      }, 20000);
+        if (ok) resolve(); else reject(new Error("Service worker not active"));
+      }
       function onState() {
-        if (registration.active || worker.state === "activated") {
-          window.clearTimeout(timeout);
-          worker.removeEventListener("statechange", onState);
-          if (registration.active) resolve(registration);
-          else reject(new Error("Service Worker active registration nahi mila. Page reload karke dobara try karein."));
-        } else if (worker.state === "redundant") {
-          window.clearTimeout(timeout);
-          worker.removeEventListener("statechange", onState);
-          reject(new Error("Service Worker install fail hua. firebase-messaging-sw.js file aur browser console check karein."));
-        }
+        if (registration.active?.state === "activated" || worker.state === "activated") finish(true);
+        else if (worker.state === "redundant") finish(false);
       }
       worker.addEventListener("statechange", onState);
       onState();
     });
   }
 
-  btn.addEventListener("click", async () => {
-    btn.disabled = true;
-    say("Notifications setup ho raha hai...");
-
+  button.addEventListener("click", async event => {
+    if (!event.isTrusted) return;
+    const blocked = "इस साइट की सूचनाएँ बंद हैं। ब्राउज़र की साइट सेटिंग में अनुमति दें, फिर यहाँ दबाएँ।";
+    button.disabled = true;
+    let subscribed = false;
     try {
+      // Call synchronously from the real click, before any network waits.
+      const permission = Notification.permission === "default"
+        ? await Notification.requestPermission() : Notification.permission;
+      if (permission === "denied") { say(blocked); return; }
+      if (permission !== "granted") { say("अलर्ट चालू नहीं किए गए। जब चाहें फिर से दबाएँ।"); return; }
+
+      say("अलर्ट चालू हो रहे हैं…");
       const cfg = window.SJA_CONFIG || {};
-      const fc = window.SJA_FIREBASE_CONFIG || {};
-
-      if (!window.isSecureContext || !("serviceWorker" in navigator) || !("Notification" in window)) {
-        throw new Error("Push notification ke liye HTTPS aur supported browser zaroori hai.");
-      }
       if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
-        throw new Error("Supabase config missing hai.");
+        throw new Error("Push database config unavailable");
       }
-      if (!window.firebase || !fc.projectId || !window.SJA_VAPID_PUBLIC_KEY) {
-        throw new Error("Firebase/VAPID public config missing hai.");
-      }
-
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        say("Permission allow nahi hui. Browser settings mein Notifications allow karein.");
+      if (!window.SJA_FIREBASE_CONFIG) await loadScript("/firebase-config.js?v=20261219-verified-project");
+      if (!window.firebase?.initializeApp) await loadScript(sdkRoot + "firebase-app-compat.js");
+      if (!window.firebase?.messaging) await loadScript(sdkRoot + "firebase-messaging-compat.js");
+      if (!await window.firebase.messaging.isSupported()) {
+        say("इस ब्राउज़र में नौकरी अलर्ट उपलब्ध नहीं हैं।");
         return;
       }
-
-      if (!firebase.apps.length) firebase.initializeApp(fc);
-
-      // Register from the domain root so the worker controls the whole site.
-      const swUrl = new URL("/firebase-messaging-sw.js", window.location.origin);
-      const registration = await navigator.serviceWorker.register(swUrl.href, {
+      const fc = window.SJA_FIREBASE_CONFIG;
+      if (!fc?.projectId || !window.SJA_VAPID_PUBLIC_KEY) throw new Error("Push config unavailable");
+      if (!window.firebase.apps.length) window.firebase.initializeApp(fc);
+      const registration = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
         scope: "/",
         updateViaCache: "none"
       });
-
-      // register() can resolve while the worker is still installing.
-      // Firebase getToken/PushManager requires an ACTIVE service worker.
       await waitUntilActive(registration);
-      const readyRegistration = await navigator.serviceWorker.ready;
-      const activeRegistration =
-        registration.active ? registration :
-        (readyRegistration && readyRegistration.active ? readyRegistration : null);
 
-      if (!activeRegistration || !activeRegistration.active) {
-        throw new Error("Active Service Worker nahi mila. Check karein: https://YOUR-DOMAIN/firebase-messaging-sw.js website root par open hona chahiye.");
-      }
-
-      const messaging = firebase.messaging();
-      const token = await messaging.getToken({
+      const token = await window.firebase.messaging().getToken({
         vapidKey: window.SJA_VAPID_PUBLIC_KEY,
-        serviceWorkerRegistration: activeRegistration
+        serviceWorkerRegistration: registration
       });
-
-      if (!token) throw new Error("Device token nahi mila. Browser notification permission aur Firebase VAPID key check karein.");
+      if (!token) throw new Error("Push token unavailable");
 
       const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-      const now = new Date().toISOString();
+      const { error } = await db.from("push_subscriptions").insert({ token });
+      if (error && error.code !== "23505") throw error;
 
-      // INSERT is intentional: public visitors have INSERT permission only.
-      const { error } = await db.from("push_subscriptions").insert({
-        token,
-        user_agent: navigator.userAgent,
-        enabled: true,
-        created_at: now,
-        updated_at: now
-      });
-
-      if (error) {
-        if (error.code === "23505") {
-          say("Ye device pehle se subscribed hai.");
-          btn.textContent = "✓ Already Subscribed";
-          return;
-        }
-        throw new Error("Device register nahi hua: " + error.message);
-      }
-
-      say("Notifications ON! Is device par Vacancy, Admit Card aur Result alerts milenge.");
-      btn.textContent = "✓ Notifications Enabled";
-      try { sessionStorage.setItem("sjaPushPopupDismissed", "1"); } catch (_) {}
-      window.setTimeout(() => popup.classList.remove("is-open"), 1800);
-    } catch (error) {
-      console.error("SJA push setup error:", error);
-      say(error && error.message ? error.message : "Notification setup nahi ho paya.");
+      subscribed = true;
+      button.textContent = "✓ नौकरी अलर्ट चालू हैं";
+      button.setAttribute("aria-label", "नौकरी अलर्ट चालू हैं");
+      say("इन्हें ब्राउज़र की साइट सेटिंग से बंद कर सकते हैं।");
+    } catch (_) {
+      say(Notification.permission === "denied" ? blocked : "अलर्ट चालू नहीं हो पाए। थोड़ी देर बाद फिर से दबाएँ।");
     } finally {
-      btn.disabled = false;
+      button.disabled = subscribed;
     }
   });
+
+  section.hidden = false;
 })();

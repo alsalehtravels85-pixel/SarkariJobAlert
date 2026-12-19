@@ -2,7 +2,7 @@
 // Public web config only. Never put service-account private keys in this file.
 window.SJA_FIREBASE_CONFIG = {
   apiKey: "AIzaSyCNc3P7587EOfMuwStAeB9dDy0ybk_1Jwc",
-  authDomain: "arkarijobalert-32102.firebaseapp.com",
+  authDomain: "sarkarijobalert-32102.firebaseapp.com",
   projectId: "sarkarijobalert-32102",
   storageBucket: "sarkarijobalert-32102.firebasestorage.app",
   messagingSenderId: "559517715385",
