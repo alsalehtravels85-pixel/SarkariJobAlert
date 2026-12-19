@@ -9,6 +9,31 @@
       !("PushManager" in window)) return;
 
   const say = message => { status.textContent = message; };
+  const subscriptionKey = "sjaJobAlertsOptedIn";
+  const optInLabel = button.textContent;
+  const optInAria = button.getAttribute("aria-label");
+  let subscribedHere = false;
+  let inFlight = false;
+
+  function syncOptIn() {
+    if (inFlight) return;
+    let saved = false;
+    try { saved = localStorage.getItem(subscriptionKey) === "1"; } catch (_) {}
+    if (Notification.permission !== "granted") {
+      if (saved) {
+        try { localStorage.removeItem(subscriptionKey); } catch (_) {}
+      }
+      if (subscribedHere || saved || section.hidden) {
+        button.textContent = optInLabel;
+        button.setAttribute("aria-label", optInAria);
+        button.disabled = false;
+        say("");
+      }
+      subscribedHere = false;
+    }
+    section.hidden = Notification.permission === "granted" && (subscribedHere || saved);
+  }
+
   const sdkRoot = "https://www.gstatic.com/firebasejs/10.13.2/";
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -48,8 +73,9 @@
   }
 
   button.addEventListener("click", async event => {
-    if (!event.isTrusted) return;
+    if (!event.isTrusted || inFlight || section.hidden) return;
     const blocked = "इस साइट की सूचनाएँ बंद हैं। ब्राउज़र की साइट सेटिंग में अनुमति दें, फिर यहाँ दबाएँ।";
+    inFlight = true;
     button.disabled = true;
     let subscribed = false;
     try {
@@ -91,15 +117,22 @@
       if (error && error.code !== "23505") throw error;
 
       subscribed = true;
+      subscribedHere = true;
+      try { localStorage.setItem(subscriptionKey, "1"); } catch (_) {}
       button.textContent = "✓ नौकरी अलर्ट चालू हैं";
       button.setAttribute("aria-label", "नौकरी अलर्ट चालू हैं");
       say("इन्हें ब्राउज़र की साइट सेटिंग से बंद कर सकते हैं।");
     } catch (_) {
       say(Notification.permission === "denied" ? blocked : "अलर्ट चालू नहीं हो पाए। थोड़ी देर बाद फिर से दबाएँ।");
     } finally {
+      inFlight = false;
       button.disabled = subscribed;
+      if (subscribed) setTimeout(syncOptIn, 1000);
     }
   });
 
-  section.hidden = false;
+  syncOptIn();
+  window.addEventListener("focus", syncOptIn);
+  window.addEventListener("pageshow", syncOptIn);
+  window.addEventListener("storage", event => { if (event.key === subscriptionKey) syncOptIn(); });
 })();
