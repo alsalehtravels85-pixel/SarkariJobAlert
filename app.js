@@ -865,116 +865,23 @@ function openSharedJobFromUrl() {
   // Cloudflare Pages serves index.html at the same URL and this opens its job.
   if (job) showDetails(jobId);
 }
-  function getJobShareData(id) {
+function getJobShareData(id) {
   const job = allJobs.find(item => String(item.id) === String(id));
   if (!job) return null;
-  const shareUrl = new URL(jobDetailPath(job), window.location.origin).toString();
-  const message = `${job.title}\n${job.department || ""}\nश्रेणी: ${{"Vacancy":"भर्ती","Latest Update":"महत्वपूर्ण अपडेट","Admit Card":"प्रवेश पत्र","Result":"परिणाम"}[displayCategory(job.category)] || displayCategory(job.category)}\nपूरी जानकारी: ${shareUrl}`;
-  return { job, title: job.title, text: message, url: shareUrl };
+  const mapped = window.SJA_JOB_URLS?.[String(job.id)];
+  const path = typeof mapped === "string" && /^\/jobs\/[a-z0-9-]+\.html$/i.test(mapped)
+    ? mapped : jobDetailPath(job);
+  const url = new URL(path, window.location.origin).toString();
+  return { title: job.title || "Sarkari Job Alert", url };
 }
 
-function posterText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-  const words = String(text || "").split(/\s+/);
-  let line = "", lines = [];
-  for (const word of words) {
-    const test = line ? line + " " + word : word;
-    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; }
-    else line = test;
-  }
-  if (line) lines.push(line);
-  if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/[.…]*$/, "…"); }
-  lines.forEach((item, i) => ctx.fillText(item, x, y + i * lineHeight));
-  return lines.length;
-}
-
-async function createJobSharePoster(job) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080; canvas.height = 1350;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Poster image could not be created.");
-  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
-  bg.addColorStop(0, "#062a52"); bg.addColorStop(.48, "#075ca8"); bg.addColorStop(1, "#082b55");
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
-  const glow = ctx.createRadialGradient(850, 130, 20, 850, 130, 650);
-  glow.addColorStop(0, "rgba(27,214,190,.28)"); glow.addColorStop(1, "rgba(27,214,190,0)");
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 780);
-  const rail = ctx.createLinearGradient(0, 0, 0, 1350);
-  rail.addColorStop(0, "#20c878"); rail.addColorStop(.5, "#20b8d1"); rail.addColorStop(1, "#7c5cff");
-  ctx.fillStyle = rail; ctx.fillRect(0, 0, 16, 1350); ctx.fillRect(1064, 0, 16, 1350);
-  ctx.strokeStyle = "rgba(255,255,255,.42)"; ctx.lineWidth = 3; ctx.strokeRect(38, 38, 1004, 1274);
-
-  // Very light repeated website watermark across the full poster.
-  ctx.save(); ctx.translate(540, 680); ctx.rotate(-Math.PI / 5);
-  ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.055)";
-  ctx.font = "bold 54px Arial";
-  for (let y = -900; y <= 900; y += 175) ctx.fillText("SARKARI-JOBALERT.COM", 0, y);
-  ctx.restore(); ctx.textAlign = "left";
-
-  ctx.fillStyle = "#fff"; ctx.font = "bold 48px Arial";
-  ctx.fillText("सरकारी नौकरी अलर्ट", 78, 112);
-  ctx.fillStyle = "#c8f7e8"; ctx.font = "bold 23px Arial";
-  ctx.fillText("सरकारी नौकरी के नवीनतम अपडेट", 80, 154);
-
-  const badge = ctx.createLinearGradient(0, 0, 360, 0);
-  badge.addColorStop(0, "#17c878"); badge.addColorStop(1, "#0b9eae");
-  ctx.fillStyle = badge; ctx.beginPath(); ctx.roundRect(78, 198, 330, 62, 18); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.font = "bold 26px Arial";
-  ctx.fillText(String(displayCategory(job.category) || "VACANCY").toUpperCase(), 101, 239);
-
-  ctx.fillStyle = "#fff"; ctx.font = "bold 57px Arial";
-  const titleLines = posterText(ctx, job.title || "सरकारी नौकरी अपडेट", 80, 350, 920, 68, 3);
-  const deptY = 350 + titleLines * 68 + 20;
-  ctx.fillStyle = "#cceaff"; ctx.font = "bold 29px Arial";
-  posterText(ctx, job.department || "संबंधित विभाग", 82, deptY, 915, 38, 2);
-
-  const rows = [
-    ["कुल रिक्त पद", job.vacancies || "अधिसूचना के अनुसार"],
-    ["अंतिम तारीख", formatDate(job.last_date) || "अधिसूचना देखें"],
-    ["योग्यता", job.qualification || "अधिसूचना के अनुसार"],
-    ["आयु सीमा", job.age_limit || "अधिसूचना के अनुसार"],
-    ["आवेदन शुल्क", job.fees || job.application_fee || "अधिसूचना देखें"]
-  ];
-  let y = Math.max(550, deptY + 95);
-  rows.forEach((pair, i) => {
-    const rowY = y + i * 124;
-    const grad = ctx.createLinearGradient(78, rowY, 1002, rowY + 100);
-    grad.addColorStop(0, i % 2 ? "rgba(20,190,190,.28)" : "rgba(60,120,255,.30)");
-    grad.addColorStop(1, "rgba(255,255,255,.12)");
-    ctx.fillStyle = grad; ctx.beginPath(); ctx.roundRect(78, rowY, 924, 104, 17); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = "#b8f4df"; ctx.font = "bold 22px Arial"; ctx.fillText(pair[0], 105, rowY + 37);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 30px Arial";
-    let value = String(pair[1]); while (ctx.measureText(value).width > 650 && value.length > 12) value = value.slice(0, -3) + "…";
-    ctx.fillText(value, 105, rowY + 78);
-  });
-
-  const footerY = Math.min(1225, y + rows.length * 124 + 22);
-  ctx.fillStyle = "#d4f5ff"; ctx.font = "bold 25px Arial";
-  ctx.fillText("आधिकारिक अधिसूचना और आवेदन लिंक", 80, footerY);
-  ctx.fillStyle = "#fff"; ctx.font = "bold 30px Arial";
-  ctx.fillText("SARKARI-JOBALERT.COM", 80, footerY + 48);
-  ctx.fillStyle = "#c9e8ff"; ctx.font = "20px Arial";
-  ctx.fillText("आधिकारिक अधिसूचना पढ़ने के बाद ही आवेदन करें।", 80, footerY + 84);
-
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Poster export failed.");
-  const safe = String(job.title || "Job").replace(/[^a-z0-9]+/gi, "-").slice(0, 45);
-  return new File([blob], `SarkariJobAlert-${safe}.png`, { type: "image/png" });
-}
-
-async function shareJobImage(data) {
-  const file = await createJobSharePoster(data.job);
-  const shareData = { title: data.title || "Sarkari Job Alert", text: data.text, files: [file] };
-  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    await navigator.share(shareData);
+async function shareJobLink({ title, url }) {
+  if (navigator.share) {
+    // Share the canonical URL, not an attachment: the destination app can fetch its card.
+    await navigator.share({ title, url });
     return;
   }
-  const blobUrl = URL.createObjectURL(file);
-  const a = document.createElement("a"); a.href = blobUrl; a.download = file.name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
-  if (navigator.share) await navigator.share({ title: data.title, text: data.text, url: data.url });
-  else window.open("https://wa.me/?text=" + encodeURIComponent(data.text), "_blank", "noopener,noreferrer");
+  window.open("https://wa.me/?text=" + encodeURIComponent(title + "\n" + url), "_blank", "noopener,noreferrer");
 }
 
 document.addEventListener("click", async event => {
@@ -985,11 +892,11 @@ document.addEventListener("click", async event => {
     const original = shareButton.textContent;
     shareButton.disabled = true;
     shareButton.textContent = "तैयार हो रहा है…";
-    try { await shareJobImage(data); }
+    try { await shareJobLink(data); }
     catch (error) {
       if (error?.name !== "AbortError") {
         console.error("Job share failed:", error);
-        alert("पोस्टर साझा नहीं हो सका। कृपया दोबारा कोशिश करें।");
+        alert("पोस्ट का लिंक साझा नहीं हो सका। कृपया दोबारा कोशिश करें।");
       }
     } finally {
       shareButton.disabled = false;
