@@ -287,6 +287,17 @@
   </style>
 
 <style>
+/* Raised text only; preserve the wordmark's dimensions, colors and link. */
+.topbar > .brand .brand-copy{text-shadow:0 1px 0 #b3d1f1,0 2px 0 #6e99c9,0 3px 0 #254b7f,1px 4px 4px rgba(4,22,67,.50)}
+.topbar > .brand .brand-copy .brand-accent{text-shadow:0 1px 0 #cdaa1f,0 2px 0 #99720e,0 3px 0 #634807,1px 4px 4px rgba(4,22,67,.50)}
+.topbar > .brand .brand-copy small{text-shadow:none}
+@media(max-width:760px){.topbar > .brand .brand-copy{text-shadow:0 1px 0 #8eb8e8,0 2px 0 #315b94,1px 2px 3px rgba(4,22,67,.45)}.topbar > .brand .brand-copy .brand-accent{text-shadow:0 1px 0 #b58c17,0 2px 0 #70530a,1px 2px 3px rgba(4,22,67,.45)}}
+/* Header menu: raised surfaces only, with the same links, spacing and dimensions. */
+.topbar > .main-nav .nav-link{background:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.04) 43%,rgba(0,0,0,.10) 44%,rgba(0,0,0,.17) 100%),linear-gradient(125deg,#1554a8,#0a3a87);color:#fff;text-shadow:0 1px 1px rgba(0,20,65,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -3px 0 rgba(0,20,66,.37),0 1px 2px rgba(0,20,60,.20)}
+.topbar > .main-nav .nav-link:hover{background:linear-gradient(180deg,rgba(255,255,255,.23),rgba(255,255,255,0) 47%,rgba(0,0,0,.13) 48%,rgba(0,0,0,.20)),linear-gradient(125deg,#1f6ac5,#1050a3);color:#fff}
+.topbar > .main-nav .nav-link.active,.topbar > .main-nav .nav-link.nav-working-active{background:linear-gradient(180deg,#fff 0%,#e7efff 47%,#ccdefa 48%,#bed3f3 100%)!important;color:#1746a2!important;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(46,86,148,.28),0 1px 2px rgba(0,20,60,.20)}
+.topbar > .main-nav .nav-link:active{box-shadow:inset 0 1px 4px rgba(0,20,66,.38)}
+.topbar > .main-nav .nav-link:focus-visible{outline:2px solid #ffd23f;outline-offset:-2px}
 /* Compact install shortcut; keep the existing header layout intact. */
 #installAppBtn.sja-install-compact{min-height:34px!important;height:34px!important;min-width:0!important;padding:5px 9px 7px!important;font-size:11px!important;font-weight:800!important;line-height:1!important;border-radius:9px!important;white-space:nowrap;gap:5px;background:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 43%,rgba(0,0,0,.10) 44%,rgba(0,0,0,.18) 100%),linear-gradient(110deg,#047857,#0369a1);border:1px solid #a4dece;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(3,39,58,.38),0 2px 0 #06435a,0 3px 7px rgba(2,61,79,.24)}
 #installAppBtn.sja-install-compact:hover{background:linear-gradient(180deg,rgba(255,255,255,.23) 0%,rgba(255,255,255,.06) 43%,rgba(0,0,0,.10) 44%,rgba(0,0,0,.18) 100%),linear-gradient(110deg,#047857,#0369a1);color:#fff}
