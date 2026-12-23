@@ -262,12 +262,19 @@
   .sja-push-optin button:hover:not(:disabled){background:#153c80}
   .sja-push-optin button:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
   .sja-push-optin button:disabled{opacity:.75;cursor:default}
-  /* Short, gentle opt-in cue; no layout shift or flashing text. */
-  @keyframes sjaPushGlow{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}45%{box-shadow:0 0 0 4px rgba(37,99,235,.22),0 3px 12px rgba(37,99,235,.28)}}
+  /* Repeating size pulse, with user-controlled pause and reduced-motion support. */
+  .sja-push-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:none;padding:3px 5px;max-width:100%}
+  .sja-push-optin #enableJobNotifications{box-shadow:0 2px 8px rgba(30,64,175,.22);transform-origin:center}
+  .sja-push-optin .sja-push-motion-toggle{display:none;min-height:28px;width:28px;flex:none;padding:0;border:1px solid #b7d2f4;border-radius:7px;background:#fff;color:#173e89;font-size:13px;line-height:1;align-items:center;justify-content:center}
+  .sja-push-optin .sja-push-motion-toggle:hover{background:#dcecff}
+  @keyframes sjaPushGlow{0%,100%{transform:scale(.96);box-shadow:0 2px 8px rgba(30,64,175,.25)}50%{transform:scale(1.12);box-shadow:0 0 0 4px rgba(37,99,235,.30),0 4px 14px rgba(30,64,175,.35)}}
   @keyframes sjaPushBell{0%,65%,100%{transform:rotate(0)}12%{transform:rotate(-12deg)}24%{transform:rotate(12deg)}36%{transform:rotate(-7deg)}48%{transform:rotate(5deg)}}
   @media(prefers-reduced-motion:no-preference){
-    .sja-push-optin:not([hidden]) #enableJobNotifications:not(:disabled){animation:sjaPushGlow 2.2s ease-in-out 2}
-    .sja-push-optin:not([hidden]) .sja-push-bell{transform-origin:50% 20%;animation:sjaPushBell 2.2s ease-in-out 2}
+    .sja-push-optin:not([hidden]):not([data-motion-paused]) #enableJobNotifications:not(:disabled){animation:sjaPushGlow 1.65s ease-in-out 3}
+    .sja-push-optin.sja-push-motion-ready:not([hidden]):not([data-motion-paused]) #enableJobNotifications:not(:disabled){animation-iteration-count:infinite}
+    .sja-push-optin.sja-push-motion-ready .sja-push-motion-toggle{display:inline-flex}
+    .sja-push-optin:not([hidden]):not([data-motion-paused]) .sja-push-bell{transform-origin:50% 20%;animation:sjaPushBell 2.2s ease-in-out 2}
+    .sja-push-optin #enableJobNotifications:hover,.sja-push-optin #enableJobNotifications:focus-visible{animation-play-state:paused}
   }
   #pushNotificationStatus{flex:1 0 100%;font-size:.82rem;color:#465772;line-height:1.45}
   #pushNotificationStatus:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -479,9 +486,18 @@
           <span class="sja-push-bell" aria-hidden="true">🔔</span>
           <div><span class="sja-push-lead">नई भर्ती की खबर सीधे फ़ोन पर</span><span class="sja-push-caption">भर्ती, एडमिट कार्ड और रिज़ल्ट के लिए</span></div>
         </div>
+        <div class="sja-push-actions">
         <button type="button" id="enableJobNotifications" aria-label="नई भर्ती, प्रवेश पत्र और परिणाम के अलर्ट चालू करें">अलर्ट चालू करें</button>
+          <button type="button" class="sja-push-motion-toggle" id="pauseJobAlertMotion" aria-label="बटन की एनीमेशन रोकें" title="एनीमेशन रोकें">Ⅱ</button>
+        </div>
         <span id="pushNotificationStatus" role="status" aria-live="polite"></span>
       </div>
+      <script>
+      (()=>{const bar=document.getElementById("jobNotificationsOptIn"), toggle=document.getElementById("pauseJobAlertMotion");
+      if(!bar||!toggle)return;let paused=false;try{paused=localStorage.getItem("sjaAlertMotionPaused")==="1"}catch(_){}
+      const render=()=>{bar.toggleAttribute("data-motion-paused",paused);toggle.textContent=paused?"▶":"Ⅱ";const label=paused?"एनीमेशन चालू करें":"एनीमेशन रोकें";toggle.setAttribute("aria-label",label);toggle.title=label};
+      render();bar.classList.add("sja-push-motion-ready");toggle.addEventListener("click",()=>{paused=!paused;try{localStorage.setItem("sjaAlertMotionPaused",paused?"1":"0")}catch(_){}render()})})();
+      </script>
       <div class="job-grid" id="jobGrid" aria-live="polite">
         <!-- SJA_HOME_JOBS_START -->
 <article class="job-card"><div class="card-top"><span class="tag">Latest Update</span><span class="status-tag">विवरण देखें</span></div><h3><a class="job-title-link" href="/jobs/up-cm-kamal-yojana-2026-eligibility-benefits-and-csc-application-detai-9aee2917-5b3e-45df-9859-f8a885ddce62.html">UP CM Kamal Yojana 2026 – Eligibility, Benefits and CSC Application Details</a></h3><p class="department">उत्तर प्रदेश सरकार</p><div class="card-meta"><div class="meta-item"><small>सूचना की तारीख</small><strong>11 दिसंबर 2026</strong></div></div><p class="home-card-excerpt">23 दिसंबर 2026 का अपडेट: कमल योजना की ₹10,000 की पहली किस्त जारी होने के बाद पीएफएमएस (PFMS) पर लाभार्थी सत्यापन और भुगतान स्थिति जांचने का लिंक नीचे दिया गया है। कुछ मामलों में तकनीकी त्रुटि के कारण रिकॉर्ड अस्वीकृत दिखाई देने की खबर है।</p><div class="card-actions"><a class="details-btn" href="/jobs/up-cm-kamal-yojana-2026-eligibility-benefits-and-csc-application-detai-9aee2917-5b3e-45df-9859-f8a885ddce62.html">पूरी जानकारी पढ़ें</a><a class="apply-btn" href="https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2353059&amp;lang=2&amp;reg=48" rel="nofollow noopener">आधिकारिक लिंक ↗</a></div></article>
