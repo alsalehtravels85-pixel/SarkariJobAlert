@@ -264,10 +264,11 @@
   .sja-push-optin button:disabled{opacity:.75;cursor:default}
   /* Repeating size pulse, with user-controlled pause and reduced-motion support. */
   .sja-push-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:none;padding:3px 5px;max-width:100%}
-  .sja-push-optin #enableJobNotifications{box-shadow:0 2px 8px rgba(30,64,175,.22);transform-origin:center}
+  .sja-push-optin #enableJobNotifications{background:linear-gradient(105deg,#1751a7 0%,#713bb2 100%);border-color:#364793;box-shadow:0 2px 8px rgba(30,64,175,.22);transform-origin:center}
+  .sja-push-optin #enableJobNotifications:hover:not(:disabled){background:linear-gradient(105deg,#12458f,#5e2d98)}
   .sja-push-optin .sja-push-motion-toggle{display:none;min-height:28px;width:28px;flex:none;padding:0;border:1px solid #b7d2f4;border-radius:7px;background:#fff;color:#173e89;font-size:13px;line-height:1;align-items:center;justify-content:center}
   .sja-push-optin .sja-push-motion-toggle:hover{background:#dcecff}
-  @keyframes sjaPushGlow{0%,100%{transform:scale(.96);box-shadow:0 2px 8px rgba(30,64,175,.25)}50%{transform:scale(1.12);box-shadow:0 0 0 4px rgba(37,99,235,.30),0 4px 14px rgba(30,64,175,.35)}}
+  @keyframes sjaPushGlow{0%,100%{transform:scale(.96);box-shadow:0 2px 8px rgba(30,64,175,.25)}50%{transform:scale(1.10);box-shadow:0 0 0 4px rgba(37,99,235,.30),0 4px 14px rgba(30,64,175,.35)}}
   @keyframes sjaPushBell{0%,65%,100%{transform:rotate(0)}12%{transform:rotate(-12deg)}24%{transform:rotate(12deg)}36%{transform:rotate(-7deg)}48%{transform:rotate(5deg)}}
   @media(prefers-reduced-motion:no-preference){
     .sja-push-optin:not([hidden]):not([data-motion-paused]) #enableJobNotifications:not(:disabled){animation:sjaPushGlow 1.65s ease-in-out 3}
