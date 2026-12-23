@@ -72,6 +72,7 @@
     #updates .sja-listing-ticker .sja-news-window{min-width:0;margin:0;padding:0 8px;border:0;border-radius:0;background:transparent;box-shadow:none}
     #updates .sja-listing-ticker .sja-news-track a,#updates .sja-listing-ticker .sja-news-track span{font-size:12px}
     #updates .sja-listing-ticker .sja-news-track{animation-duration:17s}
+    @media(max-width:760px){#updates .sja-listing-ticker .sja-news-track{animation-duration:12s}}
     #updates .sja-listing-ticker:focus-within .sja-news-track{animation-play-state:paused}
     @media(prefers-reduced-motion:reduce){#updates .sja-listing-ticker .sja-news-track,#updates .sja-listing-ticker .sja-live-badge i{animation:none}}
     .hero .hero-quick-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,420px);gap:5px}
@@ -265,16 +266,17 @@
   .sja-push-optin button:disabled{opacity:.75;cursor:default}
   /* Repeating size pulse, with user-controlled pause and reduced-motion support. */
   .sja-push-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:none;padding:3px 5px;max-width:100%}
-  .sja-push-optin #enableJobNotifications{background:linear-gradient(105deg,#1751a7 0%,#713bb2 100%);border-color:#364793;box-shadow:0 2px 8px rgba(30,64,175,.22);transform-origin:center}
-  .sja-push-optin #enableJobNotifications:hover:not(:disabled){background:linear-gradient(105deg,#12458f,#5e2d98)}
-  .sja-push-optin .sja-push-motion-toggle{display:none;min-height:28px;width:28px;flex:none;padding:0;border:1px solid #b7d2f4;border-radius:7px;background:#fff;color:#173e89;font-size:13px;line-height:1;align-items:center;justify-content:center}
-  .sja-push-optin .sja-push-motion-toggle:hover{background:#dcecff}
-  @keyframes sjaPushGlow{0%,100%{transform:scale(.96);box-shadow:0 2px 8px rgba(30,64,175,.25)}50%{transform:scale(1.10);box-shadow:0 0 0 4px rgba(37,99,235,.30),0 4px 14px rgba(30,64,175,.35)}}
+  .sja-push-optin #enableJobNotifications{box-sizing:border-box;display:grid;place-items:center;text-align:center;white-space:normal;width:116px;height:78px;min-height:44px;padding:10px 26px 23px;border:0;border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2082%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%22.85%22%3E%3Cstop%20stop-color%3D%22%231751a7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23713bb2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M60%2078C50%2070%203%2045%203%2025C3%209%2016%202%2031%202C43%202%2053%209%2060%2019C67%209%2077%202%2089%202C104%202%20117%209%20117%2025C117%2045%2070%2070%2060%2078Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23364793%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;font-size:.82rem;font-weight:800;line-height:1.1;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(30,64,175,.28));transform-origin:center}
+  .sja-push-optin #enableJobNotifications:hover:not(:disabled){filter:brightness(1.08) drop-shadow(0 3px 5px rgba(30,64,175,.32))}
+  @media(max-width:540px){.sja-push-optin #enableJobNotifications{width:108px;height:73px;padding:9px 23px 21px;font-size:.76rem}}
+  .sja-push-optin .sja-push-bell{min-height:0;padding:0;border:0;background:#dcecff;color:#153558;font-size:1rem;line-height:1}
+  .sja-push-optin .sja-push-bell:hover:not(:disabled){background:#c9e1ff}
+  .sja-push-optin .sja-push-bell:disabled{opacity:1;cursor:default}
+  @keyframes sjaPushGlow{0%,100%{transform:scale(.96);filter:drop-shadow(0 2px 4px rgba(30,64,175,.25))}50%{transform:scale(1.10);filter:drop-shadow(0 3px 9px rgba(37,99,235,.45))}}
   @keyframes sjaPushBell{0%,65%,100%{transform:rotate(0)}12%{transform:rotate(-12deg)}24%{transform:rotate(12deg)}36%{transform:rotate(-7deg)}48%{transform:rotate(5deg)}}
   @media(prefers-reduced-motion:no-preference){
     .sja-push-optin:not([hidden]):not([data-motion-paused]) #enableJobNotifications:not(:disabled){animation:sjaPushGlow 1.65s ease-in-out 3}
     .sja-push-optin.sja-push-motion-ready:not([hidden]):not([data-motion-paused]) #enableJobNotifications:not(:disabled){animation-iteration-count:infinite}
-    .sja-push-optin.sja-push-motion-ready .sja-push-motion-toggle{display:inline-flex}
     .sja-push-optin:not([hidden]):not([data-motion-paused]) .sja-push-bell{transform-origin:50% 20%;animation:sjaPushBell 2.2s ease-in-out 2}
     .sja-push-optin #enableJobNotifications:hover,.sja-push-optin #enableJobNotifications:focus-visible{animation-play-state:paused}
   }
@@ -485,20 +487,19 @@
       </section>
       <div class="sja-push-optin" id="jobNotificationsOptIn" hidden>
         <div class="sja-push-copy">
-          <span class="sja-push-bell" aria-hidden="true">🔔</span>
+          <button type="button" class="sja-push-bell" id="pauseJobAlertMotion" aria-label="बटन की एनीमेशन रोकें" title="एनीमेशन रोकें" aria-pressed="false">🔔</button>
           <div><span class="sja-push-lead">नई भर्ती की खबर सीधे फ़ोन पर</span><span class="sja-push-caption">भर्ती, एडमिट कार्ड और रिज़ल्ट के लिए</span></div>
         </div>
         <div class="sja-push-actions">
         <button type="button" id="enableJobNotifications" aria-label="नई भर्ती, प्रवेश पत्र और परिणाम के अलर्ट चालू करें">अलर्ट चालू करें</button>
-          <button type="button" class="sja-push-motion-toggle" id="pauseJobAlertMotion" aria-label="बटन की एनीमेशन रोकें" title="एनीमेशन रोकें">Ⅱ</button>
         </div>
         <span id="pushNotificationStatus" role="status" aria-live="polite"></span>
       </div>
       <script>
       (()=>{const bar=document.getElementById("jobNotificationsOptIn"), toggle=document.getElementById("pauseJobAlertMotion");
       if(!bar||!toggle)return;let paused=false;try{paused=localStorage.getItem("sjaAlertMotionPaused")==="1"}catch(_){}
-      const render=()=>{bar.toggleAttribute("data-motion-paused",paused);toggle.textContent=paused?"▶":"Ⅱ";const label=paused?"एनीमेशन चालू करें":"एनीमेशन रोकें";toggle.setAttribute("aria-label",label);toggle.title=label};
-      render();bar.classList.add("sja-push-motion-ready");toggle.addEventListener("click",()=>{paused=!paused;try{localStorage.setItem("sjaAlertMotionPaused",paused?"1":"0")}catch(_){}render()})})();
+      const render=()=>{bar.toggleAttribute("data-motion-paused",paused);toggle.setAttribute("aria-pressed",String(paused));const label=paused?"एनीमेशन चालू करें":"एनीमेशन रोकें";toggle.setAttribute("aria-label",label);toggle.title=label};
+      render();if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){toggle.disabled=true;toggle.title="एनीमेशन बंद है";toggle.setAttribute("aria-label","एनीमेशन बंद है")}bar.classList.add("sja-push-motion-ready");toggle.addEventListener("click",()=>{paused=!paused;try{localStorage.setItem("sjaAlertMotionPaused",paused?"1":"0")}catch(_){}render()})})();
       </script>
       <div class="job-grid" id="jobGrid" aria-live="polite">
         <!-- SJA_HOME_JOBS_START -->
