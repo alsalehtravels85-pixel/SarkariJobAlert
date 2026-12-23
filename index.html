@@ -254,7 +254,7 @@
   <script defer src="app.js?v=20261221-post-share-link"></script>
   <script defer src="/push-client.js?v=20261219-hide-subscribed"></script>
   <style>
-  .sja-push-optin{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:8px 0 12px;padding:7px 9px;border:1px solid #b7d2f4;border-radius:12px;background:linear-gradient(105deg,#f0f7ff,#f5f5ff);color:#153558}
+  .sja-push-optin{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:6px 0 9px;padding:4px 9px;border:1px solid #b7d2f4;border-radius:12px;background:linear-gradient(105deg,#f0f7ff,#f5f5ff);color:#153558}
   .sja-push-optin[hidden]{display:none}
   .sja-push-copy{display:flex;align-items:center;flex:1 1 260px;min-width:0;gap:8px}
   .sja-push-bell{display:grid;place-items:center;flex:none;width:33px;height:33px;border-radius:9px;background:#dcecff;font-size:1rem}
@@ -265,10 +265,10 @@
   .sja-push-optin button:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
   .sja-push-optin button:disabled{opacity:.75;cursor:default}
   /* Repeating size pulse, with user-controlled pause and reduced-motion support. */
-  .sja-push-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:none;padding:3px 5px;max-width:100%}
-  .sja-push-optin #enableJobNotifications{box-sizing:border-box;display:grid;place-items:center;text-align:center;white-space:normal;width:116px;height:78px;min-height:44px;padding:10px 26px 23px;border:0;border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2082%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%22.85%22%3E%3Cstop%20stop-color%3D%22%231751a7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23713bb2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M60%2078C50%2070%203%2045%203%2025C3%209%2016%202%2031%202C43%202%2053%209%2060%2019C67%209%2077%202%2089%202C104%202%20117%209%20117%2025C117%2045%2070%2070%2060%2078Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23364793%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;font-size:.82rem;font-weight:800;line-height:1.1;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(30,64,175,.28));transform-origin:center}
+  .sja-push-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:none;padding:0 5px;max-width:100%}
+  .sja-push-optin #enableJobNotifications{box-sizing:border-box;display:grid;place-items:center;text-align:center;white-space:normal;width:102px;height:54px;min-height:44px;padding:4px 21px 13px;border:0;border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%2082%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%22.85%22%3E%3Cstop%20stop-color%3D%22%231751a7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23713bb2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M60%2078C50%2070%203%2045%203%2025C3%209%2016%202%2031%202C43%202%2053%209%2060%2019C67%209%2077%202%2089%202C104%202%20117%209%20117%2025C117%2045%2070%2070%2060%2078Z%22%20fill%3D%22url(%23g)%22%20stroke%3D%22%23364793%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;font-size:.72rem;font-weight:800;line-height:1.1;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(30,64,175,.28));transform-origin:center}
   .sja-push-optin #enableJobNotifications:hover:not(:disabled){filter:brightness(1.08) drop-shadow(0 3px 5px rgba(30,64,175,.32))}
-  @media(max-width:540px){.sja-push-optin #enableJobNotifications{width:108px;height:73px;padding:9px 23px 21px;font-size:.76rem}}
+  @media(max-width:540px){.sja-push-optin #enableJobNotifications{width:98px;height:51px;padding:3px 19px 12px;font-size:.71rem}}
   .sja-push-optin .sja-push-bell{min-height:0;padding:0;border:0;background:#dcecff;color:#153558;font-size:1rem;line-height:1}
   .sja-push-optin .sja-push-bell:hover:not(:disabled){background:#c9e1ff}
   .sja-push-optin .sja-push-bell:disabled{opacity:1;cursor:default}
@@ -287,7 +287,10 @@
 
 <style>
 /* Compact install shortcut; keep the existing header layout intact. */
-#installAppBtn.sja-install-compact{min-height:26px!important;height:26px!important;min-width:0!important;padding:3px 8px!important;font-size:10px!important;line-height:1!important;border-radius:8px!important;white-space:nowrap}
+#installAppBtn.sja-install-compact{min-height:34px!important;height:34px!important;min-width:0!important;padding:5px 9px!important;font-size:11px!important;font-weight:800!important;line-height:1!important;border-radius:9px!important;white-space:nowrap;gap:5px;background:linear-gradient(110deg,#047857,#0369a1);border:1px solid #c6f2e0;color:#fff;box-shadow:0 2px 7px rgba(2,61,79,.22)}
+#installAppBtn.sja-install-compact:hover{background:linear-gradient(110deg,#04664a,#075985);color:#fff}
+#installAppBtn.sja-install-compact svg{width:15px;height:15px;flex:none}
+@media(max-width:760px){#installAppBtn.sja-install-compact{min-height:31px!important;height:31px!important;padding:4px 7px!important;font-size:10px!important;gap:4px}}
 
     /* Compact student tools banner */
     .student-tool-poster{max-width:960px!important;margin:16px auto!important;padding:10px 16px!important;min-height:unset!important;gap:12px!important;border-radius:14px!important}
@@ -423,7 +426,7 @@
       <button class="nav-link" type="button" data-category="School & Exam Guide"><span>📚</span>स्कूल व परीक्षा मार्गदर्शिका</button>
     </nav>
     <div class="header-actions">
-      <button class="admin-open sja-install-compact" id="installAppBtn" type="button" hidden aria-label="Install App" title="Install App">Install App</button>
+      <button class="admin-open sja-install-compact" id="installAppBtn" type="button" hidden aria-label="ऐप इंस्टॉल करें" title="ऐप इंस्टॉल करें"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M10 18h4"/></svg><span>ऐप इंस्टॉल करें</span></button>
     </div>
   </header>
 
