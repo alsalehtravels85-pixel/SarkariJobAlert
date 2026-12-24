@@ -336,8 +336,79 @@ def category_label(value):
     return labels.get(str(value or "").strip().lower(), "महत्वपूर्ण अपडेट")
 
 
+
+# Related article links are for users as well as crawlers; require both the same
+# recruiting body and a meaningful shared topic, never a generic keyword match.
+RELATED_COMMON_WORDS = frozenset("""
+    recruitment vacancy vacancies result results admit card call letter online form
+    application apply update latest date dates notice notification exam examination
+    answer key score marks cut off cutoff merit list selection selected final provisional
+    posts post declared shortlisted download released out phase stage paper official
+    details revised schedule status important government sarkari job alert
+    main mains preliminary prelims open extended last time assistant
+    up and for with from till until by to of on in new official final revised check
+    january february march april may june july august september october november december
+    jan feb mar apr jun jul aug sep sept oct nov dec ii iii iv vi vii viii ix xi xii xiii xiv xv xvi xvii
+    ibps crp ssc upsc uppsc upsssc upessc dsssb psc police kerala rrc rrb bank
+    level tier scale board department commission officer nominated provisionally programme supplementary
+""".split())
+
+
+def related_title_tokens(row):
+    words = set(re.findall(r"[a-z][a-z0-9]{1,}", str(row.get("title") or "").lower()))
+    department_words = set(re.findall(r"[a-z][a-z0-9]{1,}", str(row.get("department") or "").lower()))
+    return words - RELATED_COMMON_WORDS - department_words
+
+
+def related_job_rows(row, rows, limit=3, same_department_only=False):
+    department = re.sub(r"\W+", "", str(row.get("department") or "").lower())
+    tokens = related_title_tokens(row)
+    if not department or (not tokens and not same_department_only):
+        return []
+    ranked = []
+    for candidate in public_rows(rows):
+        if candidate["id"] == row.get("id"):
+            continue
+        if re.sub(r"\W+", "", str(candidate.get("department") or "").lower()) != department:
+            continue
+        deadline = iso_date(candidate.get("last_date"))
+        if deadline and deadline < TODAY.isoformat():
+            continue
+        exam_date = iso_date(candidate.get("exam_date"))
+        if str(candidate.get("category") or "").lower() == "admit card" and exam_date and exam_date < TODAY.isoformat():
+            continue
+        source_year = re.search(r"\b20\d{2}\b", str(row.get("title") or ""))
+        target_year = re.search(r"\b20\d{2}\b", str(candidate.get("title") or ""))
+        if source_year and target_year and source_year.group() != target_year.group():
+            continue
+        shared = tokens & related_title_tokens(candidate)
+        if not shared and not same_department_only:
+            continue
+        # Prefer the most specific overlapping title. Use the existing order
+        # for equal scores (the publisher supplies newest published rows first).
+        ranked.append((len(shared), candidate))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    return [candidate for _, candidate in ranked[:limit]]
+
+
+def render_related_jobs(row, rows):
+    related = related_job_rows(row, rows)
+    heading = "संबंधित भर्ती और परीक्षा अपडेट"
+    if not related:
+        related = related_job_rows(row, rows, same_department_only=True)
+        heading = "इसी विभाग की अन्य अपडेट"
+    if not related:
+        return ""
+    items = "\n".join(
+        f'<li><a href="{esc(job_path(other, rows))}">{esc(other.get("title"))}</a></li>'
+        for other in related
+    )
+    return '<section class="related-jobs" aria-labelledby="related-jobs-heading"><h2 id="related-jobs-heading">' + esc(heading) + "</h2><ul>" + items + "</ul></section>"
+
+
 def render_page(row, rows=None):
     rows = rows or [row]
+    related_html = render_related_jobs(row, rows)
     title = str(row.get("title") or "सरकारी अपडेट").strip()
     category = category_label(row.get("category"))
     description = description_for(row)
@@ -382,6 +453,7 @@ table{{width:100%;border-collapse:collapse;margin:18px 0}}th,td{{padding:12px 10
 h2{{font-size:20px;margin-top:26px}}.description{{white-space:pre-line;overflow-wrap:anywhere;color:#334155}}
 .actions{{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}}.action{{display:inline-block;background:#075bd9;color:white;text-decoration:none;padding:10px 15px;border-radius:10px;font-weight:800;font-size:14px}}
 .note{{background:#f1f7ff;border:1px solid #d8e8ff;border-radius:12px;padding:13px;color:#40536f;font-size:13px;margin-top:20px}}
+.related-jobs{{margin-top:20px;border-top:1px solid #dce7f8;padding-top:6px}}.related-jobs h2{{margin:12px 0 8px}}.related-jobs ul{{padding-left:20px;margin:0}}.related-jobs li{{margin:6px 0;overflow-wrap:anywhere}}.related-jobs a{{color:#075bd9;text-underline-offset:2px}}
 footer{{padding:20px 16px;text-align:center;color:#64748b;font-size:13px}}footer a{{color:#075bd9;margin:0 7px}}
 @media(max-width:560px){{th{{width:40%}}th,td{{padding:10px 7px;font-size:13px}}}}
 </style>
@@ -401,6 +473,7 @@ window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayM
 <h2>पूरी जानकारी</h2><div class="description">{description_html}</div>
 <div class="actions">{link_html}</div>
 <div class="note">महत्वपूर्ण: आवेदन करने या परिणाम संबंधी अगला कदम उठाने से पहले संबंधित विभाग की आधिकारिक वेबसाइट और मूल अधिसूचना से सभी तारीखों, पात्रता, शुल्क तथा लिंक की पुष्टि करें। Sarkari Job Alert एक स्वतंत्र सूचना वेबसाइट है, सरकारी विभाग नहीं।</div>
+{related_html}
 </article></main>
 <footer><a href="{BASE}/">होम</a><a href="{BASE}/about.html">हमारे बारे में</a><a href="{BASE}/contact.html">संपर्क</a><a href="{BASE}/privacy.html">गोपनीयता नीति</a><a href="{BASE}/disclaimer.html">अस्वीकरण</a><a href="{BASE}/editorial-policy.html">संपादकीय नीति</a><p>© Sarkari Job Alert</p></footer>
 </body></html>"""
