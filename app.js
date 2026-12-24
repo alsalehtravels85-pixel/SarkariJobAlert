@@ -872,16 +872,41 @@ function getJobShareData(id) {
   const path = typeof mapped === "string" && /^\/jobs\/[a-z0-9-]+\.html$/i.test(mapped)
     ? mapped : jobDetailPath(job);
   const url = new URL(path, window.location.origin).toString();
-  return { title: job.title || "Sarkari Job Alert", url };
+  const title = String(job.title || "Sarkari Job Alert").replace(/\s+/g, " ").trim() || "Sarkari Job Alert";
+  const category = displayCategory(job.category);
+  const categoryTags = {
+    Vacancy: "#SarkariNaukri",
+    "Admit Card": "#AdmitCard",
+    Result: /\banswer\s*key\b|उत्तर कुंजी/i.test(title) ? "#AnswerKey" : "#ExamResult",
+    "Latest Update": "#ExamUpdate"
+  };
+  const tags = ["#SarkariJobAlert", categoryTags[category] || "#JobUpdate"];
+  const topic = [
+    [/\b(?:UPPSC|UPSSSC|UPPRPB|UP Police|UP Anganwadi|Uttar Pradesh)\b|उत्तर प्रदेश/i, "#UPJobs"],
+    [/\b(?:IBPS|SBI|Bank)\b/i, "#BankJobs"],
+    [/\b(?:Railway|RRB|RRC)\b/i, "#Railway"],
+    [/\bSSC\b/i, "#SSC"],
+    [/\bUPSC\b/i, "#UPSC"],
+    [/\bDSSSB\b/i, "#DSSSB"],
+    [/\b(?:CTET|UPTET|TET)\b/i, "#TeacherExam"],
+    [/\b(?:Anganwadi)\b|आंगनवाड़ी/i, "#Anganwadi"],
+    [/\b(?:Apprentice|Apprenticeship)\b/i, "#Apprentice"]
+  ].find(([pattern]) => pattern.test(title));
+  if (topic) tags.push(topic[1]);
+  const year = title.match(/\b20\d{2}\b/);
+  if (year && category === "Vacancy") tags.push("#Recruitment" + year[0]);
+  else if (year && category === "Result") tags.push((categoryTags.Result === "#AnswerKey" ? "#AnswerKey" : "#Result") + year[0]);
+  else if (year && category === "Admit Card") tags.push("#AdmitCard" + year[0]);
+  return { title, text: title + "\n\n" + tags.join(" "), url };
 }
 
-async function shareJobLink({ title, url }) {
+async function shareJobLink({ title, text, url }) {
   if (navigator.share) {
-    // Share the canonical URL, not an attachment: the destination app can fetch its card.
-    await navigator.share({ title, url });
+    // Keep the original link as a URL so compatible apps can fetch its existing preview.
+    await navigator.share({ title, text, url });
     return;
   }
-  window.open("https://wa.me/?text=" + encodeURIComponent(title + "\n" + url), "_blank", "noopener,noreferrer");
+  window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n\n" + url), "_blank", "noopener,noreferrer");
 }
 
 document.addEventListener("click", async event => {
