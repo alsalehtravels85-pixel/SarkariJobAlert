@@ -74,6 +74,34 @@ class StaticJobPageTests(unittest.TestCase):
             "/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html",
         )
 
+    def test_related_links_only_same_department_and_relevant_published_topic(self):
+        current = self.sample(id="clerk-current", title="IBPS Clerk Mains Admit Card 2026",
+                              department="Institute of Banking Personnel Selection (IBPS)", category="Admit Card")
+        relevant = self.sample(id="clerk-result", title="IBPS Clerk Prelims Result 2026",
+                               department=current["department"], category="Result", last_date=None)
+        other_topic = self.sample(id="po-result", title="IBPS PO Result 2026", department=current["department"], category="Result")
+        draft = self.sample(id="clerk-draft", title="IBPS Clerk Result 2026", department=current["department"], status="draft")
+        expired = self.sample(id="clerk-expired", title="IBPS Clerk Recruitment 2025", department=current["department"], last_date="2000-01-01")
+        other_department = self.sample(id="clerk-other", title="Bank Clerk Result 2026", department="Other bank")
+        stale_admit = self.sample(id="clerk-old", title="IBPS Clerk Admit Card 2025", department=current["department"],
+                                  category="Admit Card", exam_date="2000-01-01")
+        rows = [current, relevant, other_topic, draft, expired, other_department, stale_admit]
+        from scripts.generate_job_pages import related_job_rows, job_path
+        self.assertEqual([item["id"] for item in related_job_rows(current, rows)], ["clerk-result"])
+        page = render_page(current, rows)
+        self.assertIn('href="' + job_path(relevant, rows) + '"', page)
+        self.assertNotIn(job_path(draft, rows), page)
+        self.assertNotIn(job_path(expired, rows), page)
+        self.assertNotIn(job_path(other_topic, rows), page)
+        self.assertNotIn(job_path(other_department, rows), page)
+        self.assertNotIn(job_path(stale_admit, rows), page)
+        self.assertIn('rel="canonical" href="https://sarkari-jobalert.com' + job_path(current, rows) + '"', page)
+        self.assertNotIn('related-jobs-heading', render_page(current, [current]))
+        fallback = render_page(current, [current, other_topic, draft, expired, other_department, stale_admit])
+        self.assertIn('इसी विभाग की अन्य अपडेट', fallback)
+        self.assertIn(job_path(other_topic, [current, other_topic]), fallback)
+        self.assertNotIn(job_path(other_department, [current, other_topic]), fallback)
+
     def test_generator_preserves_previously_published_html_and_other_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "jobs"
