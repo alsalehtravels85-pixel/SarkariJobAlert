@@ -36,6 +36,7 @@ def slugify(value):
 
 # Keep this already-indexed URL stable even when its display title is corrected.
 STABLE_JOB_SLUGS = {
+    "5d0769d7-731d-4adb-9b38-712fd7d67cdd": "uptet-online-form-2026-last-date-23-december-exam-date-and-application",
     "92b5ba65-5e52-4437-843d-ed9dc99d4b10": "up-sdma-internship-2026-27-27-10-000",
 }
 
