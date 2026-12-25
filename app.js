@@ -733,14 +733,14 @@
       addFact(L.fees, job.fees);
       addFact(L.age, job.age_limit);
       addFact(L.selection, job.selection_process, "wide");
-      addLink(String(job.apply_url || "").startsWith("mailto:") ? "ईमेल से आवेदन भेजें" : L.apply, job.apply_url, true, true);
+      if (!isExpired(job)) addLink(String(job.apply_url || "").startsWith("mailto:") ? "ईमेल से आवेदन भेजें" : L.apply, job.apply_url, true, true);
       addLink(L.notification, job.notification_url);
     }
 
     if (category === "Admit Card") {
       addFact(L.examDate, formatDate(job.exam_date));
       addFact(L.admitDate, formatDate(job.admit_card_release_date));
-      addLink(L.downloadAdmit, job.admit_card_url, true);
+      if (!isExpired(job)) addLink(L.downloadAdmit, job.admit_card_url, true);
       addLink(L.notification, job.notification_url);
     }
 
