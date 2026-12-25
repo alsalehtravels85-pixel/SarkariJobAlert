@@ -187,6 +187,8 @@ def render_page(row):
     excerpt = esc(re.sub(r"\s+", " ", str(row.get("excerpt") or ""))[:180])
     content = render_markdown(row.get("content"))
     visible_date = display_date(row.get("original_published_at") or row.get("published_at") or row.get("created_at"))
+    update_date = display_date(row.get("updated_at"))
+    update_label = (" · अंतिम अपडेट: " + esc(update_date)) if update_date and update_date != visible_date else ""
     source_url = safe_https(row.get("source_url"))
     source_name = esc(row.get("source_name"))
     path = article_path(row)
@@ -256,7 +258,7 @@ window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayM
 <header><div class="wrap"><a class="brand" href="{BASE}/">Sarkari <span>Job Alert</span></a></div></header>
 <main class="wrap"><article>
 <span class="tag">{esc(category)}</span><h1>{title}</h1>
-<div class="meta">{esc(folder_label)}{(" · " + esc(visible_date)) if visible_date else ""} · Sarkari Job Alert Editorial Desk</div>
+<div class="meta">{esc(folder_label)}{(" · " + esc(visible_date)) if visible_date else ""}{update_label} · Sarkari Job Alert Editorial Desk</div>
 {source_block}
 <div class="note">{esc(note)}</div>
 <div class="content">{content}</div>
