@@ -540,6 +540,42 @@ def fetch_rows(session):
         offset += PAGE_SIZE
 
 
+def mark_old_vacancy(html_text):
+    """Keep a preserved vacancy page useful without advertising a past deadline as open."""
+    if 'data-sja-expired="true"' in html_text:
+        return html_text
+    if '<span class="tag">भर्ती</span>' not in html_text:
+        return html_text
+    match = re.search(
+        r"<tr><th>आवेदन की अंतिम तारीख</th><td>(\d{1,2}) ([^< ]+) (\d{4})</td></tr>",
+        html_text,
+    )
+    if not match or "<table><tbody>" not in html_text:
+        return html_text
+    months = {date_display(date(2000, i, 1).isoformat()).split()[1]: i for i in range(1, 13)}
+    try:
+        deadline = date(int(match[3]), months[match[2]], int(match[1]))
+    except (KeyError, ValueError):
+        return html_text
+    if deadline >= TODAY:
+        return html_text
+    banner = (
+        '<div class="note" data-sja-expired="true" role="note">'
+        '<strong>पुरानी भर्ती सूचना:</strong> इस लेख में दर्ज आवेदन की अंतिम तारीख '
+        + esc(date_display(deadline.isoformat()))
+        + ' बीत चुकी है। किसी समय-विस्तार या अगले चरण की पुष्टि के लिए मूल विभागीय सूचना देखें। '
+        + '<a href="' + BASE + '/">वर्तमान भर्ती अपडेट देखें</a>।</div>\n'
+    )
+    updated = html_text.replace("<table><tbody>", banner + "<table><tbody>", 1)
+
+    def relabel_actions(match):
+        return (match[0]
+                .replace(">ऑनलाइन आवेदन ↗</a>", ">पुराना आवेदन पोर्टल — स्थिति जाँचें ↗</a>")
+                .replace(">ईमेल से आवेदन भेजें ↗</a>", ">पुराना आवेदन ईमेल — नई सूचना देखें ↗</a>"))
+
+    return re.sub(r'<div class="actions">.*?</div>', relabel_actions, updated, count=1, flags=re.S)
+
+
 def generate(rows, output=OUT):
     selected = public_rows(rows)
     output.mkdir(parents=True, exist_ok=True)
@@ -573,6 +609,14 @@ def generate(rows, output=OUT):
     # Keep previously published detail HTML in place.
     # Older URLs may already be indexed or externally shared; do not delete them
     # when a record expires or is no longer in the current published sitemap.
+
+    for old_page in output.glob("*.html"):
+        if old_page.name in expected:
+            continue
+        original = old_page.read_text(encoding="utf-8")
+        archived = mark_old_vacancy(original)
+        if archived != original:
+            old_page.write_text(archived, encoding="utf-8")
 
     # Replace only this script's redirect block and preserve manually managed rules.
     redirects_file = output.parent / "_redirects"
