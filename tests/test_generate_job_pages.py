@@ -186,7 +186,7 @@ class StaticStudyGuidePageTests(unittest.TestCase):
             "article_type": "study_guide",
             "status": "published",
             "excerpt": "सारणिक का हल और पुनरावर्तन",
-            "content": "## अभ्यास\\n\\nयदि x < 2, तो 2x − 4 ऋणात्मक है।\\n\\n1. गणना करें।\\n2. उत्तर जाँचें।",
+            "content": "## अभ्यास\n\nयदि x < 2, तो 2x − 4 ऋणात्मक है।\n\n1. गणना करें।\n2. उत्तर जाँचें।",
             "published_at": "2026-12-25T05:50:00+00:00",
         }
         expected = "/study-guides/2026-10-28-class-12-mathematics-1-1.html"
