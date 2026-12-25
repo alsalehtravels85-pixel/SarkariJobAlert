@@ -625,7 +625,11 @@
   const displayGrade=v=>({"Class 9":"कक्षा 9","Class 10":"कक्षा 10","Class 11":"कक्षा 11","Class 12":"कक्षा 12"}[v]||v||"विद्यार्थी");
   const displaySubject=v=>({"Mathematics":"गणित","Science":"विज्ञान","Hindi":"हिंदी","English":"अंग्रेज़ी","Social Science":"सामाजिक विज्ञान"}[v]||v||"सामान्य");
   const slugify=v=>String(v||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
-  const guidePath=a=>'/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
+  const generatedGuidePaths=new Set(Array.from(guideBox.querySelectorAll('h3 a[href^="/study-guides/"]'),a=>a.getAttribute('href')));
+  const guidePath=a=>{
+    const path='/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
+    return generatedGuidePaths.has(path)?path:'/education.html#article-'+encodeURIComponent(a.id);
+  };
   const newsPath=n=>'/education-news/'+encodeURIComponent(slugify(n.slug||n.title))+'-'+encodeURIComponent(n.id)+'.html';
   if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){return;}
   try{
