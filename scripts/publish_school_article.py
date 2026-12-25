@@ -11,7 +11,6 @@ import requests
 # GitHub Secrets required:
 # SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY
 # Optional GitHub Variables:
-# AUTO_PUBLISH_STUDY_GUIDES=true
 # GEMINI_MODEL=gemini-3.8-flash
 # GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 
@@ -20,8 +19,8 @@ SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
 GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
-# Daily study guides are published automatically after the built-in length and content checks.
-STATUS = "published"
+# Study guides must remain drafts until a person verifies usefulness, accuracy and grade-level fit.
+STATUS = "draft"
 TODAY = dt.datetime.now(ZoneInfo("Asia/Kolkata")).date()
 TABLE_URL = f"{SUPABASE_URL}/rest/v1/school_articles"
 
@@ -216,7 +215,8 @@ def generate_article(course, subject, topic):
 लक्ष्य:
 - पूरा लेख स्वाभाविक, सरल और स्पष्ट हिंदी में लिखें। अंग्रेज़ी शब्द केवल जहाँ आवश्यक हों, वहाँ हिंदी अर्थ के साथ दें।
 - देवनागरी और आवश्यक Latin technical terms के अलावा किसी दूसरी लिपि के अनचाहे शब्द, greetings या copied fragments बिल्कुल न आने दें। लेख की शुरुआत सीधे विषय से करें; वेबसाइट का स्वागत-संदेश या बार-बार brand promotion न लिखें।
-- लगभग 1,000 से 1,500 हिंदी शब्द लिखें। अनावश्यक दोहराव या शब्द बढ़ाने के लिए खाली बातें न जोड़ें।
+- पर्याप्त लेकिन संक्षिप्त हिंदी में लिखें; केवल शब्द-संख्या बढ़ाने के लिए खाली भूमिका, परिभाषाओं का दोहराव या निष्कर्ष न जोड़ें।
+- यह एक संपादकीय Draft है; स्वतंत्र समीक्षा से पहले प्रकाशित या सत्यापित होने का दावा न करें। यदि स्तर के लिए विषय पूर्व-कक्षा का आधार हैं तो उसे स्पष्ट रूप से पुनरावृत्ति कहें और उस स्तर पर लागू अलग, ठोस अभ्यास जोड़ें।
 - विषय को शिक्षक की तरह चरणबद्ध समझाएँ। परिभाषा, पृष्ठभूमि, मुख्य अवधारणाएँ, उपशीर्षक, उदाहरण/हल किए हुए उदाहरण और वास्तविक जीवन/परीक्षा में उपयोग शामिल करें।
 - इस स्तर के अनुरूप कठिनाई रखें। Class 10 के लिए सरल, B.A./B.Sc./B.Com. के लिए स्नातक स्तर, M.A./M.Sc./M.Com. के लिए परास्नातक स्तर की व्याख्या दें।
 - पाठ्यक्रम, बोर्ड, विश्वविद्यालय, परीक्षा तिथि, नियम, आँकड़े या पाठ्यपुस्तक का ऐसा दावा न करें जिसकी पुष्टि उपलब्ध न हो। अलग-अलग बोर्ड/विश्वविद्यालयों के पाठ्यक्रम भिन्न हो सकते हैं; पाठ को सामान्य अध्ययन सामग्री के रूप में प्रस्तुत करें और पाठक को अपने वर्तमान आधिकारिक पाठ्यक्रम से मिलाने की सलाह दें।
@@ -298,32 +298,11 @@ def qualifies_study_guide(article):
     if not re.search(r"अस्वीकरण|Disclaimer", text, re.I): return False, "शैक्षिक अस्वीकरण मौजूद नहीं है"
     return True, "quality gate passed"
 
-def publish_qualified_study_guide_drafts():
-    """Promote only drafts that pass the same conservative content gate."""
-    response = requests.get(TABLE_URL, headers=HEADERS, params={
-        "select": "id,title,content", "status": "eq.draft",
-        "article_type": "eq.study_guide", "order": "created_at.asc", "limit": "50"
-    }, timeout=30)
-    response.raise_for_status()
-    for draft in response.json() or []:
-        ok, reason = qualifies_study_guide(draft.get("content", ""))
-        if not ok:
-            print(f"Existing Study Guide draft remains unpublished: {draft.get('title', draft.get('id'))} — {reason}", flush=True)
-            continue
-        update = requests.patch(TABLE_URL, headers={**HEADERS, "Prefer": "return=minimal"},
-            params={"id": f"eq.{draft['id']}"}, json={
-                "status": "published", "published_at": dt.datetime.now(dt.timezone.utc).isoformat()
-            }, timeout=30)
-        update.raise_for_status()
-        print(f"Published quality-checked Study Guide draft: {draft.get('title', draft['id'])}", flush=True)
-
 def main():
     if not SUPABASE_URL.startswith("https://") or not SERVICE_KEY:
         raise RuntimeError("Missing Supabase credentials or invalid SUPABASE_URL.")
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY GitHub Secret missing hai.")
-
-    publish_qualified_study_guide_drafts()
 
     course, subject, topic, day_number = choose_lesson()
     title = f"{course} {subject}: {topic}"
@@ -350,6 +329,17 @@ def main():
                 f"Today's article already exists as Draft and was NOT auto-promoted: {title}. "
                 "Review and correct it before publishing."
             )
+        return
+
+    # Same lesson may recur under a different daily slug; never create another copy.
+    same_lesson = requests.get(
+        TABLE_URL, headers=HEADERS,
+        params={"title": f"eq.{title}", "article_type": "eq.study_guide", "select": "id,status", "limit": "1"},
+        timeout=30,
+    )
+    same_lesson.raise_for_status()
+    if same_lesson.json():
+        print(f"Existing lesson found; improve the existing record rather than duplicate it: {title}", flush=True)
         return
 
     article = generate_article(course, subject, topic)
@@ -383,8 +373,6 @@ def main():
         "article_type": "study_guide",
         "status": STATUS
     }
-    if STATUS == "published":
-        payload["published_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
 
     result = requests.post(TABLE_URL, headers=HEADERS, json=payload, timeout=45)
     if not result.ok:
