@@ -85,6 +85,23 @@ class StaticJobPageTests(unittest.TestCase):
             row = self.sample(id=record_id, title="Corrected editorial title")
             self.assertEqual(job_path(row, [row]), f"/jobs/{original_slug}-{record_id}.html")
 
+    def test_home_promotes_current_rows_without_deleting_archive(self):
+        from scripts.generate_job_pages import home_rows, render_home_card
+        today_job = self.sample(id="current", created_at="2026-12-25", updated_at="2026-12-25")
+        old_result = self.sample(id="old-result", category="Result", last_date=None, created_at="2026-11-01", updated_at="2026-12-25")
+        ended = self.sample(id="42241d1f-978f-4cb2-995b-ab627029e8fd", category="Latest Update", last_date=None, created_at="2026-12-25")
+        old_admit = self.sample(id="old-admit", category="Admit Card", exam_date="2000-01-01", last_date=None)
+        from unittest.mock import patch
+        from datetime import date
+        rows = [ended, old_result, old_admit, today_job]
+        with patch("scripts.generate_job_pages.TODAY", date(2026,12,25)):
+            self.assertEqual([r["id"] for r in home_rows(public_rows(rows))], ["current", "old-result"])
+            self.assertEqual(len(public_rows(rows)),4)
+        card = render_home_card(self.sample(category="Latest Update", notification_date=None, created_at="2026-12-25"), [])
+        self.assertIn("पोस्ट प्रकाशित", card)
+        self.assertNotIn("तारीख की पुष्टि नहीं हुई", card)
+        self.assertIn(">महत्वपूर्ण अपडेट</span>", card)
+
     def test_related_links_only_same_department_and_relevant_published_topic(self):
         current = self.sample(id="clerk-current", title="IBPS Clerk Mains Admit Card 2026",
                               department="Institute of Banking Personnel Selection (IBPS)", category="Admit Card")
