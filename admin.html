@@ -59,6 +59,21 @@
     body.admin-page .admin-back{display:inline-block;margin:0 auto 16px;color:#fff;text-decoration:none;font-weight:800}
     body.admin-page .admin-dialog{display:block}
     body.admin-page .editor-form{max-height:none}
+    #studyGuideAdmin{margin:12px 0 18px;padding:12px;border:1px solid #dce4f0;border-radius:14px;background:#f6f9ff}
+    #studyGuideAdmin [hidden]{display:none!important}
+    #studyGuideAdmin .study-admin-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:5px 0}
+    #studyGuideAdmin .study-admin-card{background:white;border:1px solid #dce4f0;border-radius:10px;margin:6px 0;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center}
+    #studyGuideAdmin .study-admin-card strong{overflow-wrap:anywhere}
+    #studyGuideAdmin .study-admin-card span{grid-column:1;color:#526581;font-size:12px}
+    #studyGuideAdmin .study-admin-card button{grid-column:2;grid-row:1 / span 2}
+    #studyGuideAdmin .study-admin-editor label:not(.study-admin-review){display:block;font-weight:600;margin:10px 0}
+    #studyGuideAdmin input:not([type=checkbox]),#studyGuideAdmin textarea{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:9px;border:1px solid #b9c8db;border-radius:8px;font:inherit;background:white;color:#172033}
+    #studyGuideAdmin textarea{resize:vertical;min-height:70px;line-height:1.6}
+    #studyGuideAdmin .study-admin-review{display:flex;align-items:flex-start;gap:8px;font-size:14px}
+    #studyGuideAdmin .study-admin-review input{flex:0 0 auto;margin-top:4px}
+    #studyGuideAdmin .form-message{min-height:0;margin:8px 0;overflow-wrap:anywhere}
+    @media(max-width:500px){#studyGuideAdmin .study-admin-card{grid-template-columns:minmax(0,1fr)}#studyGuideAdmin .study-admin-card button{grid-column:1;grid-row:auto;justify-self:start}}
+
     @media(max-width:600px){body.admin-page #adminDialog{padding:14px}body.admin-page #adminRoot{margin:4vh auto 0;padding:20px 15px;border-radius:18px}}
   </style>
 
@@ -210,7 +225,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
   <script src="config.js?v=20261121-supabase-live"></script>
-  <script defer src="app.js?v=20261124-static-full-uuid"></script>
+  <script defer src="app.js?v=20261225-guide-admin"></script>
+<script defer src="/admin-study-guides.js?v=20261225"></script>
   <script defer src="firebase-config.js"></script>
   <script defer src="push-client.js"></script>
 <style>
