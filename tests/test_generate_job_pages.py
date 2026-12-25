@@ -174,5 +174,31 @@ class StaticJobPageTests(unittest.TestCase):
             self.assertIn("# BEGIN generated SarkariJobAlert legacy job URL redirects", (out.parent / "_redirects").read_text(encoding="utf-8"))
 
 
+class StaticStudyGuidePageTests(unittest.TestCase):
+    def test_republished_guide_uses_old_slug_and_has_readable_hindi_content(self):
+        from scripts.generate_school_article_pages import article_path, render_page
+        row = {
+            "id": 1,
+            "slug": "2026-10-28-class-12-mathematics-1",
+            "title": "Class 12 Mathematics: आव्यूह और सारणिक",
+            "grade": "Class 12",
+            "subject": "Mathematics",
+            "article_type": "study_guide",
+            "status": "published",
+            "excerpt": "सारणिक का हल और पुनरावर्तन",
+            "content": "## अभ्यास\\n\\nयदि x < 2, तो 2x − 4 ऋणात्मक है।\\n\\n1. गणना करें।\\n2. उत्तर जाँचें।",
+            "published_at": "2026-12-25T05:50:00+00:00",
+        }
+        expected = "/study-guides/2026-10-28-class-12-mathematics-1-1.html"
+        self.assertEqual(article_path(row), expected)
+        page = render_page(row)
+        self.assertIn('rel="canonical" href="https://sarkari-jobalert.com' + expected + '"', page)
+        self.assertIn('<html lang="hi">', page)
+        self.assertIn("<h3>अभ्यास</h3>", page)
+        self.assertIn("x &lt; 2", page)
+        self.assertIn("2x − 4", page)
+        self.assertIn("<li>उत्तर जाँचें।</li>", page)
+
+
 if __name__ == "__main__":
     unittest.main()
