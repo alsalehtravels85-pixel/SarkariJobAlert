@@ -6,6 +6,7 @@ import os
 import re
 import sys
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlparse
 from xml.etree.ElementTree import Element, SubElement, ElementTree, register_namespace
@@ -355,7 +356,8 @@ def main():
     replace_index_block(ROOT / "education.html", "SJA_GUIDE_INDEX", "\n".join(render_index_card(row) for row in guides) or '<div class="edu-empty">अभी कोई प्रकाशित अध्ययन सामग्री उपलब्ध नहीं है।</div>')
     replace_index_block(ROOT / "education-news.html", "SJA_NEWS_INDEX", "\n".join(render_index_card(row, is_news=True) for row in news) or '<div class="news-empty">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
     replace_index_block(ROOT / "index.html", "SJA_HOME_GUIDES", "\n".join(render_index_card(row, home=True) for row in guides[:4]) or '<div class="loading-card">अभी कोई प्रकाशित अध्ययन मार्गदर्शिका उपलब्ध नहीं है।</div>')
-    replace_index_block(ROOT / "index.html", "SJA_HOME_NEWS", "\n".join(render_index_card(row, is_news=True, home=True) for row in news[:4]) or '<div class="loading-card">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
+    home_news = [row for row in news if not (str(row.get("id")) == "948" and datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() > "2026-12-15")]
+    replace_index_block(ROOT / "index.html", "SJA_HOME_NEWS", "\n".join(render_index_card(row, is_news=True, home=True) for row in home_news[:4]) or '<div class="loading-card">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
     print(f"Static article directories refreshed | guides: {len(guides)} | news: {len(news)}")
     # Remove only pages carrying this generator's marker; never touch unrelated files.
     for directory in expected.values():
