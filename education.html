@@ -109,6 +109,12 @@
    }
    flushParagraph();flushList();return out.join('');
  }
+ // Only send people to a static article that was actually in the published HTML.
+ const generatedGuidePaths = new Set(Array.from(grid.querySelectorAll('h2 a[href^="/study-guides/"]'), a => a.getAttribute('href')));
+ const guideTarget = a => {
+   const path='/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
+   return generatedGuidePaths.has(path)?path:'#article-'+encodeURIComponent(a.id);
+ };
  const cfg=window.SJA_CONFIG||{};
  if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){return;}
  const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
@@ -116,7 +122,14 @@
  if(error){return;}
  count.textContent=(data||[]).length+' अध्ययन लेख';
  if(!data?.length){return;}
- grid.innerHTML=data.map(a=>`<article class="edu-card" id="article-${esc(a.id)}"><span class="edu-tag">${esc(displayGrade(a.grade))} • ${esc(displaySubject(a.subject))}</span><h2><a href="/study-guides/${encodeURIComponent(slugify(a.slug||a.title))}-${encodeURIComponent(a.id)}.html">${esc(a.title)}</a></h2><div class="edu-meta">${a.published_at?new Date(a.published_at).toLocaleDateString('hi-IN',{day:'2-digit',month:'short',year:'numeric'}):'Study Guide'}</div><p>${esc(a.excerpt)}</p><details class="edu-article-body"><summary>पूरा लेख पढ़ें</summary><div class="edu-full-content">${renderGuideContent(a.content)}</div></details></article>`).join('');
+ grid.innerHTML=data.map(a=>`<article class="edu-card" id="article-${esc(a.id)}"><span class="edu-tag">${esc(displayGrade(a.grade))} • ${esc(displaySubject(a.subject))}</span><h2><a href="${guideTarget(a)}">${esc(a.title)}</a></h2><div class="edu-meta">${a.published_at?new Date(a.published_at).toLocaleDateString('hi-IN',{day:'2-digit',month:'short',year:'numeric'}):'Study Guide'}</div><p>${esc(a.excerpt)}</p><details class="edu-article-body"><summary>पूरा लेख पढ़ें</summary><div class="edu-full-content">${renderGuideContent(a.content)}</div></details></article>`).join('');
+ // Recently approved guides are already readable here while the static publisher runs.
+ grid.addEventListener('click', event => {
+   const link=event.target.closest('a[href^="#article-"]');
+   if(!link)return;
+   const card=document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+   card?.querySelector('details')?.setAttribute('open','');
+ });
  // Render LaTeX formulas in study guides (inline $...$ and display $$...$$).
  if(data.some(a=>/\$\$|\\\(|\\\[/.test(String(a.content||'')))){
    window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
