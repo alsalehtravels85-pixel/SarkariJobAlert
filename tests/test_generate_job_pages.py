@@ -102,6 +102,19 @@ class StaticJobPageTests(unittest.TestCase):
         self.assertNotIn("तारीख की पुष्टि नहीं हुई", card)
         self.assertIn(">महत्वपूर्ण अपडेट</span>", card)
 
+    def test_same_day_deadline_remains_visible_and_old_results_stay_indexable(self):
+        from datetime import date
+        from unittest.mock import patch
+        from scripts.generate_job_pages import home_rows, job_path
+        active = self.sample(id="same-day", created_at="2026-12-25", last_date="2026-12-25")
+        past = self.sample(id="archive-result", category="Result", last_date=None,
+                           created_at="2026-11-01", updated_at="2026-12-25")
+        with patch("scripts.generate_job_pages.TODAY", date(2026, 12, 25)):
+            rows = public_rows([past, active])
+            self.assertEqual([r["id"] for r in home_rows(rows)], ["same-day", "archive-result"])
+            self.assertIn(job_path(past, rows), render_page(past, rows))
+            self.assertEqual(len(rows), 2)
+
     def test_related_links_only_same_department_and_relevant_published_topic(self):
         current = self.sample(id="clerk-current", title="IBPS Clerk Mains Admit Card 2026",
                               department="Institute of Banking Personnel Selection (IBPS)", category="Admit Card")
