@@ -11,7 +11,6 @@ const staticPaths = [
   '/disclaimer.html',
   '/editorial-policy.html',
   '/education.html',
-  '/education-news.html',
   '/up-board/',
 ];
 

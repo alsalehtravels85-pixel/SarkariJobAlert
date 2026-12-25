@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate crawlable, source-linked static pages for published study guides and education news."""
+"""Generate crawlable static pages for published study guides."""
 import html
 import json
 import os
@@ -51,8 +51,7 @@ def display_date(value):
     return f"{date_value.day:02d} {months[date_value.month - 1]} {date_value.year}"
 
 def article_path(row):
-    kind = str(row.get("article_type") or "")
-    folder = "study-guides" if kind == "study_guide" else "education-news"
+    folder = "study-guides"
     slug = slugify(row.get("slug") or row.get("title"))
     return f"/{folder}/{slug}-{row.get('id')}.html"
 
@@ -159,6 +158,7 @@ def fetch_rows():
                 params={
                     "select": "id,slug,title,excerpt,content,grade,subject,status,article_type,source_url,source_name,original_published_at,published_at,updated_at,created_at",
                     "status": "eq.published",
+                    "article_type": "eq.study_guide",
                     "order": "published_at.desc.nullslast,created_at.desc",
                     "limit": PAGE_SIZE,
                     "offset": offset,
@@ -176,22 +176,15 @@ def fetch_rows():
     return rows
 
 def render_page(row):
-    kind = str(row.get("article_type") or "")
-    is_news = kind == "news"
-    folder_label = "शिक्षा समाचार" if is_news else "अध्ययन मार्गदर्शिका"
-    back_path = "/education-news.html" if is_news else "/education.html"
-    category = (
-        display_grade(row.get("grade")) + " • " + display_subject(row.get("subject"))
-        if not is_news else "शिक्षा समाचार"
-    )
+    folder_label = "अध्ययन मार्गदर्शिका"
+    back_path = "/education.html"
+    category = display_grade(row.get("grade")) + " • " + display_subject(row.get("subject"))
     title = esc(row.get("title"))
     excerpt = esc(re.sub(r"\s+", " ", str(row.get("excerpt") or ""))[:180])
     content = render_markdown(row.get("content"))
     visible_date = display_date(row.get("original_published_at") or row.get("published_at") or row.get("created_at"))
     update_date = display_date(row.get("updated_at"))
     update_label = (" · अंतिम अपडेट: " + esc(update_date)) if update_date and update_date != visible_date else ""
-    source_url = safe_https(row.get("source_url"))
-    source_name = esc(row.get("source_name"))
     path = article_path(row)
     schema = {
         "@context": "https://schema.org",
@@ -207,18 +200,7 @@ def render_page(row):
         "publisher": {"@type": "Organization", "name": "Sarkari Job Alert", "url": BASE + "/"},
     }
     schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
-    source_block = ""
-    if is_news and source_url:
-        source_block = (
-            '<aside class="source"><strong>प्रकाशित स्रोत:</strong> '
-            + (source_name + " · " if source_name else "")
-            + f'<a href="{esc(source_url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें</a></aside>'
-        )
-    note = (
-        "यह स्वतंत्र शिक्षा समाचार सार है। नीति, पात्रता या समय-सीमा पर निर्णय लेने से पहले संबंधित विभाग/संस्थान की मूल सूचना जाँचें।"
-        if is_news else
-        "यह अध्ययन सामग्री शैक्षणिक सहायता के लिए है। परीक्षा की तैयारी में अपने विश्वविद्यालय/बोर्ड के नवीनतम पाठ्यक्रम और निर्धारित पुस्तकों को प्राथमिकता दें।"
-    )
+    note = "यह अध्ययन सामग्री शैक्षणिक सहायता के लिए है। परीक्षा की तैयारी में अपने विश्वविद्यालय/बोर्ड के नवीनतम पाठ्यक्रम और निर्धारित पुस्तकों को प्राथमिकता दें।"
     return f'''{MARKER}
 <!doctype html>
 <html lang="hi">
@@ -260,7 +242,7 @@ window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayM
 <main class="wrap"><article>
 <span class="tag">{esc(category)}</span><h1>{title}</h1>
 <div class="meta">{esc(folder_label)}{(" · " + esc(visible_date)) if visible_date else ""}{update_label} · Sarkari Job Alert Editorial Desk</div>
-{source_block}
+
 <div class="note">{esc(note)}</div>
 <div class="content">{content}</div>
 <a class="back" href="{back_path}">← {folder_label} सूची पर वापस जाएँ</a>
@@ -300,25 +282,11 @@ def display_subject(value):
     return labels.get(str(value or "").strip(), str(value or "सामान्य"))
 
 
-def render_index_card(row, is_news=False, home=False):
+def render_index_card(row, home=False):
     href = esc(article_path(row))
     title = esc(row.get("title"))
     excerpt = esc(re.sub(r"\s+", " ", str(row.get("excerpt") or ""))[:420])
     date = esc(display_date(row.get("original_published_at") or row.get("published_at") or row.get("created_at")))
-    if is_news:
-        source_name = esc(row.get("source_name") or "Education News")
-        source_url = safe_https(row.get("source_url"))
-        source_link = f'<a class="source-link" href="{esc(source_url)}" target="_blank" rel="noopener noreferrer nofollow">मूल स्रोत देखें ↗</a>' if source_url else ""
-        if home:
-            return (
-                f'<article class="home-education-card"><span class="home-education-tag">{source_name}</span>'
-                f'<h3><a href="{href}">{title}</a></h3><div class="home-education-meta"><span>शिक्षा समाचार</span><time>{date}</time></div>'
-                f'<p>{excerpt}</p><a href="{href}">पूरा लेख पढ़ें ↗</a> {source_link}</article>'
-            )
-        return (
-            f'<article class="news-card"><div class="news-meta"><span>{source_name}</span><time>{date}</time></div>'
-            f'<h2><a href="{href}">{title}</a></h2><p>{excerpt}</p><a class="read-link" href="{href}">पूरा लेख पढ़ें →</a><br>{source_link}</article>'
-        )
     tag = esc(display_grade(row.get("grade")) + " • " + display_subject(row.get("subject")) )
     if home:
         return (
@@ -338,7 +306,7 @@ def main():
         return 2
     rows = fetch_rows()
     included = []
-    expected = {"study_guide": ROOT / "study-guides", "news": ROOT / "education-news"}
+    expected = {"study_guide": ROOT / "study-guides"}
     for row in rows:
         kind = str(row.get("article_type") or "")
         if kind not in expected or not row.get("id") or not str(row.get("title") or "").strip():
@@ -352,13 +320,9 @@ def main():
         included.append(row)
 
     guides = [row for row in included if row.get("article_type") == "study_guide"]
-    news = [row for row in included if row.get("article_type") == "news"]
     replace_index_block(ROOT / "education.html", "SJA_GUIDE_INDEX", "\n".join(render_index_card(row) for row in guides) or '<div class="edu-empty">अभी कोई प्रकाशित अध्ययन सामग्री उपलब्ध नहीं है।</div>')
-    replace_index_block(ROOT / "education-news.html", "SJA_NEWS_INDEX", "\n".join(render_index_card(row, is_news=True) for row in news) or '<div class="news-empty">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
     replace_index_block(ROOT / "index.html", "SJA_HOME_GUIDES", "\n".join(render_index_card(row, home=True) for row in guides[:4]) or '<div class="loading-card">अभी कोई प्रकाशित अध्ययन मार्गदर्शिका उपलब्ध नहीं है।</div>')
-    home_news = [row for row in news if not (str(row.get("id")) == "948" and datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() > "2026-12-15")]
-    replace_index_block(ROOT / "index.html", "SJA_HOME_NEWS", "\n".join(render_index_card(row, is_news=True, home=True) for row in home_news[:4]) or '<div class="loading-card">अभी कोई प्रकाशित शिक्षा समाचार उपलब्ध नहीं है।</div>')
-    print(f"Static article directories refreshed | guides: {len(guides)} | news: {len(news)}")
+    print(f"Static article directories refreshed | guides: {len(guides)}")
     # Remove only pages carrying this generator's marker; never touch unrelated files.
     for directory in expected.values():
         if directory.exists():

@@ -221,5 +221,21 @@ class StaticStudyGuidePageTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", rendered)
 
 
+    def test_study_guides_remain_and_retired_section_not_in_navigation(self):
+        for name in ("index.html", "admin.html"):
+            page = Path(name).read_text(encoding="utf-8")
+            self.assertIn("homeEducationGuides", page)
+            self.assertNotIn("homeEducationNews", page)
+            self.assertNotIn('href="education-news.html"', page)
+            self.assertNotIn("eq('article_type','news')", page)
+        generator = Path("scripts/generate_school_article_pages.py").read_text(encoding="utf-8")
+        self.assertIn('"article_type": "eq.study_guide"', generator)
+        self.assertNotIn("SJA_HOME_NEWS", generator)
+        sitemap = Path("scripts/generate-sitemap.mjs").read_text(encoding="utf-8")
+        self.assertNotIn("/education-news.html", sitemap)
+        self.assertIn("/education.html", sitemap)
+        self.assertFalse(Path(".github/workflows/daily-education-news.yml").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

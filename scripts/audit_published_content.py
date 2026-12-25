@@ -110,6 +110,7 @@ def audit_content():
         "school_articles",
         "id,slug,title,excerpt,content,article_type,subject",
     )
+    articles = [row for row in articles if row.get('article_type') == 'study_guide']
     for row in articles:
         content = str(row.get("content") or "")
         lines = content.splitlines()
@@ -125,7 +126,7 @@ def audit_content():
             ratio, dev, latin, flags, samples = language_metrics(value)
             if flags:
                 results.append({
-                    "प्रकार": "शिक्षा समाचार/अध्ययन मार्गदर्शिका",
+                    "प्रकार": "अध्ययन मार्गदर्शिका",
                     "आईडी": row.get("id"),
                     "शीर्षक": row.get("title"),
                     "खंड": field_name,
@@ -188,7 +189,7 @@ def crawler_checks():
     except (requests.RequestException, ET.ParseError) as exc:
         checks.append({"URL": sitemap_url, "स्थिति": "त्रुटि: " + str(exc)[:120], "भाषा": "", "Canonical": "", "Robots": "", "पाठ": ""})
     for page in (
-        "up-board/", "education.html", "education-news.html",
+        "up-board/", "education.html",
         "about.html", "contact.html", "privacy.html", "disclaimer.html", "editorial-policy.html",
         "jobs/up-police-si-recruitment-2026-91393a61-acaf-46a1-87b4-4077a48dba1c.html",
         "jobs/dsssb-draft-answer-key-2026-21-post-codes-objection-schedule-b43713e6-01a0-421e-86fe-76dfab9ed201.html",
@@ -219,7 +220,7 @@ def main():
 
     summary = (
         f"प्रकाशित नौकरी/परीक्षा पोस्ट: {len(jobs)}\n"
-        f"प्रकाशित शिक्षा समाचार/अध्ययन लेख: {len(articles)}\n"
+        f"प्रकाशित अध्ययन लेख: {len(articles)}\n"
         f"भाषा समीक्षा के लिए चिह्नित खंड: {len(flagged)}\n"
         f"क्रॉलर पहुँच जाँच: {len(crawler)} URL\n"
         "यह रिपोर्ट केवल पढ़ती है; कोई पोस्ट, URL, स्थिति या डेटाबेस रिकॉर्ड नहीं बदलती।\n"

@@ -11,7 +11,6 @@ on:
       - "scripts/generate_school_article_pages.py"
       - "scripts/generate-sitemap.mjs"
       - "education.html"
-      - "education-news.html"
       - ".github/workflows/publish-static-job-pages.yml"
       - "index.html"
       - "app.js"
@@ -64,7 +63,7 @@ jobs:
             python scripts/generate_post_share_cards.py
             node scripts/generate-sitemap.mjs
 
-            git add index.html education.html education-news.html editorial-policy.html _headers robots.txt jobs study-guides education-news sitemap-jobs.xml sitemap-school-articles.xml sitemap-pages.xml sitemap.xml _redirects job-redirects.js up-board/index.html
+            git add index.html education.html editorial-policy.html _headers robots.txt jobs study-guides sitemap-jobs.xml sitemap-school-articles.xml sitemap-pages.xml sitemap.xml _redirects job-redirects.js up-board/index.html
             if [ -d share/posts ]; then git add -A -- share/posts; fi
             if git diff --cached --quiet; then
               echo "Static pages and sitemap already current."

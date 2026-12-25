@@ -162,13 +162,12 @@
     .home-education-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:#64748b}
     .home-education-tag{display:inline-block;align-self:flex-start;border-radius:99px;background:#e5f0ff;color:#0954b5;padding:4px 9px;font-size:11px;font-weight:800}
     .home-education-card>a{margin-top:auto;display:inline-flex;align-self:flex-start;color:#075bd9;font-size:12px;font-weight:800;text-decoration:none;padding-top:8px}
-    .education-news-note{color:#64748b;font-size:13px;margin:0 0 14px}
     @media(max-width:1000px){.home-education-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.home-education-grid{grid-template-columns:1fr;gap:12px}.home-education-card{padding:15px}}
   
     .home-guide-subtitle{margin:5px 0 0;color:var(--muted,#64748b);font-size:.88rem;line-height:1.45}
 
-    /* Homepage compact cards: School Guide slightly slimmer, Education News much slimmer */
+    /* Homepage compact cards: School Guide */
     #homeEducationGuides .home-education-card{
       padding:14px!important;
       border-radius:13px!important;
@@ -187,28 +186,8 @@
       overflow:hidden!important;
     }
     #homeEducationGuides .home-education-tag{padding:3px 8px!important;font-size:10px!important}
-    #homeEducationNews .home-education-card{
-      padding:10px!important;border-radius:11px!important;
-      box-shadow:0 3px 11px #173a7509!important;
-    }
-    #homeEducationNews .home-education-card h3{
-      font-size:13px!important;line-height:1.3!important;
-      margin:5px 0!important;white-space:normal!important;
-      display:-webkit-box!important;-webkit-box-orient:vertical!important;
-      -webkit-line-clamp:2!important;overflow:hidden!important;
-    }
-    #homeEducationNews .home-education-card p{
-      font-size:11px!important;line-height:1.35!important;
-      margin:4px 0 6px!important;display:-webkit-box!important;
-      -webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
-      overflow:hidden!important;
-    }
-    #homeEducationNews .home-education-tag{padding:2px 7px!important;font-size:9px!important}
-    #homeEducationNews .home-education-meta{font-size:10px!important;gap:5px!important}
-    #homeEducationNews .home-education-card>a{font-size:11px!important;padding-top:4px!important}
     @media(max-width:600px){
       #homeEducationGuides .home-education-card{padding:12px!important}
-      #homeEducationNews .home-education-card{padding:9px!important}
     }
 </style>
 
@@ -382,16 +361,6 @@
       </div>
     </section>
 
-    <section class="content-section home-education-section" aria-labelledby="educationNewsTitle">
-      <div class="section-heading">
-        <div><h2 id="educationNewsTitle">📰 Education News</h2></div>
-        <a class="apply-btn" href="education-news.html">Saari News dekhein ↗</a>
-      </div>
-      <div id="homeEducationNews" class="home-education-grid" aria-live="polite">
-        <div class="loading-card">Education news load ho rahi hai…</div>
-      </div>
-      <div id="homeEducationNewsMore" class="show-more-wrap"></div>
-    </section>
 
     <section class="info-strip">
       <div><span class="info-icon shield">✓</span><div><h3>Verify before applying</h3><p>Dates, eligibility aur fees official notification se confirm karein.</p></div></div>
@@ -443,32 +412,18 @@
 <script>
 (async()=>{
   const guideBox=document.getElementById('homeEducationGuides');
-  const newsBox=document.getElementById('homeEducationNews');
-  const moreBox=document.getElementById('homeEducationNewsMore');
-  if(!guideBox||!newsBox) return;
+  if(!guideBox) return;
   const cfg=window.SJA_CONFIG||{};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
   const dateText=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
-  if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){guideBox.innerHTML='<div class="loading-card">Education articles configuration available nahi hai.</div>';newsBox.innerHTML='<div class="loading-card">Education news configuration available nahi hai.</div>';return;}
+  if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){guideBox.innerHTML='<div class="loading-card">Education articles configuration available nahi hai.</div>';return;}
   try{
     const sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
-    const [guidesResult,newsResult]=await Promise.all([
-      sb.from('school_articles').select('title,excerpt,grade,subject,published_at').eq('status','published').eq('article_type','study_guide').order('published_at',{ascending:false}).limit(4),
-      sb.from('school_articles').select('title,excerpt,source_url,source_name,original_published_at,published_at').eq('status','published').eq('article_type','news').order('original_published_at',{ascending:false,nullsFirst:false}).limit(100)
-    ]);
+    const guidesResult=await sb.from('school_articles').select('title,excerpt,grade,subject,published_at').eq('status','published').eq('article_type','study_guide').order('published_at',{ascending:false}).limit(4);
     if(guidesResult.error) throw guidesResult.error;
-    if(newsResult.error) throw newsResult.error;
-    const guides=guidesResult.data||[]; const news=newsResult.data||[];
+    const guides=guidesResult.data||[];
     guideBox.innerHTML=guides.length?guides.map(a=>`<article class="home-education-card"><span class="home-education-tag">${esc(a.grade)} • ${esc(a.subject)}</span><h3>${esc(a.title)}</h3><div class="home-education-meta"><span>Study Guide</span><time>${dateText(a.published_at)}</time></div><p>${esc(a.excerpt)}</p><a href="education.html">पूरा लेख पढ़ें ↗</a></article>`).join(''):'<div class="loading-card">Abhi koi Education Guide article publish nahi hua hai.</div>';
-    let showAll=false;
-    const renderNews=()=>{
-      const visible=showAll?news:news.slice(0,4);
-      newsBox.innerHTML=visible.length?visible.map(n=>{const url=safeUrl(n.source_url);const date=n.original_published_at||n.published_at;return `<article class="home-education-card"><span class="home-education-tag">${esc(n.source_name||'Education News')}</span><h3>${esc(n.title)}</h3><div class="home-education-meta"><span>Education News</span><time>${dateText(date)}</time></div><p>${esc(n.excerpt)}</p>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">Original source par padhein ↗</a>`:'<a href="education-news.html">News details dekhein ↗</a>'}</article>`}).join(''):'<div class="loading-card">Abhi koi Education News available nahi hai.</div>';
-      if(moreBox){moreBox.innerHTML='';if(news.length>4&&!showAll){const btn=document.createElement('button');btn.type='button';btn.className='show-more-jobs';btn.textContent=`Show More News (${news.length-4} aur)`;btn.addEventListener('click',()=>{showAll=true;renderNews()});moreBox.appendChild(btn)}}
-    };
-    renderNews();
-  }catch(e){console.error('Homepage education content load error:',e);guideBox.innerHTML='<div class="loading-card">Education articles abhi load nahi ho paaye.</div>';newsBox.innerHTML='<div class="loading-card">Education news abhi load nahi ho paayi.</div>'; }
+  }catch(e){console.error('Homepage education content load error:',e);guideBox.innerHTML='<div class="loading-card">Education articles abhi load nahi ho paaye.</div>'; }
 })();
 </script>
 
