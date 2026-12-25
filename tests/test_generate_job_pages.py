@@ -102,6 +102,22 @@ class StaticJobPageTests(unittest.TestCase):
         self.assertIn(job_path(other_topic, [current, other_topic]), fallback)
         self.assertNotIn(job_path(other_department, [current, other_topic]), fallback)
 
+    def test_old_vacancy_preserves_url_and_notice_but_marks_expired_date(self):
+        from scripts.generate_job_pages import mark_old_vacancy
+        old = self.sample(last_date="2000-01-01")
+        source = render_page(old)
+        result = mark_old_vacancy(source)
+        self.assertIn('data-sja-expired="true"', result)
+        self.assertIn('पुराना आवेदन पोर्टल', result)
+        self.assertNotIn('>ऑनलाइन आवेदन ↗</a>', result)
+        self.assertIn('https://example.gov.in/notice.pdf', result)
+        self.assertIn('rel="canonical" href="https://sarkari-jobalert.com/jobs/test-recruitment-2026-abc-123.html"', result)
+        self.assertEqual(mark_old_vacancy(result), result)
+        future = render_page(self.sample())
+        self.assertEqual(mark_old_vacancy(future), future)
+        result_page = render_page(self.sample(category="Result", last_date="2000-01-01"))
+        self.assertEqual(mark_old_vacancy(result_page), result_page)
+
     def test_generator_preserves_previously_published_html_and_other_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "jobs"
