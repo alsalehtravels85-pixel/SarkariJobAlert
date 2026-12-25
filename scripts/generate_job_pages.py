@@ -83,6 +83,33 @@ def is_expired_vacancy(row):
     return category in ("vacancy", "latest jobs", "jobs") and bool(deadline) and deadline < TODAY.isoformat()
 
 
+# A past action does not make the original article useless; keep it in the
+# sitemap and category/archive view, but do not promote it as a fresh update.
+HOME_ACTION_DEADLINES = {
+    "42241d1f-978f-4cb2-995b-ab627029e8fd": "2026-12-15",  # UP Police score link
+    "a505fb3b-9926-40f6-940f-36c5f0353bf0": "2026-11-20",  # BCG dossier
+    "7cd56509-8530-49f2-a252-588aeeb25d45": "2026-12-11",  # SSC JE objections
+    "61d43c18-b591-4be3-a05c-54eea344ab3b": "2026-12-15",  # PA dossier
+    "8a5d19c7-582f-4a89-a00a-b44613e577f4": "2026-12-15",  # DSSSB exam
+    "7ec05dcb-fa2f-4834-aacd-dc94a7cf14ab": "2026-12-25",  # PGT objections
+    "6bc99050-3ac9-4e40-b0b2-d96e07acba7a": "2026-12-28",  # CMAT application
+}
+
+def is_home_current(row):
+    category = str(row.get("category") or "").strip().lower()
+    deadline = HOME_ACTION_DEADLINES.get(str(row.get("id") or "")) or iso_date(row.get("last_date"))
+    if category in ("admit card", "admitcard") and not deadline:
+        deadline = iso_date(row.get("exam_date"))
+    return not (deadline and deadline < TODAY.isoformat())
+
+
+def home_rows(rows):
+    # Editorial corrections must not make months-old notices appear newly issued.
+    # Results and recent updates remain available; the full listing is unaffected.
+    return sorted((row for row in rows if is_home_current(row)),
+                  key=lambda row: str(row.get("created_at") or row.get("notification_date") or row.get("result_date") or ""), reverse=True)
+
+
 def public_rows(rows):
     return [
         row for row in rows
@@ -508,14 +535,17 @@ def render_home_card(row, rows):
         meta_label, meta_value = "परिणाम की तारीख", date_display(row.get("result_date")) or "परिणाम देखें"
         external = row.get("result_url") or row.get("notification_url")
     else:
-        meta_label, meta_value = "सूचना की तारीख", date_display(row.get("notification_date")) or "तारीख की पुष्टि नहीं हुई"
+        if row.get("notification_date"):
+            meta_label, meta_value = "सूचना की तारीख", date_display(row.get("notification_date"))
+        else:
+            meta_label, meta_value = "पोस्ट प्रकाशित", date_display(row.get("created_at")) or "मूल सूचना देखें"
         external = row.get("notification_url")
     external_link = ""
     if external and str(external).startswith(("https://", "mailto:")):
         external_link = f'<a class="apply-btn" href="{esc(external)}" rel="nofollow noopener">आधिकारिक लिंक ↗</a>'
     return (
         '<article class="job-card"><div class="card-top">'
-        f'<span class="tag">{esc(category)}</span><span class="status-tag">विवरण देखें</span></div>'
+        f'<span class="tag">{esc(category_label(category))}</span><span class="status-tag">विवरण देखें</span></div>'
         f'<h3><a class="job-title-link" href="{detail}">{title}</a></h3>'
         f'<p class="department">{department}</p>'
         f'<div class="card-meta"><div class="meta-item"><small>{esc(meta_label)}</small><strong>{esc(meta_value)}</strong></div></div>'
@@ -585,9 +615,9 @@ def generate(rows, output=OUT):
     homepage = output.parent / "index.html"
     if homepage.exists():
         home_html = homepage.read_text(encoding="utf-8")
-        cards = "\n".join(render_home_card(row, selected) for row in selected[:8])
+        cards = "\n".join(render_home_card(row, selected) for row in home_rows(selected)[:8])
         home_html = replace_marker_block(home_html, "SJA_HOME_JOBS", cards or '<div class="empty-state">अभी कोई प्रकाशित अपडेट उपलब्ध नहीं है।</div>')
-        home_html = re.sub(r'(<span class="result-count" id="resultCount">).*?(</span>)', lambda m: m.group(1) + f"{len(selected)} updates" + m.group(2), home_html, count=1)
+        home_html = re.sub(r'(<span class="result-count" id="resultCount">).*?(</span>)', lambda m: m.group(1) + f"{len(selected)} अपडेट" + m.group(2), home_html, count=1)
         homepage.write_text(home_html, encoding="utf-8")
     expected = set()
     legacy_redirects = []
