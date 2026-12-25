@@ -200,5 +200,26 @@ class StaticStudyGuidePageTests(unittest.TestCase):
         self.assertIn("<li>उत्तर जाँचें।</li>", page)
 
 
+    def test_study_guide_example_and_source_are_rendered_without_script(self):
+        from scripts.generate_school_article_pages import render_markdown
+        raw = """## हल किया उदाहरण
+
+        2x + 1 = 5, इसलिए x = 2।
+
+        ## संदर्भ
+
+        https://ncert.nic.in/textbook.php
+
+        <script>alert(1)</script>
+        """
+        rendered = render_markdown(raw)
+        self.assertIn("<h3>हल किया उदाहरण</h3>", rendered)
+        self.assertIn("2x + 1 = 5", rendered)
+        self.assertIn('<a href="https://ncert.nic.in/textbook.php"', rendered)
+        self.assertIn('rel="noopener noreferrer"', rendered)
+        self.assertNotIn("<script>", rendered)
+        self.assertIn("&lt;script&gt;", rendered)
+
+
 if __name__ == "__main__":
     unittest.main()
