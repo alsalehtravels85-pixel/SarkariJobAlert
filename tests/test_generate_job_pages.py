@@ -74,6 +74,17 @@ class StaticJobPageTests(unittest.TestCase):
             "/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html",
         )
 
+    def test_editorial_title_updates_preserve_three_indexed_urls(self):
+        from scripts.generate_job_pages import job_path
+        pinned = {
+            "6bc99050-3ac9-4e40-b0b2-d96e07acba7a": "cmat-2027-registration-open-regular-deadline-20-december",
+            "42241d1f-978f-4cb2-995b-ab627029e8fd": "up-police-constable-normalised-marks-2026-15",
+            "a505fb3b-9926-40f6-940f-36c5f0353bf0": "upsssc-bcg-technician-result-2026-76-candidates-shortlisted-document-u",
+        }
+        for record_id, original_slug in pinned.items():
+            row = self.sample(id=record_id, title="Corrected editorial title")
+            self.assertEqual(job_path(row, [row]), f"/jobs/{original_slug}-{record_id}.html")
+
     def test_related_links_only_same_department_and_relevant_published_topic(self):
         current = self.sample(id="clerk-current", title="IBPS Clerk Mains Admit Card 2026",
                               department="Institute of Banking Personnel Selection (IBPS)", category="Admit Card")
