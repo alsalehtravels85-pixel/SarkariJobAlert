@@ -1327,6 +1327,9 @@ document.addEventListener("click", async event => {
     $("#adminFilter").addEventListener("change", filter);
     $("#adminPrev").onclick = () => renderAdmin(page - 1);
     $("#adminNext").onclick = () => renderAdmin(page + 1);
+    if (document.documentElement.classList.contains("admin-page")) {
+      window.SJAStudyGuideAdmin?.mount($("#adminRoot"), supabase, currentUser);
+    }
   }
 
   function updateCategoryFields() {
