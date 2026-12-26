@@ -154,7 +154,7 @@
     });
   }
 
-  const homeActionDeadlines = Object.freeze({"42241d1f-978f-4cb2-995b-ab627029e8fd":"2026-12-15","a505fb3b-9926-40f6-940f-36c5f0353bf0":"2026-11-20","7cd56509-8530-49f2-a252-588aeeb25d45":"2026-12-11","61d43c18-b591-4be3-a05c-54eea344ab3b":"2026-12-15","8a5d19c7-582f-4a89-a00a-b44613e577f4":"2026-12-15","7ec05dcb-fa2f-4834-aacd-dc94a7cf14ab":"2026-12-25","6bc99050-3ac9-4e40-b0b2-d96e07acba7a":"2026-12-28","8ae47f08-f451-4c36-937f-b7444687b471":"2026-12-22","c6c31a64-ca88-4375-8109-a44af34ca57f":"2026-12-16","d197d370-6141-4d47-ba4d-17279ce9aa1e":"2026-11-22","5f4f891c-bae1-45f3-adcf-f150c6e222a8":"2026-12-20","b1794f8e-b4de-4f96-b9e9-5910bbc997c8":"2026-12-24","05006e3f-6d39-42a5-a511-61333ba2fbcb":"2026-11-28","be32d131-3707-4254-a606-2c6813c06452":"2026-12-21","1987c360-461f-471c-a429-412c9dc12abb":"2026-12-07","b43713e6-01a0-421e-86fe-76dfab9ed201":"2026-12-12","efb18424-22c2-4e4c-8a5a-4b95580e5062":"2026-11-20","9358d002-3015-4af2-8efe-ee21ef0b578d":"2026-12-04","67c5712d-a84b-4a77-b8d5-d642c3c3fbed":"2026-12-10","22e62dd7-ffc9-4a4f-b4b6-7e84f7c3b288":"2026-12-07"});
+  const homeActionDeadlines = Object.freeze({"1a847074-77c0-4abb-b830-6fdabb78ed6d":"2021-11-02","42241d1f-978f-4cb2-995b-ab627029e8fd":"2026-12-15","a505fb3b-9926-40f6-940f-36c5f0353bf0":"2026-11-20","7cd56509-8530-49f2-a252-588aeeb25d45":"2026-12-11","61d43c18-b591-4be3-a05c-54eea344ab3b":"2026-12-15","8a5d19c7-582f-4a89-a00a-b44613e577f4":"2026-12-15","7ec05dcb-fa2f-4834-aacd-dc94a7cf14ab":"2026-12-25","6bc99050-3ac9-4e40-b0b2-d96e07acba7a":"2026-12-28","8ae47f08-f451-4c36-937f-b7444687b471":"2026-12-22","c6c31a64-ca88-4375-8109-a44af34ca57f":"2026-12-16","d197d370-6141-4d47-ba4d-17279ce9aa1e":"2026-11-22","5f4f891c-bae1-45f3-adcf-f150c6e222a8":"2026-12-20","b1794f8e-b4de-4f96-b9e9-5910bbc997c8":"2026-12-24","05006e3f-6d39-42a5-a511-61333ba2fbcb":"2026-11-28","be32d131-3707-4254-a606-2c6813c06452":"2026-12-21","1987c360-461f-471c-a429-412c9dc12abb":"2026-12-07","b43713e6-01a0-421e-86fe-76dfab9ed201":"2026-12-12","efb18424-22c2-4e4c-8a5a-4b95580e5062":"2026-11-20","9358d002-3015-4af2-8efe-ee21ef0b578d":"2026-12-04","67c5712d-a84b-4a77-b8d5-d642c3c3fbed":"2026-12-10","22e62dd7-ffc9-4a4f-b4b6-7e84f7c3b288":"2026-12-07"});
   const todayIndia = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10);
   function isExpired(job) {
     const category = displayCategory(job.category);
@@ -167,7 +167,7 @@
   }
 
   function isNewJob(job) {
-    if (!job.created_at) return false;
+    if (!job.created_at || isExpired(job)) return false;
 
     const created = new Date(job.created_at).getTime();
 
