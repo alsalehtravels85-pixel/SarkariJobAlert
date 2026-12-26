@@ -20,6 +20,10 @@ class ShareCardsTest(unittest.TestCase):
         self.assertEqual(category, "भर्ती")
         self.assertEqual(facts, ["अंतिम तारीख: जिले के अनुसार अलग", "कुल पद: 1,483 पद"])
 
+    def test_details_accept_direct_public_route_without_changing_disk_filename(self):
+        direct = HTML.replace(URL, URL.removesuffix(".html"))
+        self.assertEqual(read_details(direct, "jobs/test.html"), read_details(HTML, "jobs/test.html"))
+
     def test_og_patch_is_idempotent_and_leaves_body_intact(self):
         p = patch_meta(HTML, "https://sarkari-jobalert.com/share/test.jpg", "UP & परीक्षा")
         self.assertEqual(p.count('property="og:image"'), 1)

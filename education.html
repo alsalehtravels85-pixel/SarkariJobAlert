@@ -12,7 +12,7 @@
   <meta property="og:locale" content="hi_IN">
   <meta property="og:title" content="School &amp; Exam Guide | Sarkari Job Alert">
   <meta property="og:description" content="स्कूल और कॉलेज के विद्यार्थियों के लिए हिंदी में अध्ययन सामग्री, विषयवार उदाहरण और अभ्यास।">
-  <meta property="og:url" content="https://sarkari-jobalert.com/education.html">
+  <meta property="og:url" content="https://sarkari-jobalert.com/education">
   
   
   
@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="स्कूल और कॉलेज के विद्यार्थियों के लिए हिंदी में अध्ययन सामग्री, विषयवार उदाहरण और अभ्यास।">
   
   
-  <link rel="canonical" href="https://sarkari-jobalert.com/education.html">
+  <link rel="canonical" href="https://sarkari-jobalert.com/education">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 <style>
@@ -95,7 +95,7 @@
 <article class="edu-card"><span class="edu-tag">कक्षा 11 • अंग्रेज़ी</span><h2><a href="/study-guides/2026-11-07-class-11-study-guide-1-315.html">Class 11 अंग्रेज़ी: Reading comprehension की रणनीति</a></h2><div class="edu-meta">अध्ययन मार्गदर्शिका · 07 नवंबर 2026 · Sarkari Job Alert Editorial Desk</div><p>अपठित गद्यांश में मुख्य विचार, कारण और लेखक का दृष्टिकोण पहचानने का अभ्यास करें; उत्तर का प्रमाण कैसे चुनें, यह उदाहरण से समझें।</p><a href="/study-guides/2026-11-07-class-11-study-guide-1-315.html">पूरा लेख पढ़ें →</a></article>
 <article class="edu-card"><span class="edu-tag">कक्षा 10 • हिंदी</span><h2><a href="/study-guides/2026-11-06-class-10-study-guide-0-284.html">Class 10 हिंदी: भाषा और व्याकरण की मूल अवधारणाएँ</a></h2><div class="edu-meta">अध्ययन मार्गदर्शिका · 06 नवंबर 2026 · Sarkari Job Alert Editorial Desk</div><p>एक वाक्य सुधारकर भाषा और व्याकरण का अंतर समझें। देखें कि कर्ता, लिंग और वचन बदलने पर क्रिया का रूप कैसे बदलता है।</p><a href="/study-guides/2026-11-06-class-10-study-guide-0-284.html">पूरा लेख पढ़ें →</a></article>
 <!-- SJA_GUIDE_INDEX_END --></div></main>
-<footer class="footer"><div class="footer-left"><div class="footer-brand">Sarkari<span>JobAlert</span></div><p>भर्ती • परिणाम • प्रवेश पत्र</p></div><div class="footer-center"><small>यह सामान्य शैक्षणिक मार्गदर्शन है। अपने विद्यालय/बोर्ड का नवीनतम पाठ्यक्रम भी जाँचें।</small></div><nav><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a><a href="privacy.html">गोपनीयता नीति</a><a href="disclaimer.html">अस्वीकरण</a><a href="editorial-policy.html">संपादकीय नीति</a></nav></footer>
+<footer class="footer"><div class="footer-left"><div class="footer-brand">Sarkari<span>JobAlert</span></div><p>भर्ती • परिणाम • प्रवेश पत्र</p></div><div class="footer-center"><small>यह सामान्य शैक्षणिक मार्गदर्शन है। अपने विद्यालय/बोर्ड का नवीनतम पाठ्यक्रम भी जाँचें।</small></div><nav><a href="/about">हमारे बारे में</a><a href="/contact">संपर्क</a><a href="/privacy">गोपनीयता नीति</a><a href="/disclaimer">अस्वीकरण</a><a href="/editorial-policy">संपादकीय नीति</a></nav></footer>
 <script>
 (async()=>{
  const grid=document.getElementById('eduGrid'),count=document.getElementById('eduCount');
@@ -123,9 +123,9 @@
    flushParagraph();flushList();return out.join('');
  }
  // Only send people to a static article that was actually in the published HTML.
- const generatedGuidePaths = new Set(Array.from(grid.querySelectorAll('h2 a[href^="/study-guides/"]'), a => a.getAttribute('href')));
+ const generatedGuidePaths = new Set(Array.from(grid.querySelectorAll('h2 a[href^="/study-guides/"]'), a => a.getAttribute('href').replace(/\.html$/, '')));
  const guideTarget = a => {
-   const path='/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
+   const path='/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id);
    return generatedGuidePaths.has(path)?path:'#article-'+encodeURIComponent(a.id);
  };
  const cfg=window.SJA_CONFIG||{};

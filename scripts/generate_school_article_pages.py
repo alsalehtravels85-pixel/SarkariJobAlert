@@ -53,7 +53,7 @@ def display_date(value):
 def article_path(row):
     folder = "study-guides"
     slug = slugify(row.get("slug") or row.get("title"))
-    return f"/{folder}/{slug}-{row.get('id')}.html"
+    return f"/{folder}/{slug}-{row.get('id')}"
 
 
 def protect_math(value):
@@ -177,7 +177,7 @@ def fetch_rows():
 
 def render_page(row):
     folder_label = "अध्ययन मार्गदर्शिका"
-    back_path = "/education.html"
+    back_path = "/education"
     category = display_grade(row.get("grade")) + " • " + display_subject(row.get("subject"))
     title = esc(row.get("title"))
     excerpt = esc(re.sub(r"\s+", " ", str(row.get("excerpt") or ""))[:180])
@@ -247,7 +247,7 @@ window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayM
 <div class="content">{content}</div>
 <a class="back" href="{back_path}">← {folder_label} सूची पर वापस जाएँ</a>
 </article></main>
-<footer><a href="{BASE}/about.html">हमारे बारे में</a><a href="{BASE}/contact.html">संपर्क</a><a href="{BASE}/privacy.html">गोपनीयता नीति</a><a href="{BASE}/disclaimer.html">अस्वीकरण</a><a href="{BASE}/editorial-policy.html">संपादकीय नीति</a></footer>
+<footer><a href="{BASE}/about">हमारे बारे में</a><a href="{BASE}/contact">संपर्क</a><a href="{BASE}/privacy">गोपनीयता नीति</a><a href="{BASE}/disclaimer">अस्वीकरण</a><a href="{BASE}/editorial-policy">संपादकीय नीति</a></footer>
 </body></html>
 '''
 
@@ -315,7 +315,7 @@ def main():
             continue
         directory = expected[kind]
         directory.mkdir(parents=True, exist_ok=True)
-        path = ROOT / article_path(row).lstrip("/")
+        path = ROOT / (article_path(row).lstrip("/") + ".html")
         path.write_text(render_page(row), encoding="utf-8")
         included.append(row)
 
@@ -329,10 +329,23 @@ def main():
             for path in directory.glob("*.html"):
                 try:
                     if MARKER in path.read_text(encoding="utf-8")[:300]:
-                        if not any(article_path(row).lstrip("/") == str(path) for row in included):
+                        if not any(ROOT / (article_path(row).lstrip("/") + ".html") == path for row in included):
                             path.unlink()
                 except (OSError, UnicodeError):
                     continue
+
+    # Preserve old shared .html URLs as permanent redirects to the public route.
+    redirects = ROOT / "_redirects"
+    begin = "# BEGIN generated SarkariJobAlert study guide URL redirects"
+    end = "# END generated SarkariJobAlert study guide URL redirects"
+    current = redirects.read_text(encoding="utf-8") if redirects.exists() else ""
+    if begin in current and end in current:
+        before = current.split(begin, 1)[0].rstrip()
+        after = current.split(end, 1)[1].lstrip()
+        current = "\n".join(part for part in (before, after) if part)
+    rules = [f"{article_path(row)}.html {article_path(row)} 301" for row in included]
+    block = "\n".join([begin, *sorted(set(rules)), end])
+    redirects.write_text((current.rstrip() + "\n" if current.strip() else "") + block + "\n", encoding="utf-8")
 
     register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
     root = Element("{http://www.sitemaps.org/schemas/sitemap/0.9}urlset")

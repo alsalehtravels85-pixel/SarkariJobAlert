@@ -129,13 +129,13 @@
     const id = String(job?.id || "").trim();
     if (!id) return "/";
     const mapped = window.SJA_JOB_URLS?.[id];
-    if (typeof mapped === "string" && /^\/jobs\/[a-z0-9-]+\.html$/.test(mapped) && mapped.endsWith("-" + id + ".html")) return mapped;
+    if (typeof mapped === "string" && /^\/jobs\/[a-z0-9-]+(?:\.html)?$/.test(mapped) && mapped.replace(/\.html$/, "").endsWith("-" + id)) return mapped.replace(/\.html$/, "");
     const slug = String(job?.title || "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 70) || "update";
-    return `/jobs/${slug}-${id}.html`;
+    return `/jobs/${slug}-${id}`;
   }
 
   function formatDate(value) {
@@ -205,7 +205,7 @@
     const makeLinks = () => valid.map(item => {
       const isGuide = item.ticker_type === "study_guide";
       const href = isGuide
-        ? `education.html#article-${encodeURIComponent(item.id)}`
+        ? `/education#article-${encodeURIComponent(item.id)}`
         : jobDetailPath(item);
       return `<a href="${href}" aria-label="Open ${escapeTicker(item.title)}">${escapeTicker(tickerCategoryHindi(isGuide ? "study_guide" : item.category))}: ${escapeTicker(item.title)}</a>`;
     }).join("");
@@ -756,7 +756,7 @@
     let fullPath = jobDetailPath(job);
     try {
       const publishedPath = new URL(window.SJA_JOB_URLS?.[String(job.id)] || job.path || fullPath, window.location.origin);
-      if (publishedPath.origin === window.location.origin && publishedPath.pathname.startsWith("/jobs/")) fullPath = publishedPath.pathname;
+      if (publishedPath.origin === window.location.origin && publishedPath.pathname.startsWith("/jobs/")) fullPath = publishedPath.pathname.replace(/\.html$/, "");
     } catch (_) {}
 
     $("#detailCategory").textContent = category;
@@ -867,7 +867,7 @@ function openSharedJobFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const queryId = params.get("job");
   const pathMatch = window.location.pathname.match(
-    /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.html$/i
+    /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\.html)?$/i
   );
   const jobId = queryId || (pathMatch ? pathMatch[1] : null);
 
@@ -885,8 +885,8 @@ function getJobShareData(id) {
   const job = allJobs.find(item => String(item.id) === String(id));
   if (!job) return null;
   const mapped = window.SJA_JOB_URLS?.[String(job.id)];
-  const path = typeof mapped === "string" && /^\/jobs\/[a-z0-9-]+\.html$/i.test(mapped)
-    ? mapped : jobDetailPath(job);
+  const path = typeof mapped === "string" && /^\/jobs\/[a-z0-9-]+(?:\.html)?$/i.test(mapped)
+    ? mapped.replace(/\.html$/, "") : jobDetailPath(job);
   const url = new URL(path, window.location.origin).toString();
   const title = String(job.title || "Sarkari Job Alert").replace(/\s+/g, " ").trim() || "Sarkari Job Alert";
   const category = displayCategory(job.category);

@@ -5,12 +5,12 @@ const SITE = 'https://sarkari-jobalert.com';
 // Keep stable pages separate from the automatically maintained job sitemap.
 const staticPaths = [
   '/',
-  '/about.html',
-  '/contact.html',
-  '/privacy.html',
-  '/disclaimer.html',
-  '/editorial-policy.html',
-  '/education.html',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/disclaimer',
+  '/editorial-policy',
+  '/education',
   '/up-board/',
 ];
 

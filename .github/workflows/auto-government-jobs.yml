@@ -84,12 +84,12 @@ jobs:
             python scripts/generate_job_sitemap.py
             python scripts/generate_post_share_cards.py --section jobs
 
-            if [ -z "$(git status --porcelain -- jobs sitemap-jobs.xml share/posts/jobs)" ]; then
+            if [ -z "$(git status --porcelain -- index.html jobs sitemap-jobs.xml share/posts/jobs _redirects job-redirects.js)" ]; then
               echo "Static job pages and sitemap are already up to date."
               exit 0
             fi
 
-            git add index.html jobs sitemap-jobs.xml
+            git add index.html jobs sitemap-jobs.xml _redirects job-redirects.js
             if [ -d share/posts/jobs ] || git ls-files -- share/posts/jobs | grep -q .; then
               git add -A -- share/posts/jobs
             fi

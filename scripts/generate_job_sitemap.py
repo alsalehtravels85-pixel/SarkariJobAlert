@@ -4,7 +4,7 @@
 
 Uses the existing Supabase jobs table and service-role credentials supplied by
 GitHub Actions. Drafts are never included. Expired Vacancy posts are excluded.
-Current public detail URLs preserve the original /?job=<id> format.
+Public detail URLs use the direct extensionless route; legacy links redirect to it.
 """
 import os
 import sys

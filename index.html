@@ -219,7 +219,7 @@
 
 </style>
 
-  <script src="/job-redirects.js?v=20261225-home-quality"></script>
+  <script src="/job-redirects.js?v=20261226-canonical"></script>
   <script>
     // Resolve old Google-indexed ?job=UUID URLs without waiting for Supabase.
     (function () {
@@ -230,7 +230,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=20261121-supabase-live"></script>
-  <script defer src="app.js?v=20261225-home-quality"></script>
+  <script defer src="app.js?v=20261226-canonical"></script>
   <script defer src="/push-client.js?v=20261219-hide-subscribed"></script>
   <style>
   .sja-push-optin{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:6px 0 9px;padding:4px 9px;border:1px solid #b7d2f4;border-radius:12px;background:linear-gradient(105deg,#f0f7ff,#f5f5ff);color:#153558}
@@ -445,7 +445,7 @@
             <a href="#updates" class="hero-glass-btn">ताज़ा अपडेट</a>
             <a href="#searchInput" class="hero-glass-btn hero-glass-btn-light">नौकरी खोजें</a>
             <a href="https://whatsapp.com/channel/0029VbEBok3JENyBEQ3J3S05" class="hero-glass-btn hero-quick-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp चैनल">WhatsApp</a>
-            <a href="/education.html" class="hero-glass-btn hero-quick-guide" aria-label="School and Exam Guide">Exam Guide</a>
+            <a href="/education" class="hero-glass-btn hero-quick-guide" aria-label="School and Exam Guide">Exam Guide</a>
           </div>
           </div>
           <div class="search-row" role="search" aria-label="नौकरी खोज">
@@ -517,7 +517,7 @@
     <section class="content-section home-education-section" aria-labelledby="homeGuideTitle">
       <div class="section-heading">
         <div><h2 id="homeGuideTitle">📚 स्कूल और परीक्षा मार्गदर्शिका</h2><p class="home-guide-subtitle">कक्षा 9–12, बीए, बीएससी, बीकॉम, एमए, एमएससी और एमकॉम • अध्ययन सुझाव • दोहराई • अभ्यास</p></div>
-        <a class="sja-read-all-cta sja-guide-cta" href="education.html"><span class="sja-cta-icon">📚</span><span><strong>सभी गाइड देखें</strong><small>कक्षा और विषय के अनुसार</small></span><span class="sja-cta-arrow">↗</span></a>
+        <a class="sja-read-all-cta sja-guide-cta" href="/education"><span class="sja-cta-icon">📚</span><span><strong>सभी गाइड देखें</strong><small>कक्षा और विषय के अनुसार</small></span><span class="sja-cta-arrow">↗</span></a>
       </div>
       <a style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 14px;border:1px solid #9bbce5;border-bottom:3px solid #85abd7;border-radius:12px;background:linear-gradient(125deg,#d4e6ff,#eef0ff 55%,#c8eddf);box-shadow:inset 0 1px 0 #fff,0 3px 8px #244b7620;color:#173e70;text-decoration:none;font-weight:700;line-height:1.4" href="/up-board/"><strong>UP Board – Class 10th &amp; 12th</strong><span style="display:block;font-size:12px;color:#526581">परिणाम, प्रवेश पत्र, परीक्षा कार्यक्रम और अध्ययन सामग्री</span><span aria-hidden="true" style="font-size:22px;flex-shrink:0">›</span></a>
       <div id="homeEducationGuides" class="home-education-grid" aria-live="polite">
@@ -567,7 +567,7 @@
   <footer class="footer">
     <div class="footer-left"><div class="footer-brand">Sarkari <span>Job Alert</span></div><p>भर्ती • परिणाम • प्रवेश पत्र</p></div>
     <div class="footer-center"><p>यह वेबसाइट केवल सूचना उपलब्ध कराती है। आवेदन से पहले आधिकारिक अधिसूचना अवश्य पढ़ें।</p><small>© <span id="year"></span> Sarkari Job Alert. All Rights Reserved.</small></div>
-    <nav aria-label="Footer links"><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a><a href="privacy.html">गोपनीयता नीति</a><a href="disclaimer.html">अस्वीकरण</a><a href="editorial-policy.html">संपादकीय नीति</a><a href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" title="Free online tools">🛠️ निःशुल्क ऑनलाइन उपकरण</a></nav>
+    <nav aria-label="Footer links"><a href="/about">हमारे बारे में</a><a href="/contact">संपर्क</a><a href="/privacy">गोपनीयता नीति</a><a href="/disclaimer">अस्वीकरण</a><a href="/editorial-policy">संपादकीय नीति</a><a href="https://freetool-ai.blogspot.com/" target="_blank" rel="noopener noreferrer" title="Free online tools">🛠️ निःशुल्क ऑनलाइन उपकरण</a></nav>
   </footer>
 
   <dialog id="detailDialog" class="detail-dialog job-detail-sheet" aria-labelledby="detailTitle">
@@ -590,10 +590,10 @@
   const displayGrade=v=>({"Class 9":"कक्षा 9","Class 10":"कक्षा 10","Class 11":"कक्षा 11","Class 12":"कक्षा 12"}[v]||v||"विद्यार्थी");
   const displaySubject=v=>({"Mathematics":"गणित","Science":"विज्ञान","Hindi":"हिंदी","English":"अंग्रेज़ी","Social Science":"सामाजिक विज्ञान"}[v]||v||"सामान्य");
   const slugify=v=>String(v||'article').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'article';
-  const generatedGuidePaths=new Set(Array.from(guideBox.querySelectorAll('h3 a[href^="/study-guides/"]'),a=>a.getAttribute('href')));
+  const generatedGuidePaths=new Set(Array.from(guideBox.querySelectorAll('h3 a[href^="/study-guides/"]'),a=>a.getAttribute('href').replace(/\.html$/, '')));
   const guidePath=a=>{
-    const path='/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id)+'.html';
-    return generatedGuidePaths.has(path)?path:'/education.html#article-'+encodeURIComponent(a.id);
+    const path='/study-guides/'+encodeURIComponent(slugify(a.slug||a.title))+'-'+encodeURIComponent(a.id);
+    return generatedGuidePaths.has(path)?path:'/education#article-'+encodeURIComponent(a.id);
   };
   if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){return;}
   try{
@@ -666,7 +666,7 @@
         const info=categoryInfo(j.category); if(!info) return;
         combined.push({key:`job-${j.id}`,title:j.title,label:info.label,href:`./?job=${encodeURIComponent(j.id)}#updates`,time:dateValue(j.updated_at)||dateValue(j.created_at)});
       });
-      (guideRes.data||[]).forEach(a=>combined.push({key:`guide-${a.id}`,title:a.title,label:'स्कूल एवं परीक्षा गाइड',href:`education.html#article-${encodeURIComponent(a.id)}`,time:dateValue(a.published_at)||dateValue(a.created_at)}));
+      (guideRes.data||[]).forEach(a=>combined.push({key:`guide-${a.id}`,title:a.title,label:'स्कूल एवं परीक्षा गाइड',href:`/education#article-${encodeURIComponent(a.id)}`,time:dateValue(a.published_at)||dateValue(a.created_at)}));
       combined.sort((a,b)=>b.time-a.time);
       setItems(combined.slice(0,5));
       if(statusEl) statusEl.textContent='MONITORING';

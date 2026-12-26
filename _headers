@@ -9,3 +9,9 @@
 
 /*.js
   Cache-Control: no-cache, must-revalidate
+
+/study-guides/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/education
+  Cache-Control: no-cache, no-store, must-revalidate

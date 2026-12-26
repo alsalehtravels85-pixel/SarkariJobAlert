@@ -22,7 +22,7 @@ class StaticJobPageTests(unittest.TestCase):
 
     def test_page_has_unique_canonical_metadata_and_official_links(self):
         page = render_page(self.sample())
-        self.assertIn("https://sarkari-jobalert.com/jobs/test-recruitment-2026-abc-123.html", page)
+        self.assertIn("https://sarkari-jobalert.com/jobs/test-recruitment-2026-abc-123", page)
         self.assertIn("<title>Test Recruitment 2026 | Sarkari Job Alert</title>", page)
         self.assertIn("12th Pass", page)
         self.assertIn("https://example.gov.in/notice.pdf", page)
@@ -71,7 +71,7 @@ class StaticJobPageTests(unittest.TestCase):
         from scripts.generate_job_pages import job_path
         self.assertEqual(
             job_path(row, [row]),
-            "/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10.html",
+            "/jobs/up-sdma-internship-2026-27-27-10-000-92b5ba65-5e52-4437-843d-ed9dc99d4b10",
         )
 
     def test_editorial_title_updates_preserve_three_indexed_urls(self):
@@ -83,7 +83,7 @@ class StaticJobPageTests(unittest.TestCase):
         }
         for record_id, original_slug in pinned.items():
             row = self.sample(id=record_id, title="Corrected editorial title")
-            self.assertEqual(job_path(row, [row]), f"/jobs/{original_slug}-{record_id}.html")
+            self.assertEqual(job_path(row, [row]), f"/jobs/{original_slug}-{record_id}")
 
     def test_home_promotes_current_rows_without_deleting_archive(self):
         from scripts.generate_job_pages import home_rows, render_home_card
@@ -152,7 +152,7 @@ class StaticJobPageTests(unittest.TestCase):
         self.assertIn('पुराना आवेदन पोर्टल', result)
         self.assertNotIn('>ऑनलाइन आवेदन ↗</a>', result)
         self.assertIn('https://example.gov.in/notice.pdf', result)
-        self.assertIn('rel="canonical" href="https://sarkari-jobalert.com/jobs/test-recruitment-2026-abc-123.html"', result)
+        self.assertIn('rel="canonical" href="https://sarkari-jobalert.com/jobs/test-recruitment-2026-abc-123"', result)
         self.assertEqual(mark_old_vacancy(result), result)
         future = render_page(self.sample())
         self.assertEqual(mark_old_vacancy(future), future)
@@ -170,8 +170,27 @@ class StaticJobPageTests(unittest.TestCase):
             self.assertTrue((out / "old.html").exists())
             self.assertTrue((out / "keep.txt").exists())
             self.assertTrue((out.parent / "job-redirects.js").exists())
-            self.assertIn("/jobs/test-recruitment-2026-abc-123.html", (out.parent / "job-redirects.js").read_text(encoding="utf-8"))
+            self.assertIn("/jobs/test-recruitment-2026-abc-123", (out.parent / "job-redirects.js").read_text(encoding="utf-8"))
             self.assertIn("# BEGIN generated SarkariJobAlert legacy job URL redirects", (out.parent / "_redirects").read_text(encoding="utf-8"))
+
+
+    def test_legacy_alias_resolves_to_same_article_and_sitemap_is_direct(self):
+        record = self.sample(id="12345678-1234-1234-1234-123456789abc")
+        public = "/jobs/test-recruitment-2026-12345678-1234-1234-1234-123456789abc"
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "jobs"
+            generate([record], output=out)
+            rules = (out.parent / "_redirects").read_text()
+            self.assertTrue((out / (Path(public).name + ".html")).exists())
+            self.assertIn(f"/jobs/test-recruitment-2026 {public} 301", rules)
+            self.assertIn(f"/jobs/test-recruitment-2026.html {public} 301", rules)
+            self.assertIn(f"{public}.html {public} 301", rules)
+            self.assertNotIn(f"{public} {public} 301", rules)
+            sitemap = (out.parent / "sitemap-jobs.xml").read_text()
+            self.assertIn(f"<loc>https://sarkari-jobalert.com{public}</loc>", sitemap)
+            self.assertNotIn(f"{public}.html</loc>", sitemap)
+            page = (out / (Path(public).name + ".html")).read_text()
+            self.assertIn(f'rel="canonical" href="https://sarkari-jobalert.com{public}"', page)
 
 
 class StaticStudyGuidePageTests(unittest.TestCase):
@@ -189,7 +208,7 @@ class StaticStudyGuidePageTests(unittest.TestCase):
             "content": "## अभ्यास\n\nयदि x < 2, तो 2x − 4 ऋणात्मक है।\n\n1. गणना करें।\n2. उत्तर जाँचें।",
             "published_at": "2026-12-25T05:50:00+00:00",
         }
-        expected = "/study-guides/2026-10-28-class-12-mathematics-1-1.html"
+        expected = "/study-guides/2026-10-28-class-12-mathematics-1-1"
         self.assertEqual(article_path(row), expected)
         page = render_page(row)
         self.assertIn('rel="canonical" href="https://sarkari-jobalert.com' + expected + '"', page)
@@ -233,7 +252,7 @@ class StaticStudyGuidePageTests(unittest.TestCase):
         self.assertNotIn("SJA_HOME_NEWS", generator)
         sitemap = Path("scripts/generate-sitemap.mjs").read_text(encoding="utf-8")
         self.assertNotIn("/education-news.html", sitemap)
-        self.assertIn("/education.html", sitemap)
+        self.assertIn("'/education'", sitemap)
         self.assertFalse(Path(".github/workflows/daily-education-news.yml").exists())
 
 

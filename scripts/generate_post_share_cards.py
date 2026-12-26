@@ -77,7 +77,7 @@ def read_details(html, relative):
     meta = Meta()
     meta.feed(html[:end.start()])
     section = relative.split("/")[0]
-    if meta.canonical != f"{ORIGIN}/{relative}":
+    if meta.canonical not in {f"{ORIGIN}/{relative}", f"{ORIGIN}/{relative.removesuffix('.html')}"}:
         raise ValueError(f"{relative}: canonical must match")
     body = html[end.end():]
     h1 = re.search(r'<h1\b[^>]*>(.*?)</h1>', body, re.I | re.S)
@@ -225,7 +225,7 @@ def draw_cover(dst, title, category, facts):
 
 def generate(root, sections):
     prefix = root / "share" / "posts"
-    version = sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+    version = "a949eb7606e469dc"  # Update only when cover rendering changes, not URL metadata.
     count = 0
     for section in sections:
         plans = []
@@ -299,7 +299,7 @@ def draw_hub_cover(dst, source_name, category, facts):
     im.save(dst, format="JPEG", quality=88, optimize=True)
 
 def generate_hubs(root):
-    version = sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+    version = "a949eb7606e469dc"  # Update only when cover rendering changes, not URL metadata.
     count = 0
     for page_path, source_name, category, hub_title, facts in HUBS:
         page = root / page_path

@@ -57,7 +57,7 @@ def job_path(row, rows):
     if len(duplicates) > 1:
         short_id = re.sub(r"[^a-z0-9]", "", str(row.get("id") or "").lower())[:6]
         suffix = f"-{short_id}" if short_id else ""
-    return f"/jobs/{slug}-{row['id']}.html"
+    return f"/jobs/{slug}-{row['id']}"
 
 
 def iso_date(value):
@@ -506,7 +506,7 @@ window.MathJax = {{tex: {{inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayM
 <div class="note">महत्वपूर्ण: आवेदन करने या परिणाम संबंधी अगला कदम उठाने से पहले संबंधित विभाग की आधिकारिक वेबसाइट और मूल अधिसूचना से सभी तारीखों, पात्रता, शुल्क तथा लिंक की पुष्टि करें। Sarkari Job Alert एक स्वतंत्र सूचना वेबसाइट है, सरकारी विभाग नहीं।</div>
 {related_html}
 </article></main>
-<footer><a href="{BASE}/">होम</a><a href="{BASE}/about.html">हमारे बारे में</a><a href="{BASE}/contact.html">संपर्क</a><a href="{BASE}/privacy.html">गोपनीयता नीति</a><a href="{BASE}/disclaimer.html">अस्वीकरण</a><a href="{BASE}/editorial-policy.html">संपादकीय नीति</a><p>© Sarkari Job Alert</p></footer>
+<footer><a href="{BASE}/">होम</a><a href="{BASE}/about">हमारे बारे में</a><a href="{BASE}/contact">संपर्क</a><a href="{BASE}/privacy">गोपनीयता नीति</a><a href="{BASE}/disclaimer">अस्वीकरण</a><a href="{BASE}/editorial-policy">संपादकीय नीति</a><p>© Sarkari Job Alert</p></footer>
 </body></html>"""
 
 
@@ -626,15 +626,14 @@ def generate(rows, output=OUT):
 
     for row in selected:
         clean_path = job_path(row, selected)
-        filename = Path(clean_path).name
+        filename = Path(clean_path).name + ".html"
         expected.add(filename)
         (output / filename).write_text(render_page(row, selected), encoding="utf-8")
 
         # Redirect old indexed full-UUID URLs to the clean canonical URL.
-        legacy_name = f"{job_slug(row)}-{row['id']}.html"
-        legacy_path = f"/jobs/{legacy_name}"
+        legacy_path = f"/jobs/{job_slug(row)}-{row['id']}"
         if legacy_path != clean_path:
-            legacy_redirects.append(f"{legacy_path} {clean_path} 301")
+            legacy_redirects.extend([f"{legacy_path} {clean_path} 301", f"{legacy_path}.html {clean_path} 301"])
 
         updated = iso_date(row.get("updated_at") or row.get("created_at"))
         lastmod = f"<lastmod>{updated}</lastmod>" if updated else ""
@@ -649,8 +648,35 @@ def generate(rows, output=OUT):
             continue
         original = old_page.read_text(encoding="utf-8")
         archived = mark_old_vacancy(original)
+        # Existing archive files remain accessible; make their metadata agree with the actual 200 URL.
+        old_url = f"{BASE}/jobs/{old_page.name}"
+        archived = archived.replace(old_url, old_url.removesuffix(".html"))
         if archived != original:
             old_page.write_text(archived, encoding="utf-8")
+
+    # Redirect historical slug-only links only when exactly one surviving job file matches.
+    # Never send an expired/removed article to an unrelated job or the homepage.
+    physical_stems = {p.stem for p in output.glob("*.html")}
+    aliases = {}
+    uuid_pattern = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    routed_sources = {line.split()[0] for line in legacy_redirects}
+    for stem in sorted(physical_stems):
+        if not re.fullmatch(r"[a-z0-9-]+", stem):
+            continue
+        # Cloudflare defaults to a 307 for .html; retain the old address as a permanent alias.
+        target = f"/jobs/{stem}"
+        if f"{target}.html" not in routed_sources:
+            legacy_redirects.append(f"{target}.html {target} 301")
+        if target in routed_sources:
+            continue
+        match = re.fullmatch(r"(.+)-(" + uuid_pattern + r")", stem)
+        if match:
+            aliases.setdefault(match.group(1), []).append(target)
+    for slug, targets in aliases.items():
+        if slug == "update" or slug in physical_stems or len(targets) != 1:
+            continue
+        target = targets[0]
+        legacy_redirects.extend([f"/jobs/{slug} {target} 301", f"/jobs/{slug}.html {target} 301"])
 
     # Replace only this script's redirect block and preserve manually managed rules.
     redirects_file = output.parent / "_redirects"
@@ -670,7 +696,7 @@ def generate(rows, output=OUT):
     lookup_js = "window.SJA_JOB_URLS = " + __import__("json").dumps(job_url_map, ensure_ascii=False) + ";\n"
     (output.parent / "job-redirects.js").write_text(lookup_js, encoding="utf-8")
 
-    # Sitemap preserves the original job URLs already submitted to search engines.
+    # The same UUID and slug keep old links working; the sitemap lists only direct 200 URLs.
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
