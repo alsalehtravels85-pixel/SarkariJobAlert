@@ -35,8 +35,11 @@ def hindi_body_quality(value):
             return False
     return True
 
-def usable_original_draft(article, official_links, source):
-    if words(article) < 600 or len(article) < 2200 or not hindi_body_quality(article):
+def usable_original_draft(article, official_links, source, category="Vacancy"):
+    # Recruitment needs adequate detail; a short official result or notice can be complete.
+    short_notice = str(category).strip().lower() in {"result", "admit card", "latest update"}
+    minimum_words, minimum_chars = (250, 1100) if short_notice else (600, 2200)
+    if words(article) < minimum_words or len(article) < minimum_chars or not hindi_body_quality(article):
         return False
     urls = re.findall(r"https?://[^\s<>]+", article)
     verified = {str(u).rstrip("/") for u in official_links.values() if u}
@@ -59,7 +62,7 @@ def generate_article(title,category,department,facts,source_text,official_links)
         print("GEMINI SKIP: official source text too short."); return None
     prompt=f"""
 आप SarkariJobAlert के अनुभवी हिंदी संपादक हैं। आधिकारिक स्रोत पर आधारित मौलिक, उपयोगी
-और तथ्य-सुरक्षित हिंदी लेख लिखें। पर्याप्त आधिकारिक तथ्यों पर 700–900 उपयोगी शब्द लक्ष्य रखें; कम-से-कम 600 वास्तविक उपयोगी शब्द तभी लिखें जब स्रोत इसका समर्थन करता हो। स्रोत कम हो तो UNSUITABLE लौटाएँ; शब्द बढ़ाने के लिए बातें न जोड़ें। वर्ग: {category}
+और तथ्य-सुरक्षित हिंदी लेख लिखें। आम पाठक की तरह सीधे और स्वाभाविक वाक्यों में उत्तर दें। भर्ती लेख में पर्याप्त स्रोत होने पर 600 या अधिक उपयोगी शब्द रखें; परिणाम, प्रवेश पत्र और छोटे आधिकारिक अपडेट में केवल जरूरी जानकारी दें, उनकी लंबाई विषय तय करेगा। अधूरी या अस्पष्ट सूचना के लिए UNSUITABLE लौटाएँ, न कि शब्द बढ़ाने के लिए बातें। वर्ग: {category}
 शीर्षक: {title}
 विभाग: {department}
 निकाले गए तथ्य: {facts}
@@ -79,7 +82,7 @@ def generate_article(title,category,department,facts,source_text,official_links)
 Result में परिणाम स्थिति, जाँच के चरण, मेरिट/कटऑफ और आगे के कदम बताएं। Latest Update
 में सूचना का अर्थ, प्रभावित उम्मीदवार, कार्रवाई और समय-सीमा समझाएं। जहाँ आधिकारिक विवरण उपलब्ध हों वहाँ पद/श्रेणी की ठोस तुलना, पात्रता का सही उदाहरण, आवेदन/डाउनलोड में लगने वाले दस्तावेज़ और चरण, परीक्षा पैटर्न या सिलेबस, जरूरी सावधानी और स्रोत-समर्थित सवाल-जवाब शामिल करें। परिणाम और साधारण नोटिस में अनुपयोगी आवेदन निर्देश या काल्पनिक सिलेबस न जोड़ें। स्रोत की कम जानकारी को लंबी भूमिका या बार-बार वही तारीख लिखकर पूरा न करें। फालतू दोहराव,
 की-वर्ड भरना, काल्पनिक प्रश्नोत्तर या निरर्थक वाक्य न जोड़ें। ## उपशीर्षक स्वीकार्य हैं।
-ब्रांड प्रचार, सामान्य SEO पंक्तियां और नोटिस की हूबहू नकल न करें। केवल लेख लौटाएं।
+ब्रांड प्रचार, स्वागत संदेश, लंबा सामान्य परिचय, हर लेख में वही सावधानी, अनावश्यक निष्कर्ष, सामान्य SEO पंक्तियां और नोटिस की हूबहू नकल न करें। पाठक को पहले क्या नया है, किस पर लागू है, तारीख/स्थिति और क्या करना है बताएं; वही तथ्य बार-बार सारणी या शीर्षकों में न दोहराएं। केवल वास्तविक कार्रवाई के लिए जरूरी आधिकारिक लिंक दें; असंबंधित या दोहराए गए लिंक नहीं। प्रत्येक वाक्य पूरा करें। केवल लेख लौटाएं।
 """
     payload={"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.25,"maxOutputTokens":5000}}
     models=[PRIMARY]+([FALLBACK] if FALLBACK and FALLBACK!=PRIMARY else [])
@@ -89,8 +92,11 @@ Result में परिणाम स्थिति, जाँच के च�
                 r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                     headers={"x-goog-api-key":API_KEY,"Content-Type":"application/json"},json=payload,timeout=(6,45))
                 if r.ok:
-                    article=clean_article_text(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-                    if usable_original_draft(article, official_links, source): return article
+                    candidate = r.json()["candidates"][0]
+                    if candidate.get("finishReason") not in (None, "STOP"):
+                        print("GEMINI REJECT: incomplete or interrupted generation."); return None
+                    article=clean_article_text(candidate["content"]["parts"][0]["text"])
+                    if usable_original_draft(article, official_links, source, category): return article
                     print("GEMINI REJECT: word-count or Hindi-language quality gate failed; candidate skipped for editorial review."); return None
                 if r.status_code not in (429,500,502,503,504):
                     print("GEMINI HTTP ERROR:",r.status_code,r.text[:250]); return None
