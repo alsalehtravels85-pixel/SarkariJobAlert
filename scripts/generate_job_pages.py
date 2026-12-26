@@ -100,6 +100,7 @@ def is_expired_vacancy(row):
 # A past action does not make the original article useless; keep it in the
 # sitemap and category/archive view, but do not promote it as a fresh update.
 HOME_ACTION_DEADLINES = {
+    "1a847074-77c0-4abb-b830-6fdabb78ed6d": "2021-11-02",  # Historical CEN 02/2018 re-medical result issued
     "8ae47f08-f451-4c36-937f-b7444687b471": "2026-12-22",
     "c6c31a64-ca88-4375-8109-a44af34ca57f": "2026-12-16",
     "d197d370-6141-4d47-ba4d-17279ce9aa1e": "2026-11-22",
