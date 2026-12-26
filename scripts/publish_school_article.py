@@ -225,25 +225,20 @@ def generate_article(course, subject, topic):
 - प्रकाशित करने से पहले अपने लेख का तथ्य-जाँच करें: हर परिभाषा, सूत्र, इकाई, ऐतिहासिक दावा और MCQ उत्तर को दोबारा जाँचें। पुराने पाठ्यक्रम या निरस्त मानकों को वर्तमान बताकर न लिखें। यदि किसी तथ्य की पुष्टि न हो सके, उसे हटाएँ या स्पष्ट सीमा बताएँ।
 - SI प्रणाली पर लिखते समय आधुनिक SI के सात base units ही बताएँ; radian और steradian विमाहीन derived units हैं, पुराने 'supplementary units' वर्ग को वर्तमान वर्गीकरण की तरह प्रस्तुत न करें। Parsec को दूरी की खगोलीय इकाई कहें, 'सबसे बड़ी इकाई' न कहें।
 - विषय की कठिनाई और पाठ की गहराई निर्धारित कक्षा/डिग्री के अनुरूप रखें; केवल कठिन अंग्रेज़ी शब्द जोड़कर लेख को उच्च स्तर का न दिखाएँ.
-- शुरुआत में लेख का स्पष्ट सीखने योग्य लक्ष्य और अंत में पाठक क्या कर पाएगा, यह बताएं।
-- अंत में 10 महत्वपूर्ण प्रश्न-उत्तर और 10 MCQ दें। हर MCQ के चार विकल्प (क, ख, ग, घ) हों और अंत में उत्तरमाला तथा संक्षिप्त कारण दें।
+- पाठ सीधे किसी सवाल, ठोस उदाहरण या मुख्य अवधारणा से शुरू करें। अलग सामान्य भूमिका, उद्देश्यों की सूची और निष्कर्ष तभी दें जब उससे नई उपयोगी जानकारी मिलती हो। इन्हें दोहराएँ नहीं।
+- विषय के अनुरूप पर्याप्त अभ्यास प्रश्न और सही हल/उत्तर दें। केवल संख्या पूरी करने के लिए 10 प्रश्न और 10 MCQ अनिवार्य नहीं हैं। MCQ उपयोगी हों तभी दें; हर प्रश्न के चार विकल्प और सही उत्तर का संक्षिप्त कारण दें।
 - लेख में वास्तविक शैक्षिक मूल्य हो; केवल पढ़ाई की सामान्य सलाह न लिखें।
 - यदि किसी विषय में सटीक तथ्य पर अनिश्चितता हो, तो अनुमान लगाने के बजाय सावधानी से समझाएँ।
 
-लेख का प्रारूप:
+लेख का लचीला प्रारूप:
 शीर्षक
-भूमिका
-अध्ययन के उद्देश्य
-विषय की विस्तृत व्याख्या (कम से कम 5 स्पष्ट उपशीर्षक)
-उदाहरण / हल किया हुआ उदाहरण
-महत्वपूर्ण बिंदु
-10 महत्वपूर्ण प्रश्न-उत्तर
-10 बहुविकल्पीय प्रश्न
-उत्तरमाला व संक्षिप्त व्याख्या
-निष्कर्ष
-अस्वीकरण: यह सामान्य शैक्षिक सामग्री है; अपने बोर्ड/विश्वविद्यालय के नवीनतम आधिकारिक पाठ्यक्रम और निर्देश अवश्य जाँचें।
+विषय के अनुसार स्पष्ट उपशीर्षक, सीधे समझने योग्य व्याख्या और हल किए उदाहरण
+आम गलती या महत्वपूर्ण अंतर, जहाँ लागू हो
+अभ्यास प्रश्न और उनके सही उत्तर/हल
+जरूरी पाठ्यक्रम संबंधी सीमा या स्रोत, जहाँ लागू हो
+लंबी भूमिका, सामान्य निष्कर्ष, प्रचार और एक ही बात अलग-अलग शीर्षकों में न लिखें। सूत्र या गणितीय अभिव्यक्ति को एक ही पंक्ति में पूरा रखें। हर अनुच्छेद विद्यार्थी की समझ या अभ्यास में योगदान दे।
 
-केवल लेख का पाठ लौटाएँ। Markdown headings और numbered lists इस्तेमाल कर सकते हैं। JSON, code fence या अतिरिक्त टिप्पणी न दें।
+केवल लेख का पाठ लौटाएँ। कम से कम तीन विषय-विशेष Markdown headings रखें। क्रमबद्ध सूचियाँ जरूरत पर इस्तेमाल करें। JSON, code fence या अतिरिक्त टिप्पणी न दें।
 """
     response = gemini_generate_with_fallback(
         {
@@ -264,6 +259,8 @@ def generate_article(course, subject, topic):
         raise RuntimeError(f"Gemini API HTTP {response.status_code}: {message[:900]}")
     candidates = payload.get("candidates") or []
     parts = (candidates[0].get("content", {}).get("parts", []) if candidates else [])
+    if candidates and candidates[0].get("finishReason") not in (None, "STOP"):
+        raise RuntimeError("Gemini returned incomplete or interrupted study guide.")
     article = "\n".join(p.get("text", "") for p in parts if p.get("text")).strip()
     if not article:
         reason = candidates[0].get("finishReason", "No candidate") if candidates else "No candidate"
@@ -280,22 +277,20 @@ def qualifies_study_guide(article):
     # Gemini may return the requested section headings without Markdown markers.
     plain_headings = re.findall(r"(?m)^\s*(?:\*\*)?(?:भूमिका|अध्ययन के उद्देश्य|विषय की विस्तृत व्याख्या|उदाहरण(?: / हल किया हुआ उदाहरण)?|महत्वपूर्ण बिंदु|10 महत्वपूर्ण प्रश्न-उत्तर|10 बहुविकल्पीय प्रश्न|उत्तरमाला(?: व संक्षिप्त व्याख्या)?|निष्कर्ष)(?:\*\*)?\s*[:：]?\s*$", text)
     headings = headings + plain_headings
-    qa_section = re.search(r"महत्वपूर्ण प्रश्न|प्रश्न.?उत्तर", text, re.I)
-    mcq_section = re.search(r"बहुविकल्पीय प्रश्न|MCQ", text, re.I)
-    answer_section = re.search(r"उत्तरमाला|सही उत्तर", text, re.I)
-    conclusion = re.search(r"निष्कर्ष", text)
-    mcq_items = re.findall(r"(?m)^\s*\d+[.)]\s+.+", text)
+    practice_section = re.search(r"अभ्यास|प्रश्न.?उत्तर|महत्वपूर्ण प्रश्न|बहुविकल्पीय प्रश्न|MCQ", text, re.I)
+    answer_section = re.search(r"उत्तरमाला|सही उत्तर|उत्तर\s*[:：]|हल\s*[:：]|समाधान", text, re.I)
+    paragraphs = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
+    long_paragraphs = [p for p in paragraphs if len(p.split()) >= 20]
     if len(words) < 550: return False, "लेख 550 शब्दों से छोटा है"
     if hindi_chars < 500: return False, "हिंदी व्याख्या पर्याप्त नहीं है"
     if re.search(r"[\u0980-\u09FF\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]", plain): return False, "अनचाही दूसरी भारतीय लिपि का पाठ मिला"
     if re.search(r"as an ai language model|i cannot help with|here is the requested article|வணக்கம்", text, re.I): return False, "AI boilerplate या अनचाहा बाहरी पाठ मिला"
     if text.count("SarkariJobAlert") > 1: return False, "ब्रांड/स्वागत संदेश की अनावश्यक पुनरावृत्ति है"
-    if len(headings) < 5: return False, "कम-से-कम 5 स्पष्ट Markdown headings नहीं हैं"
-    if not qa_section or not mcq_section or not answer_section or not conclusion:
-        return False, "प्रश्न-उत्तर, MCQ, उत्तरमाला या निष्कर्ष अनुभाग अधूरा है"
-    if len(mcq_items) < 8: return False, "MCQ प्रश्न पर्याप्त नहीं हैं"
-    if not re.search(r"[कखगघ]\s*[).]", text): return False, "MCQ विकल्पों का प्रारूप नहीं मिला"
-    if not re.search(r"अस्वीकरण|Disclaimer", text, re.I): return False, "शैक्षिक अस्वीकरण मौजूद नहीं है"
+    if len(headings) < 3: return False, "विषय के स्पष्ट उपशीर्षक पर्याप्त नहीं हैं"
+    if not practice_section or not answer_section:
+        return False, "अभ्यास और सही हल/उत्तर अधूरे हैं"
+    if len(long_paragraphs) != len(set(long_paragraphs)):
+        return False, "लंबे अनुच्छेद दोहराए गए हैं"
     return True, "quality gate passed"
 
 def main():
