@@ -36,6 +36,17 @@ def slugify(value):
 
 # Keep this already-indexed URL stable even when its display title is corrected.
 STABLE_JOB_SLUGS = {
+    "8a5d19c7-582f-4a89-a00a-b44613e577f4": "dsssb-exam-date-15-2026-post-codes-32-26-33-26-45-26",
+    "c6c31a64-ca88-4375-8109-a44af34ca57f": "ssc-chsl-2025-tier-ii-final-answer-key-response-sheet-marks",
+    "300229b1-f3f7-4457-86c3-aa4bf547b2f8": "sbi-po-2026-main-result-1-interview-call-letter",
+    "d197d370-6141-4d47-ba4d-17279ce9aa1e": "ibps-rrb-po-admit-card-2026-officer-scale-i",
+    "5f4f891c-bae1-45f3-adcf-f150c6e222a8": "ibps-rrb-po-mains-admit-card-2026-officer-scale-i",
+    "b1794f8e-b4de-4f96-b9e9-5910bbc997c8": "up-tgt-admit-card-2026-out-upessc-exam-on-23-and-24-december",
+    "05006e3f-6d39-42a5-a511-61333ba2fbcb": "ssc-gd-constable-2026-pet-pst-date-clash-rescheduling",
+    "be32d131-3707-4254-a606-2c6813c06452": "ugc-net-december-2026-subject-wise-exam-schedule-14-21",
+    "1987c360-461f-471c-a429-412c9dc12abb": "ssc-cpo-paper-ii-answer-key-2025-response-sheet-and-objection-window",
+    "b43713e6-01a0-421e-86fe-76dfab9ed201": "dsssb-draft-answer-key-2026-21-post-codes-objection-schedule",
+    "efb18424-22c2-4e4c-8a5a-4b95580e5062": "supreme-court-junior-court-assistant-admit-card-2026-download-link",
     "7ec05dcb-fa2f-4834-aacd-dc94a7cf14ab": "up-pgt-answer-key-2026-upessc-objection-link-open-till-25-december",
     "0f0f6620-b8c3-41f2-a5d9-7f636518adf8": "update",
     "6bc99050-3ac9-4e40-b0b2-d96e07acba7a": "cmat-2027-registration-open-regular-deadline-20-december",
@@ -88,6 +99,19 @@ def is_expired_vacancy(row):
 # A past action does not make the original article useless; keep it in the
 # sitemap and category/archive view, but do not promote it as a fresh update.
 HOME_ACTION_DEADLINES = {
+    "8ae47f08-f451-4c36-937f-b7444687b471": "2026-12-22",
+    "c6c31a64-ca88-4375-8109-a44af34ca57f": "2026-12-16",
+    "d197d370-6141-4d47-ba4d-17279ce9aa1e": "2026-11-22",
+    "5f4f891c-bae1-45f3-adcf-f150c6e222a8": "2026-12-20",
+    "b1794f8e-b4de-4f96-b9e9-5910bbc997c8": "2026-12-24",
+    "05006e3f-6d39-42a5-a511-61333ba2fbcb": "2026-11-28",
+    "be32d131-3707-4254-a606-2c6813c06452": "2026-12-21",
+    "1987c360-461f-471c-a429-412c9dc12abb": "2026-12-07",
+    "b43713e6-01a0-421e-86fe-76dfab9ed201": "2026-12-12",
+    "efb18424-22c2-4e4c-8a5a-4b95580e5062": "2026-11-20",
+    "9358d002-3015-4af2-8efe-ee21ef0b578d": "2026-12-04",
+    "67c5712d-a84b-4a77-b8d5-d642c3c3fbed": "2026-12-10",
+    "22e62dd7-ffc9-4a4f-b4b6-7e84f7c3b288": "2026-12-07",
     "42241d1f-978f-4cb2-995b-ab627029e8fd": "2026-12-15",  # UP Police score link
     "a505fb3b-9926-40f6-940f-36c5f0353bf0": "2026-11-20",  # BCG dossier
     "7cd56509-8530-49f2-a252-588aeeb25d45": "2026-12-11",  # SSC JE objections
