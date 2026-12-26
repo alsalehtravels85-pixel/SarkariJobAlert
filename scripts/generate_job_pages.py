@@ -36,6 +36,7 @@ def slugify(value):
 
 # Keep this already-indexed URL stable even when its display title is corrected.
 STABLE_JOB_SLUGS = {
+    "cd073c29-aaf0-49de-ad31-1e66c71d361a": "jkssb-junior-engineer-mechanical-recruitment-2026-127",
     "8a5d19c7-582f-4a89-a00a-b44613e577f4": "dsssb-exam-date-15-2026-post-codes-32-26-33-26-45-26",
     "c6c31a64-ca88-4375-8109-a44af34ca57f": "ssc-chsl-2025-tier-ii-final-answer-key-response-sheet-marks",
     "300229b1-f3f7-4457-86c3-aa4bf547b2f8": "sbi-po-2026-main-result-1-interview-call-letter",
