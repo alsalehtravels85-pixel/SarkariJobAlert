@@ -36,6 +36,7 @@ def slugify(value):
 
 # Keep this already-indexed URL stable even when its display title is corrected.
 STABLE_JOB_SLUGS = {
+    "7ec05dcb-fa2f-4834-aacd-dc94a7cf14ab": "up-pgt-answer-key-2026-upessc-objection-link-open-till-25-december",
     "0f0f6620-b8c3-41f2-a5d9-7f636518adf8": "update",
     "6bc99050-3ac9-4e40-b0b2-d96e07acba7a": "cmat-2027-registration-open-regular-deadline-20-december",
     "42241d1f-978f-4cb2-995b-ab627029e8fd": "up-police-constable-normalised-marks-2026-15",
