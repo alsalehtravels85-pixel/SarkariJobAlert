@@ -230,7 +230,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=20261121-supabase-live"></script>
-  <script defer src="app.js?v=20261226-canonical"></script>
+  <script defer src="app.js?v=20261226-content-qc"></script>
   <script defer src="/push-client.js?v=20261219-hide-subscribed"></script>
   <style>
   .sja-push-optin{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:6px 0 9px;padding:4px 9px;border:1px solid #b7d2f4;border-radius:12px;background:linear-gradient(105deg,#f0f7ff,#f5f5ff);color:#153558}
@@ -420,12 +420,12 @@
       <span class="brand-copy">Sarkari <span class="brand-accent">Job Alert</span><small>भर्ती • परिणाम • प्रवेश पत्र</small></span>
     </a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-link active" href="./"><span>⌂</span>होम</a>
-      <button class="nav-link" type="button" data-category="Vacancy"><span>▣</span>भर्ती</button>
-      <button class="nav-link" type="button" data-category="Latest Update"><span>◉</span>महत्वपूर्ण अपडेट</button>
-      <button class="nav-link" type="button" data-category="Admit Card"><span>▤</span>प्रवेश पत्र</button>
-      <button class="nav-link" type="button" data-category="Result"><span>🏆</span>परिणाम</button>
-      <button class="nav-link" type="button" data-category="School & Exam Guide"><span>📚</span>स्कूल व परीक्षा मार्गदर्शिका</button>
+      <a class="nav-link active" href="./"><span>⌂</span>Home</a>
+      <button class="nav-link" type="button" data-category="Vacancy"><span>▣</span>Vacancy</button>
+      <button class="nav-link" type="button" data-category="Latest Update"><span>◉</span>Latest Update</button>
+      <button class="nav-link" type="button" data-category="Admit Card"><span>▤</span>Admit Card</button>
+      <button class="nav-link" type="button" data-category="Result"><span>🏆</span>Result</button>
+      <button class="nav-link" type="button" data-category="School & Exam Guide"><span>📚</span>School &amp; Exam Guide</button>
     </nav>
     <div class="header-actions">
       <button class="admin-open sja-install-compact" id="installAppBtn" type="button" hidden aria-label="ऐप इंस्टॉल करें" title="ऐप इंस्टॉल करें"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3M10 18h4"/></svg><span>ऐप इंस्टॉल करें</span></button>
@@ -471,7 +471,7 @@
 
     <section class="content-section" id="updates">
       <div class="section-heading">
-        <div><p class="eyebrow">नवीनतम अपडेट</p><h2 id="listingHeading">नवीनतम अपडेट</h2></div>
+        <div><p class="eyebrow">भर्ती और परीक्षाएँ</p><h2 id="listingHeading">नवीनतम अपडेट</h2></div>
         <span class="result-count" id="resultCount">90 अपडेट</span>
       </div>
       <section class="sja-live-ticker sja-listing-ticker" aria-label="सरकारी नौकरी की ताज़ा सूचनाएँ">
