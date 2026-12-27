@@ -138,6 +138,28 @@
     return `/jobs/${slug}-${id}`;
   }
 
+  const districtCourtReengagementId = "29bd3ccf-4041-4321-b53b-73dc925d5b75";
+  const offlineCourtFormIds = new Set([
+    "4a15e688-e785-49a6-9d0b-7061b37152fe",
+    "516ac01d-273d-481d-a684-2dd247b33341"
+  ]);
+  const districtCourtDeadlines = "बिजनौर 31 दिसंबर 2026; पीलीभीत 2 जनवरी 2027; इटावा 5 जनवरी 2027; बाराबंकी 10 जनवरी 2027; सिद्धार्थनगर 12 जनवरी 2027";
+  function isDistrictCourtRecruitment(job) {
+    return String(job.id) === districtCourtReengagementId;
+  }
+  function hasDistrictDeadlines(job) {
+    return isDistrictCourtRecruitment(job) || String(job.description || "").split("\n", 1)[0].includes("आवेदन की अंतिम तारीख जिले के अनुसार अलग है।");
+  }
+  function hasOfflineCourtForm(job) {
+    return offlineCourtFormIds.has(String(job.id)) && !!job.apply_url && job.apply_url === job.notification_url;
+  }
+  function vacancyActionLabel(job, normalLabel) {
+    if (isDistrictCourtRecruitment(job)) return "जिलेवार अधिसूचनाएँ";
+    if (hasOfflineCourtForm(job)) return "अधिसूचना और ऑफलाइन फॉर्म";
+    if (String(job.apply_url || "").startsWith("mailto:")) return "ईमेल से आवेदन भेजें";
+    return normalLabel;
+  }
+
   function formatDate(value) {
     if (!value) return "अधिसूचना के अनुसार";
 
@@ -457,10 +479,10 @@
         value1 = job.vacancies || "अधिसूचना देखें";
 
         label2 = "आवेदन की अंतिम तारीख";
-        value2 = formatDate(job.last_date);
+        value2 = hasDistrictDeadlines(job) ? "जिले के अनुसार अलग" : formatDate(job.last_date);
 
         mainUrl = job.apply_url;
-        buttonText = String(job.apply_url || "").startsWith("mailto:") ? "ईमेल से आवेदन भेजें ↗" : "ऑनलाइन आवेदन करें ↗";
+        buttonText = vacancyActionLabel(job, "ऑनलाइन आवेदन करें") + " ↗";
       }
 
       // Past actions remain readable but do not offer a stale apply/download button.
@@ -732,14 +754,21 @@
 
     if (category === "Vacancy") {
       addFact(L.total, job.vacancies);
-      addFact(L.lastDate, formatDate(job.last_date));
+      addFact(L.lastDate, hasDistrictDeadlines(job) ? "जिले के अनुसार अलग; नीचे देखें" : formatDate(job.last_date));
+      if (isDistrictCourtRecruitment(job)) addFact("जिलेवार अंतिम तारीखें", districtCourtDeadlines, "wide");
       addFact(L.qualification, job.qualification, "wide");
       addFact(L.noticeDate, formatDate(job.notification_date));
       addFact(L.fees, job.fees);
       addFact(L.age, job.age_limit);
       addFact(L.selection, job.selection_process, "wide");
-      if (!isExpired(job)) addLink(String(job.apply_url || "").startsWith("mailto:") ? "ईमेल से आवेदन भेजें" : L.apply, job.apply_url, true, true);
-      addLink(L.notification, job.notification_url);
+      if (isDistrictCourtRecruitment(job)) {
+        addLink("जिलेवार अधिसूचनाएँ", job.apply_url, true);
+      } else if (hasOfflineCourtForm(job)) {
+        addLink(isExpired(job) ? L.notification : "अधिसूचना और ऑफलाइन फॉर्म", job.notification_url, true);
+      } else {
+        if (!isExpired(job)) addLink(vacancyActionLabel(job, L.apply), job.apply_url, true, true);
+        addLink(L.notification, job.notification_url);
+      }
     }
 
     if (category === "Admit Card") {
