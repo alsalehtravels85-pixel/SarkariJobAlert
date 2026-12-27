@@ -325,8 +325,21 @@ def is_generic_destination(value):
         return True
 
 
+DISTRICT_COURT_REENGAGEMENT_ID = "29bd3ccf-4041-4321-b53b-73dc925d5b75"
+OFFLINE_COURT_FORM_IDS = {
+    "4a15e688-e785-49a6-9d0b-7061b37152fe",
+    "516ac01d-273d-481d-a684-2dd247b33341",
+}
+DISTRICT_COURT_DEADLINES = (
+    "बिजनौर 31 दिसंबर 2026; पीलीभीत 2 जनवरी 2027; इटावा 5 जनवरी 2027; "
+    "बाराबंकी 10 जनवरी 2027; सिद्धार्थनगर 12 जनवरी 2027"
+)
+
+
 def district_specific_deadlines(row):
-    return "आवेदन की अंतिम तारीख जिले के अनुसार अलग है।" in str(row.get("description") or "").split("\n", 1)[0]
+    return str(row.get("id") or "") == DISTRICT_COURT_REENGAGEMENT_ID or (
+        "आवेदन की अंतिम तारीख जिले के अनुसार अलग है।" in str(row.get("description") or "").split("\n", 1)[0]
+    )
 
 
 def detail_rows(row):
@@ -349,8 +362,13 @@ def detail_rows(row):
             ("चयन प्रक्रिया", row.get("selection_process")),
         ]
         apply_label = "ईमेल से आवेदन भेजें" if str(row.get("apply_url") or "").startswith("mailto:") else "ऑनलाइन आवेदन"
-        if district_specific_deadlines(row):
+        if str(row.get("id") or "") == DISTRICT_COURT_REENGAGEMENT_ID:
+            common.insert(4, ("जिलेवार अंतिम तारीखें", DISTRICT_COURT_DEADLINES))
+            links = [("जिलेवार अधिसूचनाएँ", row.get("apply_url"))]
+        elif district_specific_deadlines(row):
             links = [("विभागीय भर्ती पोर्टल", row.get("apply_url"))]
+        elif str(row.get("id") or "") in OFFLINE_COURT_FORM_IDS and row.get("apply_url") == row.get("notification_url"):
+            links = [("अधिसूचना और ऑफलाइन फॉर्म", row.get("notification_url"))]
         else:
             links = [("आधिकारिक अधिसूचना", row.get("notification_url")), (apply_label, row.get("apply_url"))]
     elif category in ("admit card", "admitcard"):
