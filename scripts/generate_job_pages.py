@@ -351,7 +351,13 @@ def detail_rows(row):
             ("अपडेट", row.get("vacancies")),
             ("अधिसूचना की तारीख", date_display(row.get("notification_date"))),
         ]
-        links = [("आधिकारिक नोटिस", row.get("notification_url"))]
+        if str(row.get("id") or "") == "5d0769d7-731d-4adb-9b38-712fd7d67cdd" and row.get("notification_url") == "https://apply.upessc.org/upessc":
+            common.append(("आवेदन की अंतिम तारीख", date_display(row.get("last_date"))))
+            deadline = iso_date(row.get("last_date"))
+            label = "उम्मीदवार पोर्टल (OTR)" if not deadline or deadline < TODAY.isoformat() else "आवेदन पोर्टल (OTR)"
+            links = [(label, row.get("notification_url"))]
+        else:
+            links = [("आधिकारिक नोटिस", row.get("notification_url"))]
     elif category in ("vacancy", "latest jobs", "jobs"):
         common += [
             ("कुल पद", row.get("vacancies")),
@@ -363,6 +369,8 @@ def detail_rows(row):
             ("चयन प्रक्रिया", row.get("selection_process")),
         ]
         apply_label = "ईमेल से आवेदन भेजें" if str(row.get("apply_url") or "").startswith("mailto:") else "ऑनलाइन आवेदन"
+        if str(row.get("id") or "") == "91393a61-acaf-46a1-87b4-4077a48dba1c" and row.get("apply_url") == "https://uppbpb.gov.in/Home/Notice":
+            apply_label = "भर्ती सूचना / आवेदन लिंक"
         if str(row.get("id") or "") == DISTRICT_COURT_REENGAGEMENT_ID:
             common.insert(4, ("जिलेवार अंतिम तारीखें", DISTRICT_COURT_DEADLINES))
             links = [("जिलेवार अधिसूचनाएँ", row.get("apply_url"))]
@@ -589,7 +597,13 @@ def render_home_card(row, rows):
         external = row.get("notification_url")
     external_link = ""
     if external and str(external).startswith(("https://", "mailto:")):
-        external_link = f'<a class="apply-btn" href="{esc(external)}" rel="nofollow noopener">आधिकारिक लिंक ↗</a>'
+        label = "आधिकारिक लिंक"
+        if str(row.get("id") or "") == "5d0769d7-731d-4adb-9b38-712fd7d67cdd" and external == "https://apply.upessc.org/upessc":
+            deadline = iso_date(row.get("last_date"))
+            label = "आवेदन पोर्टल (OTR)" if deadline and deadline >= TODAY.isoformat() else "उम्मीदवार पोर्टल (OTR)"
+        elif str(row.get("id") or "") == "91393a61-acaf-46a1-87b4-4077a48dba1c" and external == "https://uppbpb.gov.in/Home/Notice":
+            label = "भर्ती सूचना / आवेदन लिंक"
+        external_link = f'<a class="apply-btn" href="{esc(external)}" rel="nofollow noopener">{esc(label)} ↗</a>'
     return (
         '<article class="job-card"><div class="card-top">'
         f'<span class="tag">{esc(category_label(category))}</span><span class="status-tag">विवरण देखें</span></div>'
