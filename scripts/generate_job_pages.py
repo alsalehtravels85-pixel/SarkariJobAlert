@@ -121,7 +121,7 @@ HOME_ACTION_DEADLINES = {
     "61d43c18-b591-4be3-a05c-54eea344ab3b": "2026-12-15",  # PA dossier
     "8a5d19c7-582f-4a89-a00a-b44613e577f4": "2026-12-15",  # DSSSB exam
     "7ec05dcb-fa2f-4834-aacd-dc94a7cf14ab": "2026-12-25",  # PGT objections
-    "6bc99050-3ac9-4e40-b0b2-d96e07acba7a": "2026-12-28",  # CMAT application
+    "6bc99050-3ac9-4e40-b0b2-d96e07acba7a": "2026-12-31",  # CMAT application correction
 }
 
 def is_home_current(row):
@@ -356,6 +356,9 @@ def detail_rows(row):
             deadline = iso_date(row.get("last_date"))
             label = "उम्मीदवार पोर्टल (OTR)" if not deadline or deadline < TODAY.isoformat() else "आवेदन पोर्टल (OTR)"
             links = [(label, row.get("notification_url"))]
+        elif str(row.get("id") or "") == "6bc99050-3ac9-4e40-b0b2-d96e07acba7a" and is_home_current(row):
+            common.append(("सुधार की अंतिम तारीख", "31 दिसंबर 2026, रात 11:50 बजे"))
+            links = [("पंजीकृत अभ्यर्थी लॉगिन", row.get("apply_url")), ("सुधार की आधिकारिक सूचना", row.get("notification_url"))]
         else:
             links = [("आधिकारिक नोटिस", row.get("notification_url"))]
     elif category in ("vacancy", "latest jobs", "jobs"):
@@ -595,10 +598,15 @@ def render_home_card(row, rows):
         else:
             meta_label, meta_value = "पोस्ट प्रकाशित", date_display(row.get("created_at")) or "मूल सूचना देखें"
         external = row.get("notification_url")
+        if str(row.get("id") or "") == "6bc99050-3ac9-4e40-b0b2-d96e07acba7a" and is_home_current(row) and row.get("apply_url"):
+            meta_label, meta_value = "सुधार की अंतिम तारीख", "31 दिसंबर 2026"
+            external = row.get("apply_url")
     external_link = ""
     if external and str(external).startswith(("https://", "mailto:")):
         label = "आधिकारिक लिंक"
-        if str(row.get("id") or "") == "5d0769d7-731d-4adb-9b38-712fd7d67cdd" and external == "https://apply.upessc.org/upessc":
+        if str(row.get("id") or "") == "6bc99050-3ac9-4e40-b0b2-d96e07acba7a" and external == row.get("apply_url"):
+            label = "पंजीकृत अभ्यर्थी लॉगिन"
+        elif str(row.get("id") or "") == "5d0769d7-731d-4adb-9b38-712fd7d67cdd" and external == "https://apply.upessc.org/upessc":
             deadline = iso_date(row.get("last_date"))
             label = "आवेदन पोर्टल (OTR)" if deadline and deadline >= TODAY.isoformat() else "उम्मीदवार पोर्टल (OTR)"
         elif str(row.get("id") or "") == "91393a61-acaf-46a1-87b4-4077a48dba1c" and external == "https://uppbpb.gov.in/Home/Notice":
