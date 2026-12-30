@@ -622,6 +622,48 @@ def render_home_card(row, rows):
         f'<div class="card-actions"><a class="details-btn" href="{detail}">पूरी जानकारी पढ़ें</a>{external_link}</div></article>'
     )
 
+def render_home_update_index(rows):
+    """A lightweight, user-visible HTML list of every current sitemap job.
+    Keep the eight-card homepage and its interactive filters unchanged."""
+    groups = {}
+    ordered = sorted(rows, key=lambda row: (
+        not is_home_current(row),
+        -int((iso_date(row.get("notification_date") or row.get("created_at")) or "0000-00-00").replace("-", "")),
+        str(row.get("title") or "").lower(),
+    ))
+    for row in ordered:
+        label = category_label(row.get("category"))
+        title = esc(row.get("title") or "सरकारी अपडेट")
+        href = esc(job_path(row, rows))
+        past = ' <small>(पुरानी सूचना)</small>' if not is_home_current(row) else ""
+        groups.setdefault(label, []).append(f'<li><a href="{href}">{title}</a>{past}</li>')
+    sections = []
+    for label in ("भर्ती", "प्रवेश पत्र", "परिणाम", "महत्वपूर्ण अपडेट"):
+        items = groups.get(label, [])
+        if items:
+            sections.append(f'<h3 style="font-size:15px;margin:14px 0 6px">{label} ({len(items)})</h3>'
+                            + '<ul style="padding-left:22px;margin:0;line-height:1.9">' + "".join(items) + "</ul>")
+    return ('<details id="sja-static-update-list" style="margin-top:12px;padding:10px 14px;border:1px solid #dce5ef;border-radius:10px;overflow-wrap:anywhere">'
+            '<summary style="cursor:pointer;font-weight:650">सभी प्रकाशित अपडेट की सूची (' + str(len(rows)) + ')</summary>'
+            '<p style="margin:8px 0;font-size:13px">विभाग और विषय के अनुसार विवरण खोलें। पुरानी सूचना में नई आवेदन अवधि चालू होना आवश्यक नहीं है।</p>'
+            + "".join(sections) + '</details>')
+
+
+def update_home_update_index(content, rows):
+    marker = "SJA_HOME_ALL_UPDATES"
+    begin = f"<!-- {marker}_START -->"
+    end = f"<!-- {marker}_END -->"
+    block = render_home_update_index(rows)
+    if begin in content or end in content:
+        return replace_marker_block(content, marker, block)
+    anchor = '<div class="show-more-wrap"><button class="show-more-jobs" id="showMoreJobs" type="button" hidden>सभी अपडेट देखें</button></div>'
+    if anchor not in content:
+        # Older test fixtures may contain only the required static-card markers.
+        # Keep generation independent of optional homepage controls.
+        return content
+    return content.replace(anchor, anchor + "\n      " + begin + "\n" + block + "\n" + end, 1)
+
+
 def fetch_rows(session):
     headers = {"apikey": KEY, "Authorization": f"Bearer {KEY}", "Accept": "application/json"}
     result, offset = [], 0
@@ -686,6 +728,7 @@ def generate(rows, output=OUT):
         home_html = homepage.read_text(encoding="utf-8")
         cards = "\n".join(render_home_card(row, selected) for row in home_rows(selected)[:8])
         home_html = replace_marker_block(home_html, "SJA_HOME_JOBS", cards or '<div class="empty-state">अभी कोई प्रकाशित अपडेट उपलब्ध नहीं है।</div>')
+        home_html = update_home_update_index(home_html, selected)
         home_html = re.sub(r'(<span class="result-count" id="resultCount">).*?(</span>)', lambda m: m.group(1) + f"{len(selected)} अपडेट" + m.group(2), home_html, count=1)
         homepage.write_text(home_html, encoding="utf-8")
     expected = set()
