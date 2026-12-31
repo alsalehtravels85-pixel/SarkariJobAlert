@@ -903,3 +903,6 @@ html:has(#detailDialog[open]){overflow:hidden}
 .detail-fact-date-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .detail-fact-date-line>dd{margin:0}
 .detail-scores{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
+
+/* Calm, static public-page backdrop; content panels and admin are unchanged. */
+body:not(.admin-page){background-color:#f3f7ff;background-image:radial-gradient(ellipse at 0% 0%,#dceaff 0,transparent 49%),radial-gradient(ellipse at 100% 0%,#e6e4fa 0,transparent 46%),linear-gradient(135deg,#edf5ff 0%,#fcfdff 54%,#eaf5f5 100%);}

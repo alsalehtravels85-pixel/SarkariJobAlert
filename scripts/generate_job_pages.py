@@ -531,7 +531,7 @@ def render_page(row, rows=None):
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9762635033302606" crossorigin="anonymous"></script>
 <script type="application/ld+json">{schema_json}</script>
 <style>
-*{{box-sizing:border-box}}body{{margin:0;background:#f4f7fb;color:#172033;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}}
+*{{box-sizing:border-box}}body{{margin:0;background:#f4f7fb;background-image:radial-gradient(ellipse at 0% 0%,#dceaff 0,transparent 49%),radial-gradient(ellipse at 100% 0%,#e6e4fa 0,transparent 46%),linear-gradient(135deg,#edf5ff 0%,#fcfdff 54%,#eaf5f5 100%);color:#172033;font:16px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}}
 header{{background:linear-gradient(120deg,#063b35,#087d63);color:#fff;padding:20px 16px}}.wrap{{max-width:900px;margin:auto;padding:0 16px}}
 .brand{{font-weight:800;font-size:19px}}.brand span{{color:#a7f3d0}}main{{padding:28px 0 40px}}
 article{{background:#fff;border:1px solid #dce7f8;border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px #173a750d}}
@@ -759,6 +759,8 @@ def generate(rows, output=OUT):
             continue
         original = old_page.read_text(encoding="utf-8")
         archived = mark_old_vacancy(original)
+        # Keep historical article appearance consistent without changing content or URL.
+        archived = archived.replace("body{margin:0;background:#f4f7fb;color:", "body{margin:0;background:#f4f7fb;background-image:radial-gradient(ellipse at 0% 0%,#dceaff 0,transparent 49%),radial-gradient(ellipse at 100% 0%,#e6e4fa 0,transparent 46%),linear-gradient(135deg,#edf5ff 0%,#fcfdff 54%,#eaf5f5 100%);color:", 1)
         # Existing archive files remain accessible; make their metadata agree with the actual 200 URL.
         old_url = f"{BASE}/jobs/{old_page.name}"
         archived = archived.replace(old_url, old_url.removesuffix(".html"))
